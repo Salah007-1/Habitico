@@ -3976,6 +3976,316 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
+    /* ==================== نافذة ميزان الذنب والترك والاستغفار (تصميم مطابق للـ PDF — تفتح بالضغط فقط) ==================== */
+    .header-mizan-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #c8a252;
+      background: linear-gradient(135deg, #114b36 0%, #195f45 100%);
+      color: #faf7f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(17, 75, 54, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      white-space: nowrap;
+    }
+    .header-mizan-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(17, 75, 54, 0.35);
+      filter: brightness(1.06);
+    }
+    #mizanPopupOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10005;
+      background: rgba(9, 28, 20, 0.78);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      animation: fadeInNiyyah 0.28s ease;
+    }
+    #mizanPopupOverlay.open {
+      display: flex;
+    }
+    .mizan-modal-shell {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      background: #faf7f0;
+      color: #1f2924;
+      border-radius: 20px;
+      border: 2px solid #c8a252;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      direction: rtl;
+    }
+    .mizan-sticky-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #114b36;
+      color: #faf7f0;
+      border-bottom: 1.5px solid #c8a252;
+      flex-shrink: 0;
+    }
+    .mizan-close-x {
+      background: rgba(250, 247, 240, 0.14);
+      color: #faf7f0;
+      border: 1px solid rgba(200, 162, 82, 0.55);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mizan-scroll-body {
+      overflow-y: auto;
+      padding: 18px 20px 26px;
+      -webkit-overflow-scrolling: touch;
+      background: #faf7f0;
+      color: #1f2924;
+      line-height: 1.85;
+      font-size: 0.94rem;
+    }
+    .mizan-cover-card {
+      background: #114b36;
+      color: #faf7f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 28px rgba(17, 75, 54, 0.25);
+    }
+    .mizan-cover-frame-outer {
+      border: 1.5px solid rgba(200, 162, 82, 0.65);
+      border-radius: 11px;
+      padding: 6px;
+    }
+    .mizan-cover-frame-inner {
+      border: 1px solid rgba(200, 162, 82, 0.35);
+      border-radius: 8px;
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .mizan-cover-ornament {
+      color: #c8a252;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .mizan-cover-bismillah {
+      color: #e2c986;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .mizan-cover-title {
+      color: #ffffff;
+      font-size: 1.75rem;
+      font-weight: 900;
+      line-height: 1.45;
+      margin: 0 0 16px;
+    }
+    .mizan-cover-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px auto 16px;
+      max-width: 260px;
+    }
+    .mizan-cover-divider::before,
+    .mizan-cover-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(200, 162, 82, 0.6);
+    }
+    .mizan-cover-sub {
+      color: #e6efe9;
+      font-size: 0.92rem;
+      line-height: 1.8;
+      margin: 0 0 16px;
+    }
+    .mizan-cover-meta {
+      color: #c4d6cc;
+      font-size: 0.78rem;
+      line-height: 1.75;
+    }
+    .mizan-sec-heading {
+      text-align: center;
+      color: #114b36;
+      font-size: 1.24rem;
+      font-weight: 900;
+      margin: 24px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid rgba(200, 162, 82, 0.45);
+    }
+    .mizan-sub-heading {
+      color: #114b36;
+      font-size: 1.02rem;
+      font-weight: 900;
+      margin: 18px 0 10px;
+    }
+    .mizan-callout {
+      background: #efe9da;
+      border: 1px solid #dfd4bc;
+      border-right: 4px solid #c8a252;
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin: 12px 0 16px;
+      color: #24302a;
+      font-size: 0.91rem;
+      line-height: 1.85;
+    }
+    .mizan-cream-box {
+      background: #f6f1e4;
+      border: 1px solid #dfd3b9;
+      border-radius: 12px;
+      padding: 15px 17px;
+      margin: 12px 0 16px;
+      color: #24302a;
+    }
+    .mizan-card {
+      background: #ffffff;
+      border: 1px solid #e5dcc8;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      color: #24302a;
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+    .mizan-card.gold-tier {
+      background: #f5eedb;
+      border-color: #d7be83;
+    }
+    .mizan-diamond {
+      color: #c8a252;
+      font-weight: 900;
+      margin-left: 5px;
+    }
+    .mizan-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .mizan-grid-2 { grid-template-columns: 1fr; }
+      .mizan-cover-title { font-size: 1.42rem; }
+    }
+    .mizan-grid-card {
+      background: #ffffff;
+      border: 1px solid #e5dcc8;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .mizan-grid-card h4 {
+      margin: 0 0 6px;
+      color: #114b36;
+      font-size: 0.94rem;
+      font-weight: 900;
+    }
+    .mizan-grid-card p {
+      margin: 0;
+      font-size: 0.87rem;
+      line-height: 1.75;
+      color: #2d3832;
+    }
+    .mizan-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 18px;
+      border-radius: 10px;
+      border: 1px solid #dfd3b9;
+    }
+    .mizan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      line-height: 1.75;
+    }
+    .mizan-table th {
+      background: #114b36;
+      color: #faf7f0;
+      padding: 10px 12px;
+      text-align: right;
+      font-weight: 800;
+    }
+    .mizan-table td {
+      padding: 10px 12px;
+      border-top: 1px solid #e5dcc8;
+      vertical-align: top;
+      color: #24302a;
+    }
+    .mizan-table tr:nth-child(odd) td { background: #ffffff; }
+    .mizan-table tr:nth-child(even) td { background: #f6f1e4; }
+    .mizan-ayah-banner {
+      text-align: center;
+      color: #114b36;
+      font-size: 1.08rem;
+      font-weight: 900;
+      margin: 22px 0 14px;
+      padding: 12px;
+    }
+    .mizan-confirm-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1.5px solid #c8a252;
+      background: linear-gradient(135deg, #114b36 0%, #1c6a4d 100%);
+      color: #faf7f0;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(17, 75, 54, 0.28);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .mizan-confirm-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+    #foxHubMizanBtn {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 38px);
+      right: 14px;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(200, 162, 82, 0.85);
+      background: linear-gradient(135deg, rgba(17, 75, 54, 0.94), rgba(25, 95, 69, 0.94));
+      color: #faf7f0;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
     .header-niyyah-btn:hover {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.12));
       transform: translateY(-1px);
@@ -5348,7 +5658,179 @@ textarea:focus {
     <button class="btn btn-primary" onclick="location.reload()">إعادة الفحص بعد تصحيح الوقت</button>
   </div>
 
-  <!-- ==================== نافذة تجديد النية اليومية (تظهر مرة واحدة في بداية كل يوم) ==================== -->
+  <!-- ==================== نافذة ميزان الذنب والترك وفائدة الاستغفار والتوبة (تفتح بالضغط فقط) ==================== -->
+<div id="mizanPopupOverlay" role="dialog" aria-modal="true" aria-labelledby="mizanModalHeading" onclick="if(event.target===this) closeMizanPopup()">
+  <div class="mizan-modal-shell">
+    <div class="mizan-sticky-topbar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:1.15rem;">⚖️</span>
+        <strong id="mizanModalHeading" style="font-size:0.95rem; font-weight:900;">ميزان الذنب والترك وفائدة الاستغفار والتوبة</strong>
+      </div>
+      <button type="button" class="mizan-close-x" onclick="closeMizanPopup()" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div id="mizanScrollBody" class="mizan-scroll-body">
+      <!-- صفحة ١: الغلاف -->
+      <div class="mizan-cover-card">
+        <div class="mizan-cover-frame-outer">
+          <div class="mizan-cover-frame-inner">
+            <div class="mizan-cover-ornament">❖</div>
+            <div class="mizan-cover-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+            <h1 class="mizan-cover-title">مِيزَانُ الذَّنْبِ وَالتَّرْكِ<br>وَالِاسْتِغْفَارِ</h1>
+            <div class="mizan-cover-divider"><span style="color:#c8a252; font-size:0.8rem;">◆</span></div>
+            <p class="mizan-cover-sub">
+              تذكرةٌ وجيزةٌ في لحظة الضَّعف، وعند المراودة، وبَعْد الزَّلَّة<br>
+              لِتثبيتِ القلبِ في خمسٍ إلى عشرِ دقائق
+            </p>
+            <div class="mizan-cover-meta">
+              مستخلَصٌ من دراسة:<br>
+              «المعادلة الشرعية بين اقتراف الذنوب وتركها<br>
+              وموقع الاستغفار في قانون التدافع الإلهي»<br>
+              في تراث الإمام ابن قيم الجوزية رحمه الله وأئمة السلف
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- صفحة ٢ -->
+      <p style="margin:0 0 14px; color:#2b3630;">
+        تقوم الشريعة في باب السلوك والجزاء على سُننٍ إلهيّةٍ صارمة: للذنوب آثارٌ حقيقيّةٌ كالسُّمّ في البدن، ولتركها ثمارٌ عاجلةٌ وآجلة تفوق التّكثّر من النوافل مع التّلوّث بالمحرّمات، ويقف الاستغفار الصادق مانعاً شرعيّاً يُبطل عمل السبب ويحيل الانكسار إلى قُربة.
+      </p>
+
+      <h2 class="mizan-sec-heading">أولاً: قبل الذَّنب — وَقفةُ الميزانِ عندَ المراودة</h2>
+
+      <div class="mizan-callout">
+        <strong>قاعدة الميزان والحمية:</strong> «تَفْنَى اللَّذَّاتُ وَتَبْقَى التَّبِعَاتُ، وَتَذْهَبُ مَشَقَّةُ الطَّاعَاتِ وَتَبْقَى الثَّمَرَاتُ». وتركُ المعاصي بمنزلة الحِمية عن السموم، والنوافل كالغذاء والمقوّيات؛ ومن شرب السُّمَّ لم تنفعه المقوّيات، بل ربما زادته غروراً. فكلُّ معصيةٍ مِعولُ هدمٍ يَخرم إحدى الضروريات الخمس: الدين، أو النفس، أو العقل، أو العرض، أو المال.
+      </div>
+
+      <h3 class="mizan-sub-heading">دوائر شؤم الذنب الست (تذكّرها قبل الإقدام)</h3>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>١. الدائرة المعرفية والعقلية:</strong> حرمان العلم وإطفاء نور البصيرة وفساد العقل؛ قال مالك للشافعي: «إن الله ألقى على قلبك نوراً فلا تطفئه بظلمة المعصية»، وقال السلف: «ما عصى الله أحدٌ حتى يغيب عقله».</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٢. الدائرة القلبية والروحية:</strong> وحشةٌ بين العبد وربه لا تفي بها لذات الدنيا، وظلمةُ الران، ووَهْنٌ يخون البدن أحوج ما يكون إليه، وتولُّد المعاصي بعضها من بعض حتى ينسلخ استقباحها من القلب.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٣. الدائرة التّعبّدية:</strong> حرمان الطاعة وثِقَلها؛ فذنبٌ واحد يقطع طريق طاعات كثيرة، كل واحدة منها خيرٌ لك من الدنيا وما عليها، كأكلةٍ أورثت مرضةً منعتك أكلاتٍ أطيب منها.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٤. الدائرة الكونية والمعاشية:</strong> حرمان الرزق، وتعسير الأمور وإغلاق أبواب الخير، ومحق بركة العمر والوقت والعلم والعمل؛ إذ ليست الحياة بكثرة الأيام بل بحياة القلب.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٥. الدائرة الاجتماعية:</strong> هوان العبد على الله فيسقط من القلوب وإن عظّمه الناس ظاهراً، ووحشةٌ بينه وبين أهل الخير وأهله؛ قال الفضيل: «إني لأعصي الله فأعرف ذلك في خُلُق حماري وخادمي».</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٦. الدائرة الأخلاقية والختامية:</strong> ذهاب الحياء وإخماد نار الغيرة، ونسيان الله للعبد فيُنسيه مصالح نفسه، وخطرُ ثِقَل اللسان عن الشهادة عند الاحتضار.</div>
+
+      <h3 class="mizan-sub-heading">ماذا أفعل في لحظة المراودة؟ (قانون حراسة الخواطر)</h3>
+      <div class="mizan-grid-2">
+        <div class="mizan-grid-card">
+          <h4>١. ادفع الخاطرة في الثانية الأولى</h4>
+          <p>أصل كل معصية: خاطرة ← فكرة ← شهوة ← إرادة ← عزيمة ← فعل ← عادة. دفع الخاطرة أيسر من قلع شجرةٍ رسخت عروقها.</p>
+        </div>
+        <div class="mizan-grid-card">
+          <h4>٢. قِف للموازنة الحسابية</h4>
+          <p>سل نفسك لثوانٍ: هل تساوي هذه اللذة العابرة بيعَ نور البصيرة، وتيسير العلم، والمهابة، وانشراح الصدر، وإجابة الدعاء؟</p>
+        </div>
+        <div class="mizan-grid-card">
+          <h4>٣. فعِّل نيّة التَّرك فوراً</h4>
+          <p>إذا كففتَ نفسك في خلوة، استحضر: «اللهم إني تركتها خوفاً منك وإجلالاً لنظرك»؛ فتنقلب حسنةً كاملة وعِوَضاً ربّانياً.</p>
+        </div>
+        <div class="mizan-grid-card">
+          <h4>٤. استبدل الشهوة بعملٍ مباشر</h4>
+          <p>لا تجلس فارغاً تصارع الخاطرة؛ انتقل ببدنك وذهنك فوراً لمسألةٍ علمية، أو ركعتين، أو نفعٍ لغيرك، أو حركةٍ مباحة.</p>
+        </div>
+      </div>
+
+      <!-- صفحة ٣ -->
+      <h2 class="mizan-sec-heading">ثانياً: ثِمارُ التَّرك — الصَّفقةُ الرَّابحةُ (٢٧ فائدة)</h2>
+      <p style="margin:0 0 12px; color:#2b3630;">
+        ليس تَرْكُ المعصية عَدَماً سلبياً، بل هو كَفٌّ إراديٌّ وجوديٌّ للنفس عن المشتهى مع القدرة عليه، يرفع الحاجب والسُّمَّ عن فيض الفطرة والنعمة. والقاعدة النبوية الحاسمة: <strong>«إنك لن تدع شيئاً لله عز وجل إلا بدّلك الله به ما هو خيرٌ لك منه».</strong>
+      </p>
+
+      <div class="mizan-cream-box">
+        <div style="font-weight:900; color:#114b36; margin-bottom:10px; font-size:0.96rem;">خلاصة الفوائد السبع والعشرين التي جمعها الإمام ابن القيم في «الفوائد»:</div>
+        <ul style="margin:0; padding-right:18px; display:flex; flex-direction:column; gap:8px; font-size:0.89rem;">
+          <li><strong>السيادة الأخلاقية والمكانة والرزق (١١ فائدة):</strong> إقامة المروءة، وصون العرض، وحفظ الجاه، وصيانة المال الذي هو قِوام المصالح، ومحبة الخلق، وجواز الكلمة ونفوذها بينهم، وصلاح المعاش، وعزّ النفس عن احتمال الذل، والحلاوة التي يكتسيها وجهه، والمهابة في قلوب الناس، وانتصارهم وحميّتهم له وذبّهم عن عرضه إذا أُوذي أو اغتيب.</li>
+          <li><strong>الصحة النفسية ونعيم القلب (٨ فوائد):</strong> راحة البدن من إرهاق المعاصي، وقوة القلب وشجاعته عند النوازل، وطِيب النفس وزكاؤها، ونعيم القلب وجنّة الدنيا، وانشراح الصدر، والأمن من مخاوف الفسّاق والفجّار، وقلة الهمّ (للمستقبل) والغمّ (للحاضر) والحزن (للماضي)، وصون نور القلب والفرقان أن تطفئه ظلمة المعصية.</li>
+          <li><strong>التيسير الكوني والفتوحات (٦ فوائد):</strong> حصول المخرج له مما ضاق على الفسّاق، وتيسير الرزق من حيث لا يحتسب، وتيسير ما عَسُر على أرباب المعاصي، وتسهيل الطاعات وخفّتها عليه، وتيسير العلم والفهم مع الثناء الحسن وكثرة الدعاء له، وسرعة إجابة دعائه لزوال الحجاب.</li>
+          <li><strong>الصلة بالله والملأ الأعلى والآخرة (٩ فوائد):</strong> زوال الوحشة بينه وبين الله، وقُرب الملائكة وبُعد الشياطين، وتنافس الناس على خدمته وصحبته، وعدم خوفه من الموت بل الفرح بلقاء ربه، وصِغَر الدنيا وكِبَر الآخرة في قلبه، وذَوق حلاوة الطاعة والإيمان، ودعاء حملة العرش وفرح الكاتبين به، والزيادة في عقله وفهمه وإيمانه ومعرفته، وحصول محبة الله وفرحه بتوبته وتلقّي الملائكة له بالبشرى عند الموت.</li>
+        </ul>
+      </div>
+
+      <h3 class="mizan-sub-heading">مراتب التاركين للمعصية (أين أقف الآن؟)</h3>
+      <div class="mizan-card"><strong>١. التّرك للعجز مع بقاء العزم القلبي:</strong> آثمٌ وِزر الفاعل، محروم من الثمار القلبية (كحديث القاتل والمقتول).</div>
+      <div class="mizan-card"><strong>٢. التّرك خوف الفضيحة أو الضرر الدنيوي فقط:</strong> يسقط الإثم ويجني بعض المنافع المادية، لكن بلا ثوابٍ ولا نور قلب.</div>
+      <div class="mizan-card"><strong>٣. التّرك لعدم الميل أصلاً:</strong> سالمٌ لا له ولا عليه، لكنه لم ينل درجة المجاهدين الكافّين أنفسهم عن الهوى.</div>
+      <div class="mizan-card gold-tier"><strong>٤. التّرك خوفاً من الله ورجاءً مع مجاهدة الشهوة (مقام الأبرار):</strong> مأجورٌ بحسنة كاملة، ويجني الفوائد الـ٢٧ بتمامها.</div>
+      <div class="mizan-card gold-tier"><strong>٥. التّرك إجلالاً وحياءً ومحبّةً لله (مقام المقرّبين):</strong> الذروة العظمى في نعيم القلب والفرقان ومرافقة الملأ الأعلى.</div>
+
+      <!-- صفحة ٤ -->
+      <h2 class="mizan-sec-heading">ثالثاً: بَعْدَ الزَّلَّة — قانونُ التَّدافُعِ وموقعُ الاستغفار</h2>
+
+      <div class="mizan-callout">
+        <strong>قانون السبب والمانع:</strong> الذنبُ سببٌ مقتضٍ للهلاك، لكنّ السبب لا يعمل إلا بانتفاء المانع؛ والاستغفار النصوح والتوبة هما المانعُ الشرعيّ الأكبر الذي يعترض طريق الذنب، فيجمع بين سترِ الذنب والوقايةِ من شرّه وعقوبته. والمذنب بلا استغفار كمن شرب السُّمّ وأبى التّرياق، أمّا المستغفر ففي الأمان الباقي: ﴿ وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ ﴾.
+      </div>
+
+      <h3 class="mizan-sub-heading">الأبعاد الأربعة للاستغفار (لا تيأس بعد الذنب)</h3>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>١. دفع العذاب وشفاء التقصير:</strong> أعظم الأسباب العشرة الماحقة؛ قال ابن تيمية: «من أحسّ بتقصير في قوله أو عمله أو حاله أو رزقه أو تقلّب قلبه، فعليه بالتوحيد والاستغفار ففيهما الشفاء».</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٢. جلاء صدأ القلب:</strong> يصدأ القلب بالغفلة والذنب حتى يرى الحق باطلاً، وجلاؤه بالاستغفار والذكر حتى يعود كالمرآة البيضاء؛ فإذا نزع العبد واستغفر وتاب سُقِل قلبه.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٣. مفتاح القوة والغيث والبركة:</strong> ليس ممحاة للماضي فحسب، بل مولّدٌ للقوة البدنية والقلبية والرزق في المستقبل ﴿ وَيَزِدْكُمْ قُوَّةً إِلَىٰ قُوَّتِكُمْ ﴾، وتفريجٌ للكروب.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٤. سرّ الانكسار والافتقار (الذروة العظمى):</strong> «كم من ذنب أدخل صاحبه الجنة» حين يُخرج من القلب كِبر الطاعة وصولتها، ويوقف العبد مطأطئاً منكسراً بين يدي ربه، فيرقى به إلى حالٍ أرفع مما كان قبل الذنب!</div>
+
+      <h3 class="mizan-sub-heading">الميزان الأصولي الفاصل للحالات الأربع</h3>
+      <div class="mizan-table-wrap">
+        <table class="mizan-table">
+          <thead>
+            <tr>
+              <th style="width:26%;">الحالة</th>
+              <th style="width:35%;">الموقع في قانون السببية</th>
+              <th style="width:39%;">الأثر القلبي والكوني وشرط النجاة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الذنب مع الإصرار والأمن</strong></td>
+              <td>إيجاد سَبَب الهلاك مع تعطيل المانع فيعمل كالسُّمّ بلا دافع.</td>
+              <td>رانٌ ووحشةٌ ومحق بركة؛ ولا يندفع إلا بتدارك التوبة قبل الغرغرة.</td>
+            </tr>
+            <tr>
+              <td><strong>الذنب مع الاستغفار والانكسار</strong></td>
+              <td>دفع المقتضي بالمانع الأقوى فيبطل أثر الذنب وينقلب قُربة.</td>
+              <td>جلاء القلب وزوال العُجب وفتح الرزق؛ بشرط الندم والإقلاع والعزم وردّ المظالم.</td>
+            </tr>
+            <tr>
+              <td><strong>مجاهدة النفس على التَّرك</strong></td>
+              <td>منع وجود سَبَب الهلاك أصالةً (الحِمية الوقائية) وحفظ الكليات الخمس.</td>
+              <td>قوة القلب وعزّة النفس والعِوض الرباني؛ بشرط النيّة خوفاً وحياءً من الله.</td>
+            </tr>
+            <tr>
+              <td><strong>استغفار اللسان مع إصرار القلب</strong></td>
+              <td>ضعف المانع عن مقاومة المقتضي لأن الإصرار يبطل صدق الطلب.</td>
+              <td>بقاء النكتة السوداء والاغترار بالستر؛ ولا يتم إلا بخلع الإصرار من القلب.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- صفحة ٥ -->
+      <h2 class="mizan-sec-heading">رابعاً: بروتوكولُ الطَّوارئ والفَحصُ الذَّاتي</h2>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>١. الإسعاف الفوري عقب الزلّة (حرِّم التأجيل واليأس!):</strong> لو تكرر الذنب مئة مرة، لا تترك النكتة السوداء تجفّ على قلبك؛ قُم فوراً فتوضأ ← صلِّ ركعتي التوبة ← استغفر بقلبٍ منكسر (فالله يغفر ما علم العبد أن له ربّاً يغفر ويأخذ) ← أتبِع السيئة بحسنة: صدقة سر، أو ذكر، أو نفع مسلم.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٢. برنامج الاستغفار التوحيدي الصاقل:</strong> حافظ صباحاً ومساءً بحضور قلب على سيد الاستغفار (توحيدٌ واعتراف بالنعمة والذنب) ودعاء الصدّيق: «اللهم إني ظلمت نفسي ظلماً كثيراً...»، واستغفر ثلاثاً دبر كل صلاة وبالأسحار لكسر العُجب وجبر النقص.</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٣. التوسّل بترك المعاصي عند الشدائد (سنّة أصحاب الغار):</strong> إذا استغلق عليك فهمُ علم، أو ضاق وقتٌ قبل مهمة، أو نزلت كربة، استحضر خلوةً تركتَ فيها معصيةً لله وحدك وقل: «اللهم إن كنتَ تعلم أني تركتُ كذا خوفاً منك، فافتح عليّ ويسّر لي هذا العسير».</div>
+      <div class="mizan-card"><span class="mizan-diamond">◆</span><strong>٤. ميزان الفحص الذاتي التشخيصي:</strong> متى وجدتَ صعوبةً غير معتادة في الفهم، أو ضيقاً في بركة الوقت، أو جفوةً عند الصلاة والقرآن، أو تغيّراً مفاجئاً فيمن حولك ← لا تكتفِ بالأسباب المادية؛ افحص باطنك فوراً: أيُّ فريضة ضُيّعت؟ وأيُّ خلوة دُنّست؟ وعالجه بإنابةٍ وانكسار.</div>
+
+      <div class="mizan-ayah-banner">﴿ أَلَّا تَخَافُوا وَلَا تَحْزَنُوا وَأَبْشِرُوا بِالْجَنَّةِ الَّتِي كُنتُمْ تُوعَدُونَ ﴾</div>
+
+      <div style="border-top:1px solid rgba(200,162,82,0.5); padding-top:14px; margin-top:6px;">
+        <div style="text-align:center; font-weight:900; color:#114b36; font-size:0.96rem; margin-bottom:10px;">المصادر المعتمدة في الدراسة</div>
+        <ul style="margin:0 0 14px; padding-right:18px; font-size:0.84rem; color:#3c4a43; line-height:1.8;">
+          <li>مؤلفات الإمام ابن قيم الجوزية رحمه الله: الجواب الكافي (الداء والدواء)، والفوائد، ومدارج السالكين، والوابل الصيّب، وروضة المحبّين، وطريق الهجرتين، وزاد المعاد، وبدائع الفوائد.</li>
+          <li>مجموع الفتاوى لشيخ الإسلام ابن تيمية، وجامع العلوم والحكم ولطائف المعارف للحافظ ابن رجب الحنبلي.</li>
+        </ul>
+        <p style="text-align:center; font-size:0.9rem; font-weight:800; color:#6b5c3e; margin:10px 0 6px;">
+          اللهم اشرح صدورنا، وثبّت قلوبنا، واصرف عنّا السوء والفحشاء، واجعلنا من التوّابين المتطهّرين
+        </p>
+      </div>
+
+      <button type="button" class="mizan-confirm-btn" onclick="closeMizanPopup(true)">
+        <span>✓</span>
+        <span>تمّت القراءة — استعنتُ بالله وتبتُ إليه</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== نافذة تجديد النية اليومية (تظهر مرة واحدة في بداية كل يوم) ==================== -->
   <div id="dailyNiyyahPopupOverlay" role="dialog" aria-modal="true" aria-labelledby="niyyahUrgentHeading">
     <div class="niyyah-modal-shell">
       <div class="niyyah-top-banner">
@@ -5729,6 +6211,10 @@ textarea:focus {
         <span>🌱</span>
         <span>Lv 1 • البادئ الشجاع</span>
       </button>
+      <button type="button" class="header-mizan-btn" onclick="openMizanPopup()" title="ميزان الذنب والترك وفائدة الاستغفار والتوبة">
+        <span>⚖️</span>
+        <span>ميزان الذنب والترك وفائدة الاستغفار والتوبة</span>
+      </button>
       <button type="button" class="header-niyyah-btn" onclick="openDailyNiyyahPopup(true)" title="فتح رسالة تجديد النية اليومية">
         <span>📿</span>
         <span>وقفة تجديد النية</span>
@@ -6063,8 +6549,11 @@ textarea:focus {
                     <option value="4">⭐⭐⭐⭐ ملحمية (4 نجوم)</option>
                   </select>
                   <div style="display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:4px 9px;">
-                    <label for="newTaskEstMinInput" style="font-size:0.76rem; font-weight:800; color:var(--muted); margin:0; white-space:nowrap;">⏱️ الزمن (دقائق):</label>
-                    <input type="number" id="newTaskEstMinInput" min="5" max="1440" step="5" placeholder="تلقائي" style="width:82px; padding:4px 6px; font-size:0.82rem; font-weight:800;" title="اختياري: حدد الزمن المقدر لهذه المهمة بالدقائق (مثلاً 45 أو 120)، أو اتركه فارغاً ليستخدم المستشار وسيط نوع المهمة تلقائياً" />
+                  <label for="newTaskEstHrsInput" style="font-size:0.76rem; font-weight:800; color:var(--muted); margin:0; white-space:nowrap;">⏱️ الزمن:</label>
+                  <input type="number" id="newTaskEstHrsInput" min="0" max="24" placeholder="0" style="width:52px; padding:4px 6px; font-size:0.8rem;" title="الساعات (اختياري)" />
+                  <span style="font-size:0.74rem; font-weight:800; color:var(--muted);">س</span>
+                  <input type="number" id="newTaskEstMinInput" min="0" max="59" step="5" placeholder="0" style="width:58px; padding:4px 6px; font-size:0.8rem;" title="الدقائق (اختياري)" />
+                  <span style="font-size:0.74rem; font-weight:800; color:var(--muted);">د</span>
                   </div>
                   <div style="display:flex; gap:8px;">
                     <button type="button" class="btn btn-success btn-sm" onclick="saveNewStudyTask()">+ حفظ المهمة</button>
@@ -6229,8 +6718,17 @@ textarea:focus {
 
         <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px;">
           <div id="unifiedRuleFormTitle" style="font-weight:900; font-size:0.84rem; color:var(--amber-ink); margin-bottom:8px;">➕ إضافة قانون جديد وتحديد عقوباته</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <input type="text" id="newUnifiedRuleInput" placeholder="اكتب نص القانون هنا..." style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter') saveUnifiedRuleForm()" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
+            <input type="text" id="newUnifiedRuleInput" placeholder="اكتب نص القانون أو اسم تصنيف القوانين (مثال: قوانين النوم)..." style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter') saveUnifiedRuleForm()" />
+            <label class="substep-row-btn" style="cursor:pointer; padding:6px 10px; white-space:nowrap;">
+              <input type="checkbox" id="unifiedRuleIsCatChk" style="width:16px; height:16px;" />
+              <span style="font-size:0.78rem; font-weight:800;">📂 تصنيف قوانين (منسدل)</span>
+            </label>
+            <div style="display:inline-flex; align-items:center; gap:6px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:4px 9px;" title="حدد بعد كم مخالفة تتطبق العقوبة (1 = من أول مخالفة، 2 = عند المخالفة الثانية، 3 = عند الثالثة...)">
+              <label for="unifiedRuleThresholdInp" style="font-size:0.75rem; font-weight:800; color:var(--muted); margin:0; white-space:nowrap;">⚡ العقوبة بعد:</label>
+              <input type="number" id="unifiedRuleThresholdInp" min="1" max="20" value="1" style="width:52px; padding:3px 6px; font-size:0.82rem; font-weight:900; text-align:center;" />
+              <span style="font-size:0.75rem; font-weight:800; color:var(--muted); white-space:nowrap;">مخالفة</span>
+            </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -6633,8 +7131,13 @@ textarea:focus {
       </div>
 
       <div class="hb-field" style="margin-bottom:14px;">
-        <label style="font-size:0.75rem;">⏱️ متوسط الزمن المبدئي للوحدة الواحدة (بالدقائق — يُستخدم حتى تتجمع سجلاتك الفعلية)</label>
-        <input type="number" id="cttEstMinInp" min="5" max="600" value="120" />
+        <label style="font-size:0.75rem;">⏱️ متوسط الزمن المبدئي للوحدة الواحدة (ساعات + دقائق — يُستخدم حتى تتجمع سجلاتك الفعلية)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" id="cttEstHrsInp" min="0" max="24" value="1" placeholder="ساعات" style="flex:1;" />
+          <span style="font-weight:800; font-size:0.8rem;">ساعة</span>
+          <input type="number" id="cttEstMinInp" min="0" max="59" step="5" value="30" placeholder="دقائق" style="flex:1;" />
+          <span style="font-weight:800; font-size:0.8rem;">دقيقة</span>
+        </div>
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -6749,9 +7252,22 @@ textarea:focus {
           <input type="text" id="wqTitleInp" placeholder="اسم الحصة (مثال: مراجعة Anki Flashcards)..." style="flex:1; min-width:180px;" />
         </div>
         <div class="eh-row" style="margin-bottom:8px; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div class="hb-field" style="margin-bottom:0; flex:1; min-width:130px;">
-            <label style="font-size:0.75rem;">المتوسط اليومي (بالدقائق)</label>
-            <input type="number" id="wqDailyMinInp" min="5" max="480" value="60" oninput="previewWeeklyQuotaCalc()" />
+          <div class="hb-field" style="margin-bottom:0; flex:1; min-width:170px;">
+            <label style="font-size:0.75rem;">طريقة تحديد الهدف</label>
+            <select id="wqModeSelect" onchange="handleWqModeChange()">
+              <option value="daily">📅 بالمقدار اليومي (ساعات + دقائق / يوم)</option>
+              <option value="weekly">🗓️ بالإجمالي الأسبوعي (ساعات + دقائق / أسبوع)</option>
+            </select>
+          </div>
+          <div class="hb-field" style="margin-bottom:0; flex:1; min-width:175px;">
+            <label id="wqDurLabel" style="font-size:0.75rem;">المقدار اليومي (ساعات : دقائق)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="wqDurHrsInp" min="0" max="80" value="1" placeholder="ساعات" style="width:72px;" oninput="previewWeeklyQuotaCalc()" />
+              <span style="font-size:0.75rem; font-weight:800;">س</span>
+              <input type="number" id="wqDurMinsInp" min="0" max="59" value="0" placeholder="دقائق" style="width:72px;" oninput="previewWeeklyQuotaCalc()" />
+              <span style="font-size:0.75rem; font-weight:800;">د</span>
+              <input type="hidden" id="wqDailyMinInp" value="60" />
+            </div>
           </div>
           <div class="hb-field" style="margin-bottom:0; flex:1; min-width:160px;">
             <label style="font-size:0.75rem;">🎰 وزن الجاكبوت (مقياس النجوم)</label>
@@ -6928,8 +7444,13 @@ textarea:focus {
         </select>
       </div>
       <div class="hb-field">
-        <label for="teEstMin">⏱️ الزمن المقدر لهذه المهمة تحديداً (بالدقائق — اختياري)</label>
-        <input type="number" id="teEstMin" min="5" max="1440" step="5" placeholder="اتركه فارغاً لاستخدام الوسيط الإحصائي التلقائي لنوع المهمة" />
+        <label for="teEstHrs">⏱️ الزمن المقدر لهذه المهمة تحديداً (ساعات + دقائق — اختياري)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" id="teEstHrs" min="0" max="24" placeholder="ساعات" style="flex:1;" />
+          <span style="font-weight:800; font-size:0.82rem;">ساعة</span>
+          <input type="number" id="teEstMin" min="0" max="59" step="5" placeholder="دقائق" style="flex:1;" />
+          <span style="font-weight:800; font-size:0.82rem;">دقيقة</span>
+        </div>
         <div class="hint" style="font-size:0.73rem; margin-top:3px;">يمكنك تخصيص زمن دقيق لأي مهمة عامة أو لأي درس تعرف أنه أقصر/أطول من المعتاد، وسيحترمه المستشار الذكي وميزان الأسبوع فوراً.</div>
       </div>
       <div class="hb-field">
@@ -7156,8 +7677,13 @@ textarea:focus {
 
       <div class="eh-row" style="margin-bottom:14px;">
         <div class="hb-field" style="margin-bottom:0;">
-          <label for="tbEditTaskMinutes">المدة المقدرة بالدقائق (اختياري)</label>
-          <input type="number" id="tbEditTaskMinutes" min="0" max="1440" placeholder="اتركها فارغة إن لم ترغب" />
+          <label for="tbEditTaskHours">المدة المقدرة (ساعات + دقائق — اختياري)</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" id="tbEditTaskHours" min="0" max="24" placeholder="ساعات" style="flex:1;" />
+            <span style="font-weight:800; font-size:0.78rem;">س</span>
+            <input type="number" id="tbEditTaskMinutes" min="0" max="59" step="5" placeholder="دقائق" style="flex:1;" />
+            <span style="font-weight:800; font-size:0.78rem;">د</span>
+          </div>
         </div>
         <div class="hb-field" style="margin-bottom:0;">
           <label for="tbEditTaskPriority">نوع الهدف داخل البلوك</label>
@@ -7812,6 +8338,8 @@ textarea:focus {
     function calculateOverallStreak() {
       if (!state.startDate) return 0;
       const sysToday = getSystemTodayYMD();
+      // لا يُحتسب أي يوم انضباط قبل حلول تاريخ البداية المعتمد (مثلاً لو تاريخ البداية غداً)
+      if (diffDays(state.startDate, sysToday) < 0) return 0;
       // إذا تم تصفير الاستريك اليوم ولم يسجل المستخدم نشاطاً جديداً بعد لحظة التصفير، فالاستريك = 0
       if (state.lastStreakResetDate && diffDays(state.lastStreakResetDate, sysToday) === 0) {
         if (!state.checkinAfterReset) return 0;
@@ -9330,8 +9858,7 @@ textarea:focus {
     function isEmergencyDay(ymd) { return !!(state.emergencyDays && state.emergencyDays[ymd]); }
 
     function getMaxEmergencyDaysPerWeek(ymd) {
-      const d = ymd || getSystemTodayYMD();
-      return d >= '2027-01-01' ? 1 : 2;
+      return 1;
     }
 
     function emergencyUsedInWeek(sunYMD) {
@@ -9361,11 +9888,11 @@ textarea:focus {
       }
       if (!canDeclareEmergency(today)) {
         return showAppToast(maxAllowed === 1
-          ? 'استُخدم يوم الطوارئ لهذا الأسبوع بالفعل (ابتداءً من 2027 متاح يوم واحد فقط في الأسبوع).'
+          ? 'استُخدم يوم الطوارئ لهذا الأسبوع بالفعل (متاح يوم طوارئ واحد فقط في الأسبوع).'
           : `استُخدم يوما الطوارئ المتاحان لهذا الأسبوع بالفعل (${used.length} من ${maxAllowed}).`);
       }
       const quotaNote = maxAllowed === 1
-        ? 'متاح يوم طوارئ واحد فقط في الأسبوع (نظام سنة 2027).'
+        ? 'متاح يوم طوارئ واحد فقط في الأسبوع (1/1 أسبوعياً).'
         : `متاح يومان للطوارئ في الأسبوع حتى نهاية 2026 (المستخدم قبل اليوم: ${used.length} من ${maxAllowed}).`;
       openAppConfirmDialog('🆘 تفعيل يوم الطوارئ', `سيتجمّد اليوم بالكامل: لا خصم HP، ومربعات المتتبع الدائري لليوم تصبح رمادية وخارج نسبة الالتزام. ${quotaNote} تفعيل؟`, function () {
         state.emergencyDays[today] = true;
@@ -9395,6 +9922,7 @@ textarea:focus {
     }
 
     function checkNewYear2027EmergencyNotice() {
+      return; // تم اعتماد يوم طوارئ واحد أسبوعياً من الآن مباشرة
       const sysToday = getSystemTodayYMD();
       if (sysToday < '2027-01-01') return;
       if (state.newYear2027EmergencyNoticeAck) return;
@@ -10330,9 +10858,12 @@ textarea:focus {
       registerSavedTaskCategory(catName);
       const taskTypeId = (typeSel && typeSel.value) ? typeSel.value : getDefaultTaskTypeIdForCategory(catName);
       const subSteps = parseStepLines(stepsInp ? stepsInp.value : '');
+      const estHrsInp = document.getElementById('newTaskEstHrsInput');
       const estInp = document.getElementById('newTaskEstMinInput');
-      const rawEst = estInp && estInp.value !== '' ? Math.round(Number(estInp.value)) : null;
-      const customEstMin = (rawEst && rawEst >= 5 && rawEst <= 1440) ? rawEst : null;
+      const estH = estHrsInp && estHrsInp.value !== '' ? (parseInt(estHrsInp.value, 10) || 0) : 0;
+      const estM = estInp && estInp.value !== '' ? (parseInt(estInp.value, 10) || 0) : 0;
+      const estTotal = (estH * 60) + estM;
+      const customEstMin = (estTotal >= 5) ? Math.min(1440, estTotal) : null;
 
       state.studyTasks.push({
         id: 'st_' + Date.now(),
@@ -10349,6 +10880,7 @@ textarea:focus {
 
       titleInp.value = '';
       if (stepsInp) stepsInp.value = '';
+      if (estHrsInp) estHrsInp.value = '';
       if (estInp) estInp.value = '';
       toggleAddTaskDrawer();
       saveState();
@@ -10369,8 +10901,15 @@ textarea:focus {
       document.getElementById('teCategory').value = cat;
       populateSavedCategoryControls('edit', cat, typeId);
       document.getElementById('teStars').value = String(t.stars || 3);
+      const teEstH = document.getElementById('teEstHrs');
       const teEstEl = document.getElementById('teEstMin');
-      if (teEstEl) teEstEl.value = (typeof t.customEstMin === 'number' && t.customEstMin > 0) ? String(t.customEstMin) : '';
+      if (typeof t.customEstMin === 'number' && t.customEstMin > 0) {
+        if (teEstH) teEstH.value = String(Math.floor(t.customEstMin / 60));
+        if (teEstEl) teEstEl.value = String(t.customEstMin % 60);
+      } else {
+        if (teEstH) teEstH.value = '';
+        if (teEstEl) teEstEl.value = '';
+      }
       renderTaskEditSteps();
       document.getElementById('taskEditModal').style.display = 'flex';
     }
@@ -10477,9 +11016,15 @@ textarea:focus {
       const teTypeSel = document.getElementById('teTaskTypeSelect');
       t.taskTypeId = (teTypeSel && teTypeSel.value) ? teTypeSel.value : getDefaultTaskTypeIdForCategory(t.category);
       t.stars = parseInt(document.getElementById('teStars').value, 10) || 3;
+      const teEstH = document.getElementById('teEstHrs');
       const teEstEl = document.getElementById('teEstMin');
-      const rawEditEst = (teEstEl && teEstEl.value !== '') ? Math.round(Number(teEstEl.value)) : null;
-      t.customEstMin = (rawEditEst && rawEditEst >= 5 && rawEditEst <= 1440) ? rawEditEst : null;
+      if (teEstH || teEstEl) {
+        const hVal = teEstH && teEstH.value !== '' ? (parseInt(teEstH.value, 10) || 0) : 0;
+        const mVal = teEstEl && teEstEl.value !== '' ? (parseInt(teEstEl.value, 10) || 0) : 0;
+        const tot = (hVal * 60) + mVal;
+        if (tot >= 5) t.customEstMin = Math.min(1440, tot);
+        else delete t.customEstMin;
+      }
       t.subSteps = cleanStepsTree(_taskEdit.steps);
       syncTaskTreeStatus(t);
       saveState();
@@ -12269,6 +12814,8 @@ textarea:focus {
       if (chkF) chkF.checked = false;
       if (chkS) chkS.checked = false;
       if (chkH) chkH.checked = true;
+      const thInp = document.getElementById('unifiedRuleThresholdInp');
+      if (thInp) thInp.value = '1';
       if (titleEl) titleEl.textContent = '➕ إضافة قانون جديد وتحديد عقوباته';
       if (submitBtn) submitBtn.textContent = '+ إضافة قانون';
       if (cancelBtn) cancelBtn.style.display = 'none';
@@ -12283,6 +12830,10 @@ textarea:focus {
       const chkF = document.getElementById('unifiedRulePenFasting');
       const chkS = document.getElementById('unifiedRulePenResetStreak');
       const chkH = document.getElementById('unifiedRulePenHp25');
+      const chkCat = document.getElementById('unifiedRuleIsCatChk');
+      const isCategory = !!(chkCat && chkCat.checked);
+      const thInp = document.getElementById('unifiedRuleThresholdInp');
+      const violationThreshold = Math.max(1, Math.min(20, parseInt(thInp ? thInp.value : '1', 10) || 1));
       const penalties = [];
       if (chkF && chkF.checked) penalties.push('fasting');
       if (chkS && chkS.checked) penalties.push('reset_streak');
@@ -12297,6 +12848,10 @@ textarea:focus {
         if (r) {
           r.text = text;
           r.penalties = penalties;
+          r.isCategory = isCategory || (Array.isArray(r.subRules) && r.subRules.length > 0);
+          if (r.isCategory && !Array.isArray(r.subRules)) r.subRules = [];
+          r.violationThreshold = violationThreshold;
+          if ((r.currentStrikeCount || 0) >= violationThreshold) r.currentStrikeCount = 0;
         }
         saveState();
         resetUnifiedRuleForm();
@@ -12306,12 +12861,17 @@ textarea:focus {
         state.rulesData.unifiedRules.push({
           id: 'ur_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           text,
-          penalties
+          penalties,
+          isCategory,
+          subRules: isCategory ? [] : undefined,
+          violationThreshold,
+          currentStrikeCount: 0,
+          strikeLog: []
         });
         saveState();
         resetUnifiedRuleForm();
         renderAll();
-        showAppToast('⚖️ تمت إضافة القانون بنجاح.');
+        showAppToast(isCategory ? '📂 تمت إضافة تصنيف القوانين — افتح السهم لإضافة قوانينه الفرعية.' : '⚖️ تمت إضافة القانون بنجاح.');
       }
     }
 
@@ -12336,6 +12896,10 @@ textarea:focus {
       if (chkF) chkF.checked = pens.includes('fasting');
       if (chkS) chkS.checked = pens.includes('reset_streak');
       if (chkH) chkH.checked = pens.includes('deduct_hp_25');
+      const chkCat = document.getElementById('unifiedRuleIsCatChk');
+      if (chkCat) chkCat.checked = !!(r.isCategory || (Array.isArray(r.subRules) && r.subRules.length > 0));
+      const thInp = document.getElementById('unifiedRuleThresholdInp');
+      if (thInp) thInp.value = String(Math.max(1, parseInt(r.violationThreshold, 10) || 1));
       if (titleEl) titleEl.textContent = '✎ تعديل القانون وتخصيص عقوباته';
       if (submitBtn) submitBtn.textContent = '💾 حفظ التعديل';
       if (cancelBtn) cancelBtn.style.display = 'inline-flex';
@@ -12369,20 +12933,111 @@ textarea:focus {
       return pens.map(p => map[p] || '').join(' ');
     }
 
-    function executeUnifiedRuleViolation(ruleId) {
+    const _expandedRuleCategories = {};
+
+    function toggleRuleCategoryDropdown(ruleId) {
+      _expandedRuleCategories[ruleId] = !_expandedRuleCategories[ruleId];
+      renderTabRules();
+    }
+
+    function addSubRuleToCategory(ruleId) {
       const list = ensureUnifiedRulesMigrated();
       const r = list.find(x => x.id === ruleId);
       if (!r) return;
+      const inp = document.getElementById('subRuleInp_' + ruleId);
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return showAppToast('اكتب نص القانون الفرعي أولاً.');
+      r.isCategory = true;
+      if (!Array.isArray(r.subRules)) r.subRules = [];
+      r.subRules.push({ id: 'sr_' + Date.now() + '_' + Math.floor(Math.random() * 1000), text: txt });
+      _expandedRuleCategories[ruleId] = true;
+      saveState();
+      renderAll();
+      showAppToast('✅ تمت إضافة القانون الفرعي داخل «' + r.text + '».');
+    }
+
+    function deleteSubRuleFromCategory(ruleId, subRuleId) {
+      const list = ensureUnifiedRulesMigrated();
+      const r = list.find(x => x.id === ruleId);
+      if (!r || !Array.isArray(r.subRules)) return;
+      r.subRules = r.subRules.filter(s => s && s.id !== subRuleId);
+      saveState();
+      renderAll();
+      showAppToast('🗑️ تم حذف القانون الفرعي.');
+    }
+
+    function moveRuleIntoCategory(ruleId, targetCatId) {
+      const list = ensureUnifiedRulesMigrated();
+      const rIdx = list.findIndex(x => x.id === ruleId);
+      const target = list.find(x => x.id === targetCatId);
+      if (rIdx === -1 || !target || ruleId === targetCatId) return;
+      const moved = list[rIdx];
+      target.isCategory = true;
+      if (!Array.isArray(target.subRules)) target.subRules = [];
+      target.subRules.push({ id: 'sr_' + Date.now() + '_' + Math.floor(Math.random() * 1000), text: moved.text });
+      state.rulesData.unifiedRules.splice(rIdx, 1);
+      _expandedRuleCategories[targetCatId] = true;
+      saveState();
+      renderAll();
+      showAppToast(`📦 تم نقل «${moved.text}» داخل تصنيف «${target.text}».`);
+    }
+
+    function resetRuleStrikeCount(ruleId) {
+      const list = ensureUnifiedRulesMigrated();
+      const r = list.find(x => x.id === ruleId);
+      if (!r) return;
+      r.currentStrikeCount = 0;
+      r.strikeLog = [];
+      saveState();
+      renderAll();
+      showAppToast('↺ تم تصفير عداد المخالفات التراكمي لـ «' + r.text + '».');
+    }
+
+    function executeUnifiedRuleViolation(ruleId, subRuleId) {
+      const list = ensureUnifiedRulesMigrated();
+      const r = list.find(x => x.id === ruleId);
+      if (!r) return;
+      const subObj = (subRuleId && Array.isArray(r.subRules)) ? r.subRules.find(s => s && s.id === subRuleId) : null;
+      const displayLabel = subObj ? `${r.text} ← ${subObj.text}` : r.text;
       const pens = normalizeRulePenalties(r.penalties);
       const sysToday = getSystemTodayYMD();
       const currentSun = getWeekSundayYMD(sysToday);
+
+      const threshold = Math.max(1, parseInt(r.violationThreshold, 10) || 1);
+      if (threshold > 1) {
+        const nextStrikes = (parseInt(r.currentStrikeCount, 10) || 0) + 1;
+        if (!Array.isArray(r.strikeLog)) r.strikeLog = [];
+        r.strikeLog.push({ date: sysToday, label: displayLabel });
+        if (nextStrikes < threshold) {
+          r.currentStrikeCount = nextStrikes;
+          state.rulesData.violationLogs.unshift({
+            id: 'vlog_' + Date.now(),
+            ruleId: r.id,
+            subRuleId: subObj ? subObj.id : null,
+            ruleName: displayLabel,
+            rawRuleText: displayLabel,
+            ruleType: 'unified_warning',
+            penalties: [],
+            weekSunday: currentSun,
+            date: sysToday,
+            effect: `إنذار (${nextStrikes} من ${threshold}) — لم تُطبّق العقوبة بعد`
+          });
+          saveState();
+          renderAll();
+          showAppToast(`⚠️ تم تسجيل مخالفة (${nextStrikes} / ${threshold}) في «${displayLabel}» — تبقّى ${threshold - nextStrikes} قبل تطبيق العقوبة.`);
+          return;
+        }
+        // Reached threshold: reset counter and fall through to apply full penalties
+        r.currentStrikeCount = 0;
+        r.strikeLog = [];
+      }
       const curHp = (typeof state.weeklyHabitHp === 'number') ? Math.round(state.weeklyHabitHp * 10) / 10 : 100;
       const effects = [];
       let shouldIssueFasting = pens.includes('fasting');
       let fastingReasons = [];
 
       if (pens.includes('fasting')) {
-        fastingReasons.push('خرق القانون (' + r.text + ')');
+        fastingReasons.push('خرق القانون (' + displayLabel + ')');
         effects.push('فرض عقوبة الصيام');
       }
 
@@ -12397,7 +13052,7 @@ textarea:focus {
         const rawAfter = Math.round((curHp - 25) * 10) / 10;
         if (rawAfter <= 0) {
           shouldIssueFasting = true;
-          fastingReasons.push('وصول طاقة الصمود إلى 0% بسبب خرق القانون (' + r.text + ')');
+          fastingReasons.push('وصول طاقة الصمود إلى 0% بسبب خرق القانون (' + displayLabel + ')');
           state.weeklyHabitHp = 100;
           state.weeklyHabitHpResetSunday = currentSun;
           effects.push('خصم 25 HP ← وصول الطاقة إلى 0% ← عقوبة صيام + إعادة تعبئة 100%');
@@ -12409,14 +13064,15 @@ textarea:focus {
       }
 
       if (shouldIssueFasting) {
-        ensureFastingPenaltyRecord(currentSun, fastingReasons.join(' + '), r.text);
+        ensureFastingPenaltyRecord(currentSun, fastingReasons.join(' + '), displayLabel);
       }
 
       state.rulesData.violationLogs.unshift({
         id: 'vlog_' + Date.now(),
         ruleId: r.id,
-        ruleName: r.text,
-        rawRuleText: r.text,
+        subRuleId: subObj ? subObj.id : null,
+        ruleName: displayLabel,
+        rawRuleText: displayLabel,
         ruleType: 'unified',
         penalties: pens.slice(),
         weekSunday: currentSun,
@@ -12426,16 +13082,45 @@ textarea:focus {
 
       saveState();
       renderAll();
-      showAppToast(`🚨 تم تسجيل خرق القانون وتطبيق: ${effects.join(' + ')}`);
+      showAppToast(`🚨 تم تسجيل خرق «${displayLabel}» وتطبيق: ${effects.join(' + ')}`);
     }
 
-    function violateUnifiedRule(ruleId) {
+    function violateUnifiedRule(ruleId, subRuleId) {
       const list = ensureUnifiedRulesMigrated();
       const r = list.find(x => x.id === ruleId);
       if (!r) return;
+      const subObj = (subRuleId && Array.isArray(r.subRules)) ? r.subRules.find(s => s && s.id === subRuleId) : null;
+      const displayLabel = subObj ? `${r.text} ← ${subObj.text}` : r.text;
       const pens = normalizeRulePenalties(r.penalties);
       const curHp = (typeof state.weeklyHabitHp === 'number') ? Math.round(state.weeklyHabitHp * 10) / 10 : 100;
-      const lines = [`القانون: «${r.text}»`, '', 'العقوبات التي ستُطبّق فوراً عند التأكيد:'];
+      const threshold = Math.max(1, parseInt(r.violationThreshold, 10) || 1);
+      const curStrikes = parseInt(r.currentStrikeCount, 10) || 0;
+      const nextStrikes = curStrikes + 1;
+
+      if (threshold > 1 && nextStrikes < threshold) {
+        const warnLines = [
+          `القانون: «${displayLabel}»`,
+          '',
+          `⚡ هذه المخالفة رقم (${nextStrikes} من ${threshold}) لهذا ${r.isCategory ? 'التصنيف' : 'القانون'}.`,
+          `• لن تُطبّق العقوبة الآن — سيتبقّى (${threshold - nextStrikes}) مخالفة قبل تفعيل العقوبة.`,
+          '',
+          'هل تؤكد تسجيل هذه المخالفة في العداد؟'
+        ];
+        openAppConfirmDialog(
+          `⚠️ تسجيل مخالفة (${nextStrikes} / ${threshold})`,
+          warnLines.join('\n'),
+          function() { executeUnifiedRuleViolation(ruleId, subRuleId); },
+          false
+        );
+        return;
+      }
+
+      const lines = [
+        `القانون: «${displayLabel}»`,
+        ...(threshold > 1 ? [`🚨 هذه هي المخالفة رقم (${threshold} من ${threshold}) — اكتمل الحد الموجب للعقوبة!`] : []),
+        '',
+        'العقوبات التي ستُطبّق فوراً عند التأكيد:'
+      ];
 
       if (pens.includes('fasting')) {
         lines.push('• 🌙 فرض عقوبة الصيام فوراً.');
@@ -12456,7 +13141,7 @@ textarea:focus {
       openAppConfirmDialog(
         '🚨 تأكيد خرق القانون وتطبيق العقوبات',
         lines.join('\n'),
-        function() { executeUnifiedRuleViolation(ruleId); },
+        function() { executeUnifiedRuleViolation(ruleId, subRuleId); },
         true
       );
     }
@@ -12477,21 +13162,63 @@ textarea:focus {
       if (list.length === 0) {
         container.innerHTML = `<p class="empty-note">لا توجد قوانين مضافة حالياً. أضف قوانينك وحدد عقوباتها في الأعلى.</p>`;
       } else {
-        container.innerHTML = list.map((r, idx) => `
-          <div class="rule-item-card" style="border-right-color:var(--amber); background:var(--surface);">
-            <div class="rule-text-wrap" style="display:flex; flex-direction:column; gap:6px;">
-              <span style="font-weight:900;">⚖️ ${idx + 1}. ${hbEsc(r.text)}</span>
-              <div style="display:flex; flex-wrap:wrap; gap:5px;">
-                ${formatRulePenaltyBadgesHtml(r.penalties)}
+        const categoriesOnly = list.filter(x => x && (x.isCategory || (Array.isArray(x.subRules) && x.subRules.length > 0)));
+        container.innerHTML = list.map((r, idx) => {
+          const isCat = !!(r.isCategory || (Array.isArray(r.subRules) && r.subRules.length > 0));
+          const subRules = Array.isArray(r.subRules) ? r.subRules : [];
+          const isOpen = !!_expandedRuleCategories[r.id];
+          const safeRid = hbEsc(r.id);
+          const threshold = Math.max(1, parseInt(r.violationThreshold, 10) || 1);
+          const strikes = parseInt(r.currentStrikeCount, 10) || 0;
+          const strikeBadgeHtml = threshold > 1
+            ? `<span class="chip" style="font-size:0.71rem; background:${strikes > 0 ? 'var(--amber-light)' : 'var(--surface-2)'}; color:${strikes > 0 ? 'var(--amber-ink)' : 'var(--muted)'}; font-weight:900;">⚡ المخالفات: ${strikes} / ${threshold}</span>`
+              + (strikes > 0 ? ` <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px; font-size:0.68rem;" onclick="resetRuleStrikeCount('${safeRid}')" title="تصفير عداد المخالفات التراكمي">↺ تصفير</button>` : '')
+            : '';
+
+          return `
+            <div class="rule-item-card" style="border-right-color:${isCat ? 'var(--accent)' : 'var(--amber)'}; background:var(--surface); flex-direction:column; align-items:stretch; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                <div class="rule-text-wrap" style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:170px;">
+                  <span style="font-weight:900;">${isCat ? '📂' : '⚖️'} ${idx + 1}. ${hbEsc(r.text)} ${isCat ? `<span class="chip" style="font-size:0.7rem; padding:1px 7px;">${subRules.length} قوانين فرعية</span>` : ''}</span>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+                    ${formatRulePenaltyBadgesHtml(r.penalties)}
+                    ${strikeBadgeHtml}
+                  </div>
+                </div>
+                <div class="rule-actions" style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                  ${isCat ? `<button type="button" class="btn btn-outline btn-sm" style="font-size:0.75rem;" onclick="toggleRuleCategoryDropdown('${safeRid}')">${isOpen ? '▲ إخفاء' : '▼ إسدال'}</button>` : ''}
+                  ${!isCat && categoriesOnly.length > 0 ? `
+                    <select onchange="if(this.value) moveRuleIntoCategory('${safeRid}', this.value)" style="width:auto; font-size:0.72rem; padding:3px 6px; border-radius:8px; height:auto;">
+                      <option value="">📦 نقل لتصنيف...</option>
+                      ${categoriesOnly.map(c => `<option value="${hbEsc(c.id)}">📂 ${hbEsc(c.text)}</option>`).join('')}
+                    </select>
+                  ` : ''}
+                  <button class="btn btn-danger btn-sm" onclick="violateUnifiedRule('${safeRid}')">🚨 ${isCat ? 'خرقت التصنيف' : 'خرقت القانون'}</button>
+                  <button class="icon-btn edit-btn" onclick="editUnifiedRule('${safeRid}')" title="تعديل القانون وعقوباته">✎</button>
+                  <button class="icon-btn" onclick="deleteUnifiedRule('${safeRid}')" title="حذف القانون">✕</button>
+                </div>
               </div>
+
+              ${isCat && isOpen ? `
+                <div style="border-top:1px dashed var(--border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  ${subRules.length === 0 ? '<div class="hint" style="font-size:0.76rem;">لا توجد قوانين فرعية بعد — أضف أول قانون فرعي بالأسفل.</div>' : subRules.map((sr, sIdx) => `
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:7px 10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
+                      <span style="font-weight:700; font-size:0.84rem; flex:1; min-width:140px;">↳ ${sIdx + 1}. ${hbEsc(sr.text)}</span>
+                      <div style="display:flex; gap:5px; align-items:center;">
+                        <button type="button" class="btn btn-danger btn-sm" style="font-size:0.72rem; padding:3px 8px;" onclick="violateUnifiedRule('${safeRid}', '${hbEsc(sr.id)}')">🚨 مخالفة</button>
+                        <button type="button" class="icon-btn" style="padding:2px 6px;" onclick="deleteSubRuleFromCategory('${safeRid}', '${hbEsc(sr.id)}')" title="حذف القانون الفرعي">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                  <div style="display:flex; gap:6px; margin-top:4px;">
+                    <input type="text" id="subRuleInp_${safeRid}" placeholder="إضافة قانون فرعي داخل «${hbEsc(r.text)}»..." style="flex:1; font-size:0.82rem; padding:6px 10px;" onkeydown="if(event.key==='Enter') addSubRuleToCategory('${safeRid}')" />
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addSubRuleToCategory('${safeRid}')">+ إضافة فرعي</button>
+                  </div>
+                </div>
+              ` : ''}
             </div>
-            <div class="rule-actions">
-              <button class="btn btn-danger btn-sm" onclick="violateUnifiedRule('${hbEsc(r.id)}')">🚨 خرقت القانون</button>
-              <button class="icon-btn edit-btn" onclick="editUnifiedRule('${hbEsc(r.id)}')" title="تعديل القانون وعقوباته">✎</button>
-              <button class="icon-btn" onclick="deleteUnifiedRule('${hbEsc(r.id)}')" title="حذف القانون">✕</button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
@@ -17852,7 +18579,15 @@ textarea:focus {
       _tbTaskEditCtx = { dateStr, blockId, taskId };
 
       document.getElementById('tbEditTaskTitle').value = t.title || '';
-      document.getElementById('tbEditTaskMinutes').value = t.estMin != null ? t.estMin : '';
+      const tbH = document.getElementById('tbEditTaskHours');
+      const tbM = document.getElementById('tbEditTaskMinutes');
+      if (t.estMin != null && Number(t.estMin) > 0) {
+        if (tbH) tbH.value = String(Math.floor(Number(t.estMin) / 60));
+        if (tbM) tbM.value = String(Number(t.estMin) % 60);
+      } else {
+        if (tbH) tbH.value = '';
+        if (tbM) tbM.value = '';
+      }
       document.getElementById('tbEditTaskPriority').value = t.priority === 'nice' ? 'nice' : 'main';
 
       const dateInp = document.getElementById('tbEditTaskTargetDate');
@@ -17895,9 +18630,12 @@ textarea:focus {
 
       const title = (document.getElementById('tbEditTaskTitle').value || '').trim();
       if (!title) return showAppToast('الرجاء كتابة اسم المهمة.');
-      const rawMin = document.getElementById('tbEditTaskMinutes').value;
-      const parsedMin = rawMin !== '' ? parseInt(rawMin, 10) : null;
-      const estMin = (Number.isFinite(parsedMin) && parsedMin > 0) ? parsedMin : null;
+      const rawH = document.getElementById('tbEditTaskHours') ? document.getElementById('tbEditTaskHours').value : '';
+      const rawMin = document.getElementById('tbEditTaskMinutes') ? document.getElementById('tbEditTaskMinutes').value : '';
+      const tbHVal = rawH !== '' ? (parseInt(rawH, 10) || 0) : 0;
+      const tbMVal = rawMin !== '' ? (parseInt(rawMin, 10) || 0) : 0;
+      const tbTotMin = (tbHVal * 60) + tbMVal;
+      const estMin = (rawH !== '' || rawMin !== '') && tbTotMin > 0 ? Math.min(1440, tbTotMin) : null;
       const priority = document.getElementById('tbEditTaskPriority').value === 'nice' ? 'nice' : 'main';
 
       const targetDateInput = document.getElementById('tbEditTaskTargetDate');
@@ -19417,6 +20155,22 @@ textarea:focus {
     // ============================================================
     // [NEW] نافذة تجديد النية اليومية (تظهر مرة واحدة في بداية كل يوم عند دخول التطبيق)
     // ============================================================
+    function openMizanPopup() {
+      const ov = document.getElementById('mizanPopupOverlay');
+      if (!ov) return;
+      ov.classList.add('open');
+      const body = document.getElementById('mizanScrollBody');
+      if (body) body.scrollTop = 0;
+    }
+
+    function closeMizanPopup(withToast) {
+      const ov = document.getElementById('mizanPopupOverlay');
+      if (ov) ov.classList.remove('open');
+      if (withToast && typeof showAppToast === 'function') {
+        showAppToast('🤲 ثبتك الله وفتح عليك — استعن بالله ولا تعجز.');
+      }
+    }
+
     function openDailyNiyyahPopup(forceOpen) {
       const overlay = document.getElementById('dailyNiyyahPopupOverlay');
       if (!overlay) return;
@@ -20444,7 +21198,8 @@ textarea:focus {
       document.getElementById('cttNameInp').value = '';
       document.getElementById('cttUnitLabelInp').value = '';
       document.getElementById('cttStepLabelInp').value = '';
-      document.getElementById('cttEstMinInp').value = 90;
+      if (document.getElementById('cttEstHrsInp')) document.getElementById('cttEstHrsInp').value = 1;
+      document.getElementById('cttEstMinInp').value = 30;
       const m = document.getElementById('catTaskTypeModalOverlay');
       if (m) m.style.display = 'flex';
     }
@@ -20461,7 +21216,9 @@ textarea:focus {
       document.getElementById('cttNameInp').value = tp.name || '';
       document.getElementById('cttUnitLabelInp').value = tp.unitLabel || '';
       document.getElementById('cttStepLabelInp').value = tp.stepLabel || '';
-      document.getElementById('cttEstMinInp').value = tp.defaultEstMinutes || 90;
+      const _tpDef = tp.defaultEstMinutes || 90;
+      if (document.getElementById('cttEstHrsInp')) document.getElementById('cttEstHrsInp').value = Math.floor(_tpDef / 60);
+      document.getElementById('cttEstMinInp').value = _tpDef % 60;
       const m = document.getElementById('catTaskTypeModalOverlay');
       if (m) m.style.display = 'flex';
     }
@@ -20479,7 +21236,9 @@ textarea:focus {
       const name = (document.getElementById('cttNameInp').value || '').trim();
       const unitLabel = (document.getElementById('cttUnitLabelInp').value || '').trim();
       const stepLabel = (document.getElementById('cttStepLabelInp').value || '').trim();
-      const defaultEstMinutes = Math.max(5, parseInt(document.getElementById('cttEstMinInp').value, 10) || 90);
+      const _cttH = document.getElementById('cttEstHrsInp') ? (parseInt(document.getElementById('cttEstHrsInp').value, 10) || 0) : 0;
+      const _cttM = parseInt(document.getElementById('cttEstMinInp').value, 10) || 0;
+      const defaultEstMinutes = Math.max(5, (_cttH * 60) + _cttM || 90);
       if (!name) return showAppToast('الرجاء كتابة اسم نوع المهمة.');
 
       ensureCategoryTaskTypesConfig();
@@ -21412,6 +22171,9 @@ textarea:focus {
     }
 
     function getWeeklyQuotaRawMinutes(q) {
+      if (q && q.mode === 'weekly' && Number(q.weeklyTargetMinutes) > 0) {
+        return Math.max(0, Math.round(Number(q.weeklyTargetMinutes)));
+      }
       return Math.max(0, Math.round((Number(q && q.dailyAvgMinutes) || 0) * 7));
     }
 
@@ -21563,15 +22325,36 @@ textarea:focus {
       _editingWeeklyQuotaId = null;
     }
 
+    function handleWqModeChange() {
+      const mode = (document.getElementById('wqModeSelect') || {}).value === 'weekly' ? 'weekly' : 'daily';
+      const lbl = document.getElementById('wqDurLabel');
+      if (lbl) lbl.textContent = mode === 'weekly' ? 'الإجمالي الأسبوعي (ساعات : دقائق)' : 'المقدار اليومي (ساعات : دقائق)';
+      previewWeeklyQuotaCalc();
+    }
+
+    function getWqFormMinutes() {
+      const hrs = Math.max(0, parseInt((document.getElementById('wqDurHrsInp') || {}).value, 10) || 0);
+      const mins = Math.max(0, parseInt((document.getElementById('wqDurMinsInp') || {}).value, 10) || 0);
+      return hrs * 60 + mins;
+    }
+
     function previewWeeklyQuotaCalc() {
-      const daily = Math.max(0, parseInt((document.getElementById('wqDailyMinInp') || {}).value, 10) || 0);
+      const mode = (document.getElementById('wqModeSelect') || {}).value === 'weekly' ? 'weekly' : 'daily';
+      const totalInp = getWqFormMinutes();
       const buf = !!(document.getElementById('wqBuffer15Chk') || {}).checked;
-      const rawWeek = daily * 7;
+      const rawWeek = mode === 'weekly' ? totalInp : (totalInp * 7);
+      const dailyEq = mode === 'weekly' ? Math.round(rawWeek / 7) : totalInp;
       const netWeek = buf ? Math.round(rawWeek * 0.85) : rawWeek;
+      const netDailyEq = Math.round(netWeek / 7);
       const prev = document.getElementById('wqCalcPreviewText');
       if (prev) {
-        prev.innerHTML = `📊 الإجمالي الخام في 7 أيام: <strong>${fmtMinutesAr(rawWeek)}</strong> (${rawWeek} د) ⬅ ` +
-          `<strong>الهدف الأسبوعي الصافي ${buf ? 'بعد خصم هامش أمان 15%' : 'بدون هامش'}: ${fmtMinutesAr(netWeek)} (${netWeek} دقيقة)</strong>.`;
+        if (mode === 'weekly') {
+          prev.innerHTML = `📊 الإجمالي الأسبوعي: <strong>${fmtMinutesAr(rawWeek)}</strong> (يعادل تقريباً <strong>${fmtMinutesAr(dailyEq)} / يوم</strong>) ⬅ ` +
+            `<strong>الصافي ${buf ? 'بعد هامش 15%' : 'بدون هامش'}: ${fmtMinutesAr(netWeek)}</strong> (~${fmtMinutesAr(netDailyEq)}/يوم).`;
+        } else {
+          prev.innerHTML = `📊 الإجمالي الخام في 7 أيام: <strong>${fmtMinutesAr(rawWeek)}</strong> ⬅ ` +
+            `<strong>الهدف الأسبوعي الصافي ${buf ? 'بعد خصم هامش أمان 15%' : 'بدون هامش'}: ${fmtMinutesAr(netWeek)} (${netWeek} دقيقة)</strong>.`;
+        }
       }
     }
 
@@ -21579,17 +22362,21 @@ textarea:focus {
       _editingWeeklyQuotaId = null;
       const e = document.getElementById('wqEmojiInp');
       const t = document.getElementById('wqTitleInp');
-      const d = document.getElementById('wqDailyMinInp');
+      const mSel = document.getElementById('wqModeSelect');
+      const hInp = document.getElementById('wqDurHrsInp');
+      const mInp = document.getElementById('wqDurMinsInp');
       const s = document.getElementById('wqStarsSelect');
       const b = document.getElementById('wqBuffer15Chk');
       const c = document.getElementById('wqCancelEditBtn');
       if (e) e.value = '⏳';
       if (t) t.value = '';
-      if (d) d.value = 60;
+      if (mSel) mSel.value = 'daily';
+      if (hInp) hInp.value = 1;
+      if (mInp) mInp.value = 0;
       if (s) s.value = '3';
       if (b) b.checked = true;
       if (c) c.style.display = 'none';
-      previewWeeklyQuotaCalc();
+      handleWqModeChange();
     }
 
     function editWeeklyQuotaInModal(qId) {
@@ -21598,19 +22385,29 @@ textarea:focus {
       _editingWeeklyQuotaId = q.id;
       document.getElementById('wqEmojiInp').value = q.emoji || '⏳';
       document.getElementById('wqTitleInp').value = q.title || '';
-      document.getElementById('wqDailyMinInp').value = q.dailyAvgMinutes || 30;
+      const isWeekly = q.mode === 'weekly' && Number(q.weeklyTargetMinutes) > 0;
+      const mSel = document.getElementById('wqModeSelect');
+      if (mSel) mSel.value = isWeekly ? 'weekly' : 'daily';
+      const valMin = isWeekly ? Math.round(Number(q.weeklyTargetMinutes)) : Math.round(Number(q.dailyAvgMinutes) || 30);
+      const hInp = document.getElementById('wqDurHrsInp');
+      const mInp = document.getElementById('wqDurMinsInp');
+      if (hInp) hInp.value = Math.floor(valMin / 60);
+      if (mInp) mInp.value = valMin % 60;
       const sEl = document.getElementById('wqStarsSelect');
       if (sEl) sEl.value = String(Math.min(4, Math.max(1, Number(q.stars) || 3)));
       document.getElementById('wqBuffer15Chk').checked = q.buffer15 !== false;
       document.getElementById('wqCancelEditBtn').style.display = 'inline-flex';
-      previewWeeklyQuotaCalc();
+      handleWqModeChange();
     }
 
     function saveWeeklyQuotaForm() {
       ensureWeeklyFixedQuotas();
       const emoji = (document.getElementById('wqEmojiInp').value || '').trim() || '⏳';
       const title = (document.getElementById('wqTitleInp').value || '').trim();
-      const dailyAvgMinutes = Math.max(5, parseInt(document.getElementById('wqDailyMinInp').value, 10) || 30);
+      const mode = (document.getElementById('wqModeSelect') || {}).value === 'weekly' ? 'weekly' : 'daily';
+      const totalInp = Math.max(5, getWqFormMinutes());
+      const weeklyTargetMinutes = mode === 'weekly' ? totalInp : (totalInp * 7);
+      const dailyAvgMinutes = mode === 'weekly' ? Math.max(1, Math.round(totalInp / 7)) : totalInp;
       const starsEl = document.getElementById('wqStarsSelect');
       const stars = Math.min(4, Math.max(1, parseInt(starsEl ? starsEl.value : '3', 10) || 3));
       const buffer15 = !!document.getElementById('wqBuffer15Chk').checked;
@@ -21621,6 +22418,8 @@ textarea:focus {
         if (q) {
           q.emoji = emoji;
           q.title = title;
+          q.mode = mode;
+          q.weeklyTargetMinutes = weeklyTargetMinutes;
           q.dailyAvgMinutes = dailyAvgMinutes;
           q.stars = stars;
           q.buffer15 = buffer15;
@@ -21630,6 +22429,8 @@ textarea:focus {
           id: 'wq_' + Date.now(),
           emoji,
           title,
+          mode,
+          weeklyTargetMinutes,
           dailyAvgMinutes,
           stars,
           buffer15
@@ -21799,6 +22600,24 @@ textarea:focus {
       showAppToast(`📌 تم اعتماد الفترة (${cfg.fromDate} إلى ${cfg.toDate}) كمعيار لمستشار التخطيط الأسبوعي!`);
     }
 
+    function parseHoursMinsInput(rawStr) {
+      const s = String(rawStr || '').trim().replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+      if (!s) return NaN;
+      if (s.includes(':')) {
+        const parts = s.split(':');
+        const h = parseInt(parts[0], 10) || 0;
+        const m = parseInt(parts[1], 10) || 0;
+        return (h * 60) + m;
+      }
+      const n = parseInt(s, 10);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function fmtHmPromptDefault(mins) {
+      const m = Math.max(0, Math.round(Number(mins) || 0));
+      return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+    }
+
     function promptManualCategoryEstimate(catName, optionalTypeId) {
       const cfg = ensurePlanningAnalyticsConfig();
       ensureCategoryTaskTypesConfig();
@@ -21808,11 +22627,11 @@ textarea:focus {
         const cur = tp ? (tp.defaultEstMinutes || 90) : 90;
         openAppPromptDialog(
           `⚙️ ضبط الزمن المبدئي لـ (${tp.name}) في (${catName})`,
-          `كم دقيقة تستغرق المهمة الواحدة${uLbl ? ` (${uLbl})` : ''} من «${tp.name}» في تصنيف «${catName}»؟ (يُعتمد فوراً لحين تراكم مهام مكتملة جديدة):`,
-          String(cur),
+          `أدخل الزمن بصيغة ساعات:دقائق (مثال: 1:30 لساعة ونصف، أو 0:45 لـ 45 دقيقة) للمهمة الواحدة${uLbl ? ` (${uLbl})` : ''}:`,
+          fmtHmPromptDefault(cur),
           function (val) {
-            const mins = parseInt(val, 10);
-            if (!Number.isFinite(mins) || mins < 5) return showAppToast('الرجاء إدخال رقم دقائق صحيح (5 دقائق فأكثر).');
+            const mins = parseHoursMinsInput(val);
+            if (!Number.isFinite(mins) || mins < 5) return showAppToast('الرجاء إدخال زمن صحيح (مثال: 1:30 أو 45).');
             tp.defaultEstMinutes = mins;
             tp.manualOverrideAt = Date.now();
             saveState();
@@ -21825,11 +22644,11 @@ textarea:focus {
       const cur = cfg.manualCategoryTopicEstMinutes[catName] || 120;
       openAppPromptDialog(
         `⚙️ تقدير يدوي لمتوسط المهمة في (${catName})`,
-        `كم دقيقة تتوقع أن تأخذ منك المهمة الواحدة في «${catName}»؟`,
-        String(cur),
+        `أدخل الزمن بصيغة ساعات:دقائق (مثال: 2:00 لساعتين أو 1:15 لساعة وربع) لـ «${catName}»:`,
+        fmtHmPromptDefault(cur),
         function (val) {
-          const mins = parseInt(val, 10);
-          if (!Number.isFinite(mins) || mins < 5) return showAppToast('الرجاء إدخال رقم دقائق صحيح (5 دقائق فأكثر).');
+          const mins = parseHoursMinsInput(val);
+          if (!Number.isFinite(mins) || mins < 5) return showAppToast('الرجاء إدخال زمن صحيح (مثال: 1:30 أو 45).');
           cfg.manualCategoryTopicEstMinutes[catName] = mins;
           saveState();
           renderAll();
@@ -25483,7 +26302,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
             <div style="background:var(--surface); border:1px solid rgba(239,68,68,0.35); border-radius:14px; padding:12px;">
               <div style="font-weight:900; font-size:0.86rem; color:var(--danger); margin-bottom:6px;">🔄 ما سيُعاد ضبطه الآن:</div>
               <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
-                <li>تصفير عداد الانضباط (الستريك) وإعادة مرحلة الانضباط للمرحلة 1.</li>
+                <li>تصفير عداد الانضباط وتصفير جميع تحديات الانضباط للبدء من التحدي الأول (1 يوم) والمرحلة 1.</li>
                 <li>تصفير المتتبع الدائري لتحديد تاريخ بداية جديد ونسبة التزام أسبوعية جديدة.</li>
                 <li>تصفير نقاط الخبرة (XP) والرجوع للمستوى الأول (Lv 1) وإرجاع الـ HP إلى 100.</li>
                 <li>إلغاء العقوبات النشطة حالياً (${activePenaltiesCount}) مع إبقائها في السجل التاريخي.</li>
@@ -25521,9 +26340,15 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
 
 
-      const dc = ensureDisciplineChallengesState();
-      dc.activeIndex = dc.highestUnlockedIndex;
-      dc.lastObservedStreak = 0;
+      // في «بداية جديدة» تُصفَّر جميع تحديات الانضباط وتُقفل من جديد للبدء من التحدي الأول (يوم واحد)
+      state.disciplineChallenges = {
+        completedIds: {},
+        highestUnlockedIndex: 0,
+        activeIndex: 0,
+        failedCount: 0,
+        lastFailedDate: null,
+        lastObservedStreak: 0
+      };
       state.lastStreakResetDate = sysToday;
       state.lastStreakResetTimestamp = Date.now();
       state.checkinAfterReset = false;
@@ -25621,6 +26446,9 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
     function ensureDisciplineChallengesState() {
       if (!state.disciplineChallenges || typeof state.disciplineChallenges !== 'object') {
+        if (state.rulesData && Array.isArray(state.rulesData.unifiedRules)) {
+          state.rulesData.unifiedRules.forEach(ur => { if (ur) { ur.currentStrikeCount = 0; ur.strikeLog = []; } });
+        }
         state.disciplineChallenges = {
           completedIds: {},
           highestUnlockedIndex: 0,
@@ -27825,6 +28653,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 </style>
 
 <div id="foxOrbitalHub" aria-label="الواجهة الرئيسية لـ Habitico">
+  <button type="button" id="foxHubMizanBtn" onclick="openMizanPopup()" title="ميزان الذنب والترك وفائدة الاستغفار والتوبة">⚖️ ميزان الذنب والاستغفار</button>
   <div id="foxHubBreadcrumbBar" style="display:none; position:fixed; top:max(18px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:30; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; width:max-content; max-width:92vw;"></div>
 
   <div class="fox-orbit-stage" id="foxOrbitStage">
@@ -28367,7 +29196,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 <!-- Instant Live Update Engine (GitHub Pages + Persistent Service Worker Offline Cache) -->
 <script>
 (function() {
-  const LIVE_VER = "v22";
+  const LIVE_VER = "v23";
 
   function updateOtaUiLabel(customText) {
     const lbl = document.getElementById("hbOtaVersionLabel");
@@ -28386,6 +29215,12 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const btn = document.getElementById("hbOtaCheckBtn");
     if (btn && manual) { btn.disabled = true; btn.textContent = "⏳ جاري التحديث..."; }
     try {
+      if ("caches" in window && manual) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        } catch (e) {}
+      }
       if ("serviceWorker" in navigator) {
         const reg = await navigator.serviceWorker.getRegistration();
         if (reg) await reg.update();
@@ -28393,7 +29228,10 @@ ${plan.leftoverSurplusMin >= 15 ? `
       if (manual) {
         try { if (typeof saveState === "function") saveState(); } catch (e) {}
         toast("🚀 جاري جلب أحدث نسخة من GitHub...");
-        setTimeout(function() { location.reload(); }, 400);
+        setTimeout(function() {
+          const base = location.href.split("?")[0].split("#")[0];
+          location.replace(base + "?v=" + Date.now());
+        }, 400);
       }
       return { status: "checked" };
     } catch (e) {
@@ -28415,5 +29253,23 @@ ${plan.leftoverSurplusMin >= 15 ? `
   window.addEventListener("load", function() { updateOtaUiLabel(); });
 })();
 </script>
+
+<div id="habitTierClassifierModal" class="hb-modal-overlay" style="z-index:9700; display:none;" onclick="if(event.target===this) closeHabitTierClassifierModal()">
+  <div class="hb-modal" style="max-width:560px; width:94%; max-height:86vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <div>
+        <h3 style="margin:0; font-size:1.05rem;">🗂️ فرز العادات الدورية</h3>
+        <p class="hint" style="margin:2px 0 0; font-size:0.78rem;">اختر بضغطة واحدة لكل عادة: هل هي «مهما كان اليوم (MUST)» أم «العلو في منازل الجنة ومراتبها»؟</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeHabitTierClassifierModal()">✕</button>
+    </div>
+    <div id="habitTierClassifierCounts" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
+    <div id="habitTierClassifierList" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px; padding-bottom:6px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeHabitTierClassifierModal(true)">✅ اعتماد التصنيف وإغلاق</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
