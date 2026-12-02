@@ -3977,6 +3977,142 @@
       transition: all 0.2s ease;
     }
     /* ==================== نافذة ميزان الذنب والترك والاستغفار (تصميم مطابق للـ PDF — تفتح بالضغط فقط) ==================== */
+    /* ==================== صفحة عداد الانضباط المستقلة (Flame Discipline Counter) ==================== */
+    .dc-subnav-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .dc-subnav-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+    .dc-subnav-btn.active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.32);
+    }
+    .dc-hero-card {
+      background: linear-gradient(135deg, #1b1228 0%, #2c1638 55%, #3d1a2e 100%);
+      color: #fff7ed;
+      border: 1.5px solid rgba(251, 146, 60, 0.45);
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(234, 88, 12, 0.18);
+      text-align: center;
+    }
+    .dc-flame-orb {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.38) 0%, rgba(234, 88, 12, 0.08) 70%);
+      border: 2px solid rgba(251, 146, 60, 0.65);
+      box-shadow: 0 0 28px rgba(251, 146, 60, 0.38);
+    }
+    .dc-week-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+    @media (max-width: 520px) {
+      .dc-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .dc-day-tile {
+      position: relative;
+      border-radius: 16px;
+      padding: 13px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .dc-day-tile.is-today {
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22);
+    }
+    .dc-day-tile.state-yes {
+      background: linear-gradient(160deg, rgba(251, 146, 60, 0.18), rgba(234, 88, 12, 0.08));
+      border-color: #f97316;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.16);
+    }
+    .dc-day-tile.state-no {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(239, 68, 68, 0.45);
+      opacity: 0.88;
+    }
+    .dc-day-tile.state-emergency {
+      background: rgba(148, 163, 184, 0.18);
+      border-color: rgba(148, 163, 184, 0.55);
+      opacity: 0.82;
+    }
+    .dc-day-tile.state-locked {
+      opacity: 0.45;
+      background: var(--surface-2);
+    }
+    .dc-tile-icon {
+      font-size: 1.95rem;
+      line-height: 1.1;
+      margin: 6px 0;
+      display: block;
+    }
+    .dc-tile-icon.flame-lit {
+      filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.75));
+    }
+    .dc-tile-icon.flame-out {
+      filter: grayscale(1) opacity(0.55);
+    }
+    .dc-action-btn-yes {
+      flex: 1;
+      min-width: 170px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.34);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .dc-action-btn-yes:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .dc-action-btn-no {
+      flex: 1;
+      min-width: 170px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--red-ink);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .dc-action-btn-no:hover { transform: translateY(-1px); background: rgba(239, 68, 68, 0.18); }
+
     .header-mizan-btn {
       display: inline-flex;
       align-items: center;
@@ -5658,7 +5794,22 @@ textarea:focus {
     <button class="btn btn-primary" onclick="location.reload()">إعادة الفحص بعد تصحيح الوقت</button>
   </div>
 
-  <!-- ==================== نافذة ميزان الذنب والترك وفائدة الاستغفار والتوبة (تفتح بالضغط فقط) ==================== -->
+  <!-- ==================== نافذة تأكيد انضباط أمس (تظهر تلقائياً في اليوم التالي إن لم يُحدّد أمس) ==================== -->
+<div id="yesterdayDisciplineModalOverlay" class="hb-modal-overlay" style="z-index:9950; display:none;" onclick="if(event.target===this) dismissYesterdayDisciplinePopup()">
+  <div class="hb-modal-box" style="max-width:440px; text-align:center; border:1.5px solid rgba(249,115,22,0.55);">
+    <div style="font-size:2.6rem; margin-bottom:6px;">🔥</div>
+    <h3 id="ydmTitle" style="margin:0 0 6px; font-size:1.15rem; font-weight:900;">تقييم انضباط أمس</h3>
+    <p id="ydmSub" class="hint" style="margin:0 0 14px; line-height:1.75; font-size:0.88rem;"></p>
+    <div id="ydmStatsBox" style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px; font-weight:800; font-size:0.88rem;"></div>
+    <div style="display:flex; flex-direction:column; gap:9px;">
+      <button type="button" class="dc-action-btn-yes" style="width:100%;" onclick="answerYesterdayDisciplinePopup('yes')">🔥 نعم، أمس كان يوم انضباط</button>
+      <button type="button" class="dc-action-btn-no" style="width:100%;" onclick="answerYesterdayDisciplinePopup('no')">🕯️ لا، لم أنضبط أمس</button>
+      <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-top:2px;" onclick="dismissYesterdayDisciplinePopup()">لاحقاً (خلال اليوم)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== نافذة ميزان الذنب والترك وفائدة الاستغفار والتوبة (تفتح بالضغط فقط) ==================== -->
 <div id="mizanPopupOverlay" role="dialog" aria-modal="true" aria-labelledby="mizanModalHeading" onclick="if(event.target===this) closeMizanPopup()">
   <div class="mizan-modal-shell">
     <div class="mizan-sticky-topbar">
@@ -6380,8 +6531,15 @@ textarea:focus {
         </div>
       </div>
     </section>
-    <!-- ==================== التاب الأول: المتتبع الدائري ==================== -->
+    <!-- ==================== التاب الأول: المتتبع الدائري + عداد الانضباط ==================== -->
     <section id="tab1" class="tab-content">
+      <div class="dc-subnav-bar">
+        <button type="button" id="tab1SubCircularBtn" class="dc-subnav-btn active" onclick="switchTrackerSubView('circular')">🎯 المتتبع الدائري</button>
+        <button type="button" id="tab1SubDisciplineBtn" class="dc-subnav-btn" onclick="switchTrackerSubView('discipline')">🔥 عداد الانضباط</button>
+      </div>
+
+      <div id="tab1DisciplineView" style="display:none;"></div>
+      <div id="tab1CircularView">
 
       <!-- 1. بطاقة الاقتباس العلوي (عمل اليوم) -->
       <div class="discipline-quote arabic-top-quote" dir="rtl">
@@ -6803,6 +6961,7 @@ textarea:focus {
       </div>
       </div>
 
+      </div>
     </section>
 
     <!-- ==================== التاب السابع الجديد: عدّاد الأمل 🌱 (رحلة الـ 90 يوماً للتعافي والتحرر) ==================== -->
@@ -8090,6 +8249,7 @@ textarea:focus {
           // دمج آمن للبيانات الجديدة حتى لا تضيع البيانات القديمة
           if (!state.logs) state.logs = {};
           if (!state.checkinDays) state.checkinDays = {};
+      state.disciplineDays = {};
           if (!state.weeklyData) state.weeklyData = {};
           if (!state.observations) state.observations = [];
           if (typeof state.lastStreakResetDate === 'undefined') state.lastStreakResetDate = null;
@@ -8335,44 +8495,305 @@ textarea:focus {
       saveState();
     }
 
+    // ==================== محرك «🔥 عداد الانضباط» المستقل (تقييم يومي + قاعدة >50% أسبوعياً) ====================
+    function ensureDisciplineDaysState() {
+      if (!state.disciplineDays || typeof state.disciplineDays !== 'object') state.disciplineDays = {};
+      return state.disciplineDays;
+    }
+
+    function getEffectiveDisciplineDayStatus(ymd, sysTodayOpt) {
+      const sysToday = sysTodayOpt || getSystemTodayYMD();
+      if (!state.startDate || diffDays(state.startDate, ymd) < 0) return 'locked_before_start';
+      if (diffDays(ymd, sysToday) < 0) return 'future';
+      if (typeof isEmergencyDay === 'function' && isEmergencyDay(ymd)) return 'emergency';
+      const map = ensureDisciplineDaysState();
+      const raw = map[ymd];
+      if (raw === 'yes' || raw === 'no') return raw;
+      const age = diffDays(ymd, sysToday);
+      if (age >= 2) return 'no'; // إقفال تلقائي بالخطأ بعد تجاوز نافذة 48 ساعة
+      return 'pending';
+    }
+
+    function computeDailyHabitsCompletionSummary(ymd) {
+      const habits = Array.isArray(state.habitsV2) ? state.habitsV2 : [];
+      const active = habits.filter(h => h && (!h.createdAt || diffDays(h.createdAt, ymd) >= 0));
+      if (active.length === 0) return { done: 0, total: 0, pct: 0 };
+      let done = 0;
+      active.forEach(h => {
+        const rec = (typeof getHabitDayRecord === 'function') ? getHabitDayRecord(h, ymd) : { full: !!(h.history && h.history[ymd]) };
+        if (rec.full) done++;
+      });
+      return { done, total: active.length, pct: Math.round((done / active.length) * 100) };
+    }
+
+    function evaluateDisciplineWeekStats(weekSundayYMD, effectiveStartYMD, sysTodayOpt) {
+      const sysToday = sysTodayOpt || getSystemTodayYMD();
+      let availDays = 0;
+      let yesCount = 0;
+      let noCount = 0;
+      let emgCount = 0;
+      let pendingCount = 0;
+      const days = [];
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(weekSundayYMD, i);
+        const beforeStart = diffDays(effectiveStartYMD, d) < 0;
+        const isFuture = diffDays(d, sysToday) < 0;
+        if (!beforeStart) availDays++;
+        const st = beforeStart ? 'locked_before_start' : (isFuture ? 'future' : getEffectiveDisciplineDayStatus(d, sysToday));
+        if (!beforeStart && !isFuture) {
+          if (st === 'yes') yesCount++;
+          else if (st === 'no') noCount++;
+          else if (st === 'emergency') emgCount++;
+          else if (st === 'pending') pendingCount++;
+        }
+        days.push({ ymd: d, status: st, dayIdx: i });
+      }
+
+      // قاعدة التصفير: أكثر من نصف الأيام المتاحة في الأسبوع (للأسبوع الكامل 7 أيام = 4 أيام، لنصف أسبوع 4 أيام = 3 أيام)
+      const failLimit = availDays > 0 ? (Math.floor(availDays / 2) + 1) : 4;
+      const nonDisciplinedTotal = noCount + emgCount;
+      const failedWeek = availDays > 0 && nonDisciplinedTotal >= failLimit;
+      return { weekSundayYMD, availDays, failLimit, yesCount, noCount, emgCount, pendingCount, nonDisciplinedTotal, failedWeek, days };
+    }
+
     function calculateOverallStreak() {
       if (!state.startDate) return 0;
       const sysToday = getSystemTodayYMD();
-      // لا يُحتسب أي يوم انضباط قبل حلول تاريخ البداية المعتمد (مثلاً لو تاريخ البداية غداً)
       if (diffDays(state.startDate, sysToday) < 0) return 0;
-      // إذا تم تصفير الاستريك اليوم ولم يسجل المستخدم نشاطاً جديداً بعد لحظة التصفير، فالاستريك = 0
-      if (state.lastStreakResetDate && diffDays(state.lastStreakResetDate, sysToday) === 0) {
-        if (!state.checkinAfterReset) return 0;
+
+      // نقطة البداية الفعلية (الأحدث بين تاريخ البداية وآخر تصفير قانوني/بداية جديدة)
+      let effStart = state.startDate;
+      if (state.lastStreakResetDate && diffDays(effStart, state.lastStreakResetDate) > 0) {
+        effStart = state.lastStreakResetDate;
       }
+      if (diffDays(effStart, sysToday) < 0) return 0;
+
+      const startSun = getWeekSundayYMD(effStart);
+      const endSun = getWeekSundayYMD(sysToday);
 
       let streak = 0;
-      let cursor = sysToday;
-
-      while (diffDays(state.startDate, cursor) >= 0) {
-        // التوقف عند تاريخ آخر تصفير للاستريك (لا نحسب الأيام التي تسبق تاريخ التصفير)
-        if (state.lastStreakResetDate && diffDays(state.lastStreakResetDate, cursor) < 0) {
-          break;
-        }
-        if (state.lastStreakResetDate && diffDays(state.lastStreakResetDate, cursor) === 0 && !state.checkinAfterReset) {
-          break;
-        }
-
-        const activeHabits = state.habits.filter(h => diffDays(h.createdAt, cursor) >= 0);
-        if (activeHabits.length === 0) break;
-
-        if (state.checkinDays[cursor] === true) {
-          streak++;
-          cursor = addDays(cursor, -1);
+      let curSun = startSun;
+      let guard = 0;
+      while (diffDays(curSun, endSun) >= 0 && guard < 1000) {
+        guard++;
+        const wk = evaluateDisciplineWeekStats(curSun, effStart, sysToday);
+        if (wk.failedWeek) {
+          streak = 0;
         } else {
-          const age = diffDays(cursor, sysToday);
-          if (age === 0 || age === 1) {
-            cursor = addDays(cursor, -1);
-          } else {
-            break;
-          }
+          streak += wk.yesCount;
         }
+        curSun = addDays(curSun, 7);
       }
       return streak;
+    }
+
+    function setDisciplineDayStatus(ymd, status) {
+      if (!state.startDate) return showAppToast('⚠️ الرجاء اعتماد تاريخ البداية أولاً.');
+      const sysToday = getSystemTodayYMD();
+      if (diffDays(state.startDate, ymd) < 0) return showAppToast('⏳ هذا اليوم قبل تاريخ البداية المعتمد.');
+      const age = diffDays(ymd, sysToday);
+      if (age < 0) return showAppToast('⏳ لا يمكن تسجيل يوم مستقبلي.');
+      if (age >= 2) return showAppToast('🔒 انتهت نافذة التعديل (48 ساعة) لهذا اليوم.');
+      if (typeof isEmergencyDay === 'function' && isEmergencyDay(ymd)) {
+        return showAppToast('🆘 هذا اليوم مفعّل كيوم طوارئ ولا يمكن تغييره.');
+      }
+
+      const map = ensureDisciplineDaysState();
+      map[ymd] = status; // 'yes' | 'no'
+      if (status === 'yes') {
+        state.checkinDays[ymd] = true;
+        if (state.lastStreakResetDate === ymd) state.checkinAfterReset = true;
+      }
+      saveState();
+      renderAll();
+      if (typeof renderDisciplineCounterView === 'function') renderDisciplineCounterView();
+      showAppToast(status === 'yes' ? '🔥 كفو! تم اعتماد اليوم في عداد الانضباط.' : '🕯️ تم تسجيل اليوم كغير منضبط — غداً بداية أقوى.');
+    }
+
+    let _activeTrackerSubView = 'circular';
+    function switchTrackerSubView(view) {
+      _activeTrackerSubView = (view === 'discipline') ? 'discipline' : 'circular';
+      const circEl = document.getElementById('tab1CircularView');
+      const discEl = document.getElementById('tab1DisciplineView');
+      const bCirc = document.getElementById('tab1SubCircularBtn');
+      const bDisc = document.getElementById('tab1SubDisciplineBtn');
+      if (circEl) circEl.style.display = _activeTrackerSubView === 'circular' ? 'block' : 'none';
+      if (discEl) discEl.style.display = _activeTrackerSubView === 'discipline' ? 'block' : 'none';
+      if (bCirc) bCirc.classList.toggle('active', _activeTrackerSubView === 'circular');
+      if (bDisc) bDisc.classList.toggle('active', _activeTrackerSubView === 'discipline');
+      if (_activeTrackerSubView === 'discipline') renderDisciplineCounterView();
+    }
+
+    function renderDisciplineCounterView() {
+      const box = document.getElementById('tab1DisciplineView');
+      if (!box) return;
+      const sysToday = getSystemTodayYMD();
+      const yest = addDays(sysToday, -1);
+
+      if (!state.startDate) {
+        box.innerHTML = `
+          <div class="card" style="text-align:center; padding:28px 18px;">
+            <div style="font-size:2.4rem; margin-bottom:8px;">🔥</div>
+            <h3 style="margin:0 0 8px;">عداد الانضباط اليومي</h3>
+            <p class="hint" style="margin-bottom:14px;">اعتمد تاريخ البداية من تبويب «المتتبع الدائري» أولاً ليبدأ حساب أيام انضباطك وتحدياتك.</p>
+            <button type="button" class="btn btn-primary" onclick="switchTrackerSubView('circular')">الذهاب لتحديد تاريخ البداية</button>
+          </div>`;
+        return;
+      }
+
+      const curStreak = calculateOverallStreak();
+      const chInfo = (typeof syncDisciplineChallengesWithStreak === 'function') ? syncDisciplineChallengesWithStreak(curStreak) : { activeTargetDays: 1 };
+      const curSun = getWeekSundayYMD(sysToday);
+      let effStart = state.startDate;
+      if (state.lastStreakResetDate && diffDays(effStart, state.lastStreakResetDate) > 0) effStart = state.lastStreakResetDate;
+      const wk = evaluateDisciplineWeekStats(curSun, effStart, sysToday);
+      const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+      const todaySt = getEffectiveDisciplineDayStatus(sysToday, sysToday);
+      const yestSt = getEffectiveDisciplineDayStatus(yest, sysToday);
+      const todayComp = computeDailyHabitsCompletionSummary(sysToday);
+      const yestComp = computeDailyHabitsCompletionSummary(yest);
+      const canEditYest = diffDays(state.startDate, yest) >= 0 && yestSt !== 'emergency';
+
+      const tilesHtml = wk.days.map(d => {
+        const isToday = d.ymd === sysToday;
+        const isYest = d.ymd === yest;
+        const editable = (isToday || isYest) && d.status !== 'locked_before_start' && d.status !== 'emergency';
+        let cls = 'dc-day-tile' + (isToday ? ' is-today' : '');
+        let icon = '⬜';
+        let iconCls = 'dc-tile-icon';
+        let lbl = 'بانتظارك';
+
+        if (d.status === 'yes') {
+          cls += ' state-yes'; icon = '🔥'; iconCls += ' flame-lit'; lbl = 'منضبط ✓';
+        } else if (d.status === 'no') {
+          cls += ' state-no'; icon = '🕯️'; iconCls += ' flame-out'; lbl = 'غير منضبط ✗';
+        } else if (d.status === 'emergency') {
+          cls += ' state-emergency'; icon = '🆘'; lbl = 'يوم طوارئ';
+        } else if (d.status === 'locked_before_start') {
+          cls += ' state-locked'; icon = '🔒'; lbl = 'قبل البداية';
+        } else if (d.status === 'future') {
+          cls += ' state-locked'; icon = '⏳'; lbl = 'قادم';
+        }
+
+        const quickToggleAttr = editable
+          ? `onclick="setDisciplineDayStatus('${d.ymd}', '${d.status === 'yes' ? 'no' : 'yes'}')" style="cursor:pointer;" title="اضغط للتبديل بين منضبط وغير منضبط"`
+          : '';
+
+        return `
+          <div class="${cls}" ${quickToggleAttr}>
+            <div style="font-weight:900; font-size:0.82rem; color:${isToday ? '#f97316' : 'var(--ink)'};">${dayNames[d.dayIdx]} ${isToday ? '• اليوم' : (isYest ? '• أمس' : '')}</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${d.ymd.slice(5)}</div>
+            <span class="${iconCls}">${icon}</span>
+            <div style="font-size:0.74rem; font-weight:800; color:${d.status === 'yes' ? '#ea580c' : (d.status === 'no' ? 'var(--red-ink)' : 'var(--muted)')};">${lbl}</div>
+          </div>`;
+      }).join('');
+
+      const remSafe = Math.max(0, wk.failLimit - wk.nonDisciplinedTotal);
+      const weekBanner = wk.failedWeek
+        ? `<div style="margin-top:10px; padding:9px 12px; border-radius:12px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.45); color:#fecaca; font-size:0.8rem; font-weight:800;">🚨 تجاوزت أيام عدم الانضباط/الطوارئ هذا الأسبوع (${wk.nonDisciplinedTotal} من ${wk.failLimit}) — تم تصفير العداد لهذا الأسبوع.</div>`
+        : `<div style="margin-top:10px; font-size:0.78rem; color:#fed7aa;">🛡️ رصيد الأمان هذا الأسبوع: <strong>${wk.nonDisciplinedTotal} / ${wk.failLimit}</strong> أيام غير منضبطة أو طوارئ (يتصفر العداد فقط عند بلوغ ${wk.failLimit} أيام)</div>`;
+
+      box.innerHTML = `
+        <div class="dc-hero-card">
+          <div class="dc-flame-orb">${curStreak > 0 ? '🔥' : '🕯️'}</div>
+          <div style="font-size:0.85rem; color:#fdba74; font-weight:800;">عداد الانضباط التراكمي</div>
+          <div style="font-size:2.1rem; font-weight:900; margin:4px 0; direction:ltr; unicode-bidi:isolate;">${curStreak} / ${chInfo.activeTargetDays || 1} <span style="font-size:1rem;">يوم</span></div>
+          <div style="font-size:0.8rem; color:#e2e8f0;">أيام منضبطة هذا الأسبوع: <strong>${wk.yesCount}</strong> من ${wk.availDays} أيام متاحة</div>
+          ${weekBanner}
+        </div>
+
+        <div class="card" style="padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <h3 style="margin:0; font-size:1.02rem;">🗓️ شعلة أيام الأسبوع الحالي</h3>
+            <span class="chip" style="font-size:0.74rem;">نافذة التعديل: اليوم وأمس فقط (48 ساعة)</span>
+          </div>
+          <div class="dc-week-grid">${tilesHtml}</div>
+
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:13px; margin-bottom:12px;">
+            <div style="font-weight:900; font-size:0.9rem; margin-bottom:4px;">📊 ملخص إنجازك اليوم (${sysToday}):</div>
+            <div class="hint" style="font-size:0.84rem; line-height:1.7;">
+              أنجزت اليوم <strong>${todayComp.pct}%</strong> من عاداتك (${todayComp.done} من ${todayComp.total}). هل تعتمد اليوم كيوم انضباط؟
+            </div>
+          </div>
+
+          ${todaySt === 'emergency' ? `
+            <div class="hint" style="text-align:center; padding:12px; font-weight:800;">🆘 اليوم مفعّل كيوم طوارئ (مجمّد).</div>
+          ` : (diffDays(state.startDate, sysToday) < 0 ? `
+            <div class="hint" style="text-align:center; padding:12px; font-weight:800;">⏳ تاريخ بدايتك المعتمد هو ${state.startDate} — يبدأ احتساب الانضباط عند حلوله.</div>
+          ` : `
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="dc-action-btn-yes" onclick="setDisciplineDayStatus('${sysToday}', 'yes')">
+                🔥 ${todaySt === 'yes' ? 'معتمد كيوم انضباط ✓' : 'نعم، اليوم يوم انضباط'}
+              </button>
+              <button type="button" class="dc-action-btn-no" onclick="setDisciplineDayStatus('${sysToday}', 'no')">
+                🕯️ ${todaySt === 'no' ? 'مسجّل غير منضبط ✗' : 'لا، لم أنضبط اليوم'}
+              </button>
+            </div>
+          `)}
+
+          ${canEditYest ? `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div style="font-size:0.8rem;">
+                <strong>أمس (${yest}):</strong> إنجاز العادات ${yestComp.pct}% • الحالة: <strong>${yestSt === 'yes' ? '🔥 منضبط' : (yestSt === 'no' ? '🕯️ غير منضبط' : '⏳ لم يُحدّد بعد')}</strong>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" style="background:#ea580c; color:#fff; border:none;" onclick="setDisciplineDayStatus('${yest}', 'yes')">🔥 منضبط</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="setDisciplineDayStatus('${yest}', 'no')">✗ غير منضبط</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    let _ydmTargetYmd = null;
+    function maybeOpenYesterdayDisciplinePopup() {
+      if (!state.startDate) return;
+      const sysToday = getSystemTodayYMD();
+      const yest = addDays(sysToday, -1);
+      if (diffDays(state.startDate, yest) < 0) return;
+      if (typeof isEmergencyDay === 'function' && isEmergencyDay(yest)) return;
+      const map = ensureDisciplineDaysState();
+      if (map[yest] === 'yes' || map[yest] === 'no') return;
+      try {
+        if (sessionStorage.getItem('__habitico_disc_yest_dismissed') === yest) return;
+      } catch (e) {}
+
+      // لا تظهر فوق نافذة تجديد النية أو نافذة مراجعة عادات أمس
+      const niyyahOv = document.getElementById('dailyNiyyahPopupOverlay');
+      const hpRevOv = document.getElementById('hpReviewOverlay');
+      if (niyyahOv && niyyahOv.classList.contains('open')) return;
+      if (hpRevOv && hpRevOv.style.display === 'flex') return;
+
+      _ydmTargetYmd = yest;
+      const comp = computeDailyHabitsCompletionSummary(yest);
+      const titleEl = document.getElementById('ydmTitle');
+      const subEl = document.getElementById('ydmSub');
+      const statsEl = document.getElementById('ydmStatsBox');
+      if (titleEl) titleEl.textContent = 'تقييم انضباط أمس (' + yest + ')';
+      if (subEl) subEl.textContent = 'لم تحدّد بعد هل كان أمس يوم انضباط أم لا. تذكّر: لو فات عليه يومان بدون تحديد يُقفل تلقائياً كغير منضبط.';
+      if (statsEl) statsEl.innerHTML = `📊 إنجازك في العادات أمس: <span style="color:#f97316; font-size:1.05rem;">${comp.pct}%</span> (${comp.done} من ${comp.total} عادة)`;
+      const ov = document.getElementById('yesterdayDisciplineModalOverlay');
+      if (ov) ov.style.display = 'flex';
+    }
+
+    function answerYesterdayDisciplinePopup(status) {
+      const ov = document.getElementById('yesterdayDisciplineModalOverlay');
+      if (ov) ov.style.display = 'none';
+      if (_ydmTargetYmd) {
+        setDisciplineDayStatus(_ydmTargetYmd, status);
+        _ydmTargetYmd = null;
+      }
+    }
+
+    function dismissYesterdayDisciplinePopup() {
+      const ov = document.getElementById('yesterdayDisciplineModalOverlay');
+      if (ov) ov.style.display = 'none';
+      try {
+        if (_ydmTargetYmd) sessionStorage.setItem('__habitico_disc_yest_dismissed', _ydmTargetYmd);
+      } catch (e) {}
     }
 
     // حساب ستريك الانضباط الخاص بدورة الجائزة المميزة (7 أيام متتالية منذ آخر استلام للجائزة أو آخر تصفير)
@@ -9737,12 +10158,11 @@ textarea:focus {
       const weeksPassed = Math.floor(Math.max(0, diffDays(state.startDate, sysToday)) / 7);
 
       let targetStage = 1;
-      if (weeksPassed >= 10) targetStage = 4;
-      else if (weeksPassed >= 5) targetStage = 3;
+      if (weeksPassed >= 5) targetStage = 3;
       else if (weeksPassed >= 2) targetStage = 2;
 
       state.disciplineStage = targetStage;
-      if (!state.disciplineStageAck) state.disciplineStageAck = { 1: true, 2: false, 3: false, 4: false };
+      if (!state.disciplineStageAck) state.disciplineStageAck = { 1: true, 2: false, 3: false };
 
       if (!state.disciplineStageAck[targetStage] && targetStage > 1) {
         showDisciplineUpgradeModal(targetStage);
@@ -9755,9 +10175,8 @@ textarea:focus {
       if (!overlay || !msg) return;
 
       const stageMessages = {
-        2: 'بفضل الله أتممت أسبوعين في بناء الانضباط! حان وقت شدّ الحزام خطوة للأمام:\n• العادة الملحمية (4 نجوم) صار خصمها 8 HP بدلاً من 7 HP، والشاقة (3 نجوم) 6 HP.\n• تذكّر: كل خطوة تنجزها من العادة تقلّل الخصم، فلا تترك أي يوم بلا إنجاز!',
-        3: 'مرّ شهر ونصف على انطلاقك! ارتقت قوتك الإرادية لمستوى المحارب الصامد:\n• العادة الملحمية صار خصمها 10 HP والشاقة 7 HP.\n• ولو ضاق يومك، خطوة واحدة صغيرة تخفّف الخصم وتقرّبك من المكافأة.',
-        4: 'مبارك يا دكتور! بلغت مرحلة سيد الانضباط (Mastery Stage):\n• العادة الملحمية صار خصمها 12 HP والشاقة 8 HP (وهو أقصى مستوى).\n• إهمال يومين كاملين بلا أي خطوة يقارب تصفير طاقتك، أما الإنجاز الجزئي فيحميك دائماً.'
+        2: 'بفضل الله أتممت أسبوعين في بناء الانضباط (المرحلة 2 — التثبيت)!\n• عادات MUST: 4★ = 6.0 HP، 3★ = 4.5 HP، 2★ = 3.0 HP، 1★ = 2.0 HP.\n• عادات العلو في منازل الجنة: 4★ = 1.8 HP، 3★ = 1.2 HP، 2★ = 0.7 HP، 1★ = 0.4 HP.\n• تذكّر: كل خطوة تنجزها من العادة تقلّل الخصم!',
+        3: 'مرّت 5 أسابيع على انطلاقك! بلغت المرحلة 3 (مرحلة الإتقان — أقصى مستوى):\n• عادات MUST: 4★ = 7.5 HP، 3★ = 5.5 HP، 2★ = 3.5 HP، 1★ = 2.5 HP.\n• عادات العلو في منازل الجنة: 4★ = 2.2 HP، 3★ = 1.5 HP، 2★ = 0.9 HP، 1★ = 0.5 HP.\n• التزامك اليومي الجيد يحميك، ويومان من الانتكاسة الكاملة يفعّلان الصيام.'
       };
 
       msg.textContent = stageMessages[stage] || 'ارتقى مستوى انضباطك!';
@@ -9777,26 +10196,35 @@ textarea:focus {
     // ============================================================
     // [NEW] سلم خصم طاقة الصمود (HP) المخفَّف + الإنجاز الجزئي + المراجعة + يوم الطوارئ
     // ============================================================
+    // جدول التسعير المعايَر على 3 مراحل لكل من MUST والعلو في منازل الجنة
     const HP_RATE_TABLE = {
-      1: { 4: 7, 3: 5, 2: 3, 1: 1 },
-      2: { 4: 8, 3: 6, 2: 3, 1: 2 },
-      3: { 4: 10, 3: 7, 2: 4, 1: 2 },
-      4: { 4: 12, 3: 8, 2: 5, 1: 3 }
+      1: { 4: 5.0, 3: 3.5, 2: 2.5, 1: 1.5 },
+      2: { 4: 6.0, 3: 4.5, 2: 3.0, 1: 2.0 },
+      3: { 4: 7.5, 3: 5.5, 2: 3.5, 1: 2.5 }
+    };
+    const HP_RATE_TABLE_ELEVATION = {
+      1: { 4: 1.5, 3: 1.0, 2: 0.6, 1: 0.3 },
+      2: { 4: 1.8, 3: 1.2, 2: 0.7, 1: 0.4 },
+      3: { 4: 2.2, 3: 1.5, 2: 0.9, 1: 0.5 }
     };
     const HP_ZERO_REASON = 'استنزاف طاقة الصمود الأسبوعية للعادات وتصفيرها (0 HP)';
 
     function round1(x) { return Math.round(x * 10) / 10; }
 
-    function getDeductionRatesForStage(stage) { return HP_RATE_TABLE[stage] || HP_RATE_TABLE[1]; }
+    function getDeductionRatesForStage(stage, tier) {
+      const s = Math.min(3, Math.max(1, Number(stage) || 1));
+      if (tier === 'elevation') return HP_RATE_TABLE_ELEVATION[s] || HP_RATE_TABLE_ELEVATION[1];
+      return HP_RATE_TABLE[s] || HP_RATE_TABLE[1];
+    }
 
     function getStageForDate(ymd) {
       if (!state.startDate) return 1;
       const w = Math.floor(Math.max(0, diffDays(state.startDate, ymd)) / 7);
-      return w >= 10 ? 4 : (w >= 5 ? 3 : (w >= 2 ? 2 : 1));
+      return w >= 5 ? 3 : (w >= 2 ? 2 : 1);
     }
 
-    function getCurDeductionRates() {
-      return getDeductionRatesForStage(state.disciplineStage || 1);
+    function getCurDeductionRates(tier) {
+      return getDeductionRatesForStage(state.disciplineStage || 1, tier);
     }
 
     // رصيد الإنجاز الجزئي: أي خطوة واحدة تمنح 25% على الأقل، ثم يتصاعد (الأسّ 0.6) حتى 100% عند الإكمال
@@ -9811,7 +10239,7 @@ textarea:focus {
       return (h && h.tier === 'elevation') ? 'elevation' : 'must';
     }
     function getHabitTierHpMultiplier(h) {
-      return getHabitV2Tier(h) === 'elevation' ? 0.45 : 1.25;
+      return getHabitV2Tier(h) === 'elevation' ? 0.30 : 1.0;
     }
     function getHabitTierXp(h) {
       return getHabitV2Tier(h) === 'elevation' ? 15 : 22;
@@ -9821,8 +10249,11 @@ textarea:focus {
       return getHabitV2Tier(h) === 'elevation' ? 0.05 : 0.15;
     }
     function getHabitEffectiveHpRate(h, ymd) {
-      const baseRate = getDeductionRatesForStage(getStageForDate(ymd))[(h && h.stars) || 4] || 7;
-      return round1(baseRate * getHabitTierHpMultiplier(h));
+      const tier = getHabitV2Tier(h);
+      const stage = getStageForDate(ymd);
+      const table = getDeductionRatesForStage(stage, tier);
+      const stars = (h && h.stars) || 4;
+      return round1(table[stars] != null ? table[stars] : table[4]);
     }
 
     function habitMissLoss(h, ymd, doneCount, totalCount) {
@@ -10181,6 +10612,7 @@ textarea:focus {
       if (ov) ov.style.display = 'none';
       renderAll();
       showAppToast(msg);
+      setTimeout(function() { if (typeof maybeOpenYesterdayDisciplinePopup === "function") maybeOpenYesterdayDisciplinePopup(); }, 350);
     }
 
     // ------------------------------------------------------------
@@ -11578,7 +12010,7 @@ textarea:focus {
       const doneSubCount = subSteps.filter(s => s.done).length;
       const emgToday = isEmergencyDay(sysToday);
       const alreadyDeducted = Number((h.hpDeductedByHopeDates || {})[sysToday]) || 0;
-      const fullRate = getDeductionRatesForStage(getStageForDate(sysToday))[h.stars || 4] || 7;
+      const fullRate = getHabitEffectiveHpRate(h, sysToday);
       const expectedLoss = !emgToday
         ? (subSteps.length > 0
             ? round1(fullRate * ((subSteps.length - doneSubCount) / subSteps.length))
@@ -18490,6 +18922,7 @@ textarea:focus {
       ensureTimeBlockingState();
       const dateStr = state.timeBlocking.selectedDate || getSystemTodayYMD();
       const titleInp = document.getElementById('tbAddTitle_' + blockId);
+      const hrsInp = document.getElementById('tbAddHrs_' + blockId);
       const minInp = document.getElementById('tbAddMin_' + blockId);
       const prioSel = document.getElementById('tbAddPriority_' + blockId);
       const remCheck = document.getElementById('tbAddRemCheck_' + blockId);
@@ -18498,8 +18931,12 @@ textarea:focus {
       const title = titleInp ? titleInp.value.trim() : '';
       if (!title) return showAppToast('الرجاء كتابة اسم المهمة أولاً.');
 
-      const rawMin = minInp && minInp.value !== '' ? parseInt(minInp.value, 10) : null;
-      const estMin = (Number.isFinite(rawMin) && rawMin > 0) ? rawMin : null;
+      const hasH = hrsInp && hrsInp.value !== '';
+      const hasM = minInp && minInp.value !== '';
+      const hVal = hasH ? (parseInt(hrsInp.value, 10) || 0) : 0;
+      const mVal = hasM ? (parseInt(minInp.value, 10) || 0) : 0;
+      const totMin = (hVal * 60) + mVal;
+      const estMin = (hasH || hasM) && totMin > 0 ? Math.min(1440, totMin) : null;
       const priority = prioSel ? prioSel.value : 'main';
       const reminder = remCheck ? !!remCheck.checked : false;
       const blockObj = state.timeBlocking.blocks.find(b => b.id === blockId);
@@ -18518,6 +18955,7 @@ textarea:focus {
       });
 
       if (titleInp) titleInp.value = '';
+      if (hrsInp) hrsInp.value = '';
       if (minInp) minInp.value = '';
       if (remCheck) remCheck.checked = false;
       toggleTbReminderTimeInput(blockId, false);
@@ -19179,7 +19617,12 @@ textarea:focus {
               <div class="tb-add-task-form" style="margin-bottom:14px;">
                 <div class="tb-add-task-row">
                   <input type="text" id="tbAddTitle_${b.id}" placeholder="اسم المهمة أو المقابلة..." style="flex:2; min-width:180px;" onkeydown="if(event.key==='Enter') addTbTaskToBlock('${b.id}')" />
-                  <input type="number" id="tbAddMin_${b.id}" min="1" max="1440" placeholder="الدقائق (اختياري)" style="flex:1; min-width:130px;" onkeydown="if(event.key==='Enter') addTbTaskToBlock('${b.id}')" />
+                  <div style="display:inline-flex; align-items:center; gap:5px; flex:1; min-width:155px;">
+                    <input type="number" id="tbAddHrs_${b.id}" min="0" max="24" placeholder="ساعات" style="width:66px; padding:7px 8px;" onkeydown="if(event.key==='Enter') addTbTaskToBlock('${b.id}')" />
+                    <span style="font-weight:800; font-size:0.76rem; color:var(--muted);">س</span>
+                    <input type="number" id="tbAddMin_${b.id}" min="0" max="59" step="5" placeholder="دقائق" style="width:66px; padding:7px 8px;" onkeydown="if(event.key==='Enter') addTbTaskToBlock('${b.id}')" />
+                    <span style="font-weight:800; font-size:0.76rem; color:var(--muted);">د</span>
+                  </div>
                   <select id="tbAddPriority_${b.id}" style="width:auto; min-width:155px;">
                     <option value="main">🎯 أساسي (Main Goal)</option>
                     <option value="nice">✨ إضافي (Nice to Have)</option>
@@ -20180,6 +20623,12 @@ textarea:focus {
       const scrollBody = document.getElementById('dailyNiyyahScrollBody');
       if (scrollBody) scrollBody.scrollTop = 0;
     }
+
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        if (typeof maybeOpenYesterdayDisciplinePopup === 'function') maybeOpenYesterdayDisciplinePopup();
+      }, 1600);
+    });
 
     function confirmDailyNiyyahPopup() {
       const overlay = document.getElementById('dailyNiyyahPopupOverlay');
@@ -24703,7 +25152,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   // ---------- المفاتيح التي تتم مزامنتها (الباقي خاص بكل جهاز: واجهة، مؤقتات، تنبيهات...) ----------
   const SHARED_KEYS = [
-    'startDate', 'habits', 'logs', 'checkinDays', 'weeklyData', 'observations', 'rulesData',
+    'startDate', 'habits', 'logs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'weeklyData', 'observations', 'rulesData',
     'fastingPenalties', 'specialGrandReward', 'treeAndShield', 'weeklyHabitHp',
     'weeklyHabitHpResetSunday', 'lastHpAuditDate', 'hpWeekHistory', 'emergencyDays',
     'disciplineStage', 'disciplineStageAck', 'monthlyJackpot', 'studyTasks', 'habitsV2',
@@ -28680,11 +29129,19 @@ ${plan.leftoverSurplusMin >= 15 ? `
         { key: 'tabTimeBlocking', icon: '🕌', label: 'Time Blocking',  tabId: 'tabTimeBlocking' },
         { key: 'branch_start',    icon: '⏳', label: 'فقط ابدأ',       branch: 'branch_start' },
         { key: 'branch_tab2',     icon: '📋', label: 'المهام والجوائز', branch: 'branch_tab2' },
-        { key: 'tab1',            icon: '🎯', label: 'المتتبع الدائري', tabId: 'tab1' },
+        { key: 'branch_tracker',  icon: '🎯', label: 'المتتبع الدائري', branch: 'branch_tracker' },
         { key: 'branch_hope',     icon: '🌱', label: 'عداد الأمل',     branch: 'branch_hope' },
         { key: 'branch_rules',    icon: '⚖️', label: 'القوانين',       branch: 'branch_rules' },
         { key: 'tab3',            icon: '💡', label: 'الملاحظات',      tabId: 'tab3' },
         { key: 'branch_tab4',     icon: '📊', label: 'الإحصائيات',     branch: 'branch_tab4' }
+      ]
+    },
+    branch_tracker: {
+      title: 'المتتبع والانضباط',
+      icon: '🎯',
+      items: [
+        { key: 'tracker_circular',   icon: '🎯', label: 'المتتبع الدائري', tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } },
+        { key: 'tracker_discipline', icon: '🔥', label: 'عداد الانضباط',   tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('discipline'); } }
       ]
     },
     branch_start: {
