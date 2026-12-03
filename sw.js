@@ -1,4 +1,4 @@
-const CACHE_NAME = 'habitico-offline-v25';
+const CACHE_NAME = 'habitico-offline-v26';
 const APP_SHELL = [
   './',
   './index.html',

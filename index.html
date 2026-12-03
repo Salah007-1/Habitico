@@ -8249,7 +8249,7 @@ textarea:focus {
           // دمج آمن للبيانات الجديدة حتى لا تضيع البيانات القديمة
           if (!state.logs) state.logs = {};
           if (!state.checkinDays) state.checkinDays = {};
-      state.disciplineDays = {};
+          if (!state.disciplineDays || typeof state.disciplineDays !== 'object') state.disciplineDays = {};
           if (!state.weeklyData) state.weeklyData = {};
           if (!state.observations) state.observations = [];
           if (typeof state.lastStreakResetDate === 'undefined') state.lastStreakResetDate = null;
@@ -8434,7 +8434,10 @@ textarea:focus {
         }
       }
       const curM = getSystemTodayYMD().slice(0, 7);
-      if (!state.selectedMonthKey) state.selectedMonthKey = curM;
+      if (!state.selectedMonthKey || state.lastAutoMonthKey !== curM) {
+        state.selectedMonthKey = curM;
+        state.lastAutoMonthKey = curM;
+      }
 
       // إذا لم يكن اليوم خميس أو جمعة أو سبت، نعيد وضع التخطيط للأسبوع الحالي تلقائياً
       const dow = parseYMD(getSystemTodayYMD()).getDay();
@@ -20580,6 +20583,7 @@ textarea:focus {
         checkTbRemindersSchedule();
       } catch (e) { console.error(e); }
       renderTab1();
+      try { if (typeof renderDisciplineCounterView === 'function' && _activeTrackerSubView === 'discipline') renderDisciplineCounterView(); } catch (e) { console.error(e); }
       renderTreeAndShield();
       renderTab2();
       renderTab3();
@@ -26806,6 +26810,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
       state.logs = {};
       state.checkinDays = {};
+      state.disciplineDays = {};
       state.weeklyData = {};
       state.startDate = null;
       state.startDateLocked = false;
