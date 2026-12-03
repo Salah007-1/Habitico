@@ -28,6 +28,22 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Auto-point capacitor.config.json to this repo's GitHub Pages URL
+        run: |
+          python3 - << 'PY'
+          import json, os
+          owner = os.environ.get('GITHUB_REPOSITORY_OWNER', 'Salah007-1').lower()
+          repo_full = os.environ.get('GITHUB_REPOSITORY', 'Salah007-1/Habitico')
+          repo_name = repo_full.split('/')[-1]
+          pages_url = f"https://{owner}.github.io/{repo_name}/"
+          with open('capacitor.config.json', 'r', encoding='utf-8') as f:
+              cfg = json.load(f)
+          cfg.setdefault('server', {})['url'] = pages_url
+          with open('capacitor.config.json', 'w', encoding='utf-8') as f:
+              json.dump(cfg, f, indent=2, ensure_ascii=False)
+          print(f"✅ Configured Capacitor server.url => {pages_url}")
+          PY
+
       - name: Prepare web assets in www/
         run: |
           mkdir -p www
