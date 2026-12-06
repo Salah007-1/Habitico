@@ -7120,6 +7120,29 @@ textarea:focus {
 
       <!-- 1. الشاشة الافتراضية: الإحصائيات العامة (General Overview) -->
       <div id="statsGeneralView">
+        <!-- لوحة القرار والتوجيه السريع لبناء الخطط المستقبلية -->
+        <div class="card" id="statsExecutiveDashboardCard" style="border:1.5px solid rgba(139,92,246,0.45); background:linear-gradient(145deg, rgba(91,91,240,0.08), rgba(16,185,129,0.06));">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0; font-size:1.15rem;">🎯 لوحة القرار وخلاصة التخطيط المستقبلي</h3>
+              <p class="hint" style="margin:3px 0 0; font-size:0.8rem;">ملخص عملي مباشر يساعدك تعدّل خططك القادمة بناءً على أرقامك الفعلية.</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="document.getElementById('freshStartHistoryCard')?.scrollIntoView({behavior:'smooth'})">🌅 البدايات الجديدة</button>
+              <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="document.getElementById('studyAnalyticsCard')?.scrollIntoView({behavior:'smooth'})">📊 المذاكرة</button>
+              <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="document.getElementById('fastingStatsContainer')?.scrollIntoView({behavior:'smooth'})">🌙 الصيام</button>
+              <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="document.getElementById('rulesStatsContainer')?.scrollIntoView({behavior:'smooth'})">⚖️ القوانين</button>
+            </div>
+          </div>
+          <div id="statsExecutiveBody"></div>
+        </div>
+
+        <!-- سجل فترات البداية الجديدة -->
+        <div class="card" id="freshStartHistoryCard" style="border:1px solid rgba(245,158,11,0.4);">
+          <h3 style="margin:0 0 10px; font-size:1.08rem;">🌅 سجل فترات «البداية الجديدة» ومؤشرات كل فترة</h3>
+          <div id="freshStartHistoryContainer"></div>
+        </div>
+
         <div class="card accent-card">
           <h3 style="margin-bottom:10px;">🧠 الملخص التشخيصي العام لأدائك يا صلاح</h3>
           <div id="smartDiagnosticSummary" style="font-size:0.94rem; line-height:1.9;"></div>
@@ -8572,21 +8595,28 @@ textarea:focus {
       }
       if (diffDays(effStart, sysToday) < 0) return 0;
 
-      const startSun = getWeekSundayYMD(effStart);
-      const endSun = getWeekSundayYMD(sysToday);
-
+      // حساب الأيام المتتالية الصارم: أي يوم غير منضبط (✗ أو فات 48 ساعة بلا تحديد) يصفّر العداد فوراً،
+      // مع بقاء التحديات المنجزة سابقاً محفوظة وإعادة التحدي الحالي من 0.
+      // يوم الطوارئ يجمّد العداد (لا يزيده ولا يصفّره)، واليوم/أمس المعلّقان (pending) يُتجاوزان دون كسر حتى يُحدّدا.
       let streak = 0;
-      let curSun = startSun;
+      let cursor = sysToday;
       let guard = 0;
-      while (diffDays(curSun, endSun) >= 0 && guard < 1000) {
+      while (diffDays(effStart, cursor) >= 0 && guard < 2000) {
         guard++;
-        const wk = evaluateDisciplineWeekStats(curSun, effStart, sysToday);
-        if (wk.failedWeek) {
-          streak = 0;
+        const st = getEffectiveDisciplineDayStatus(cursor, sysToday);
+        if (st === 'yes') {
+          streak++;
+        } else if (st === 'emergency') {
+          // يوم طوارئ: مجمّد — يحافظ على السلسلة دون زيادة أو تصفير
+        } else if (st === 'pending') {
+          // اليوم أو أمس لم يُحدّد بعد: لا يكسر السلسلة حتى تنتهي نافذة 48 ساعة
+          const age = diffDays(cursor, sysToday);
+          if (age >= 2) break;
         } else {
-          streak += wk.yesCount;
+          // 'no' أو غير منضبط: يكسر السلسلة فوراً عند هذا اليوم
+          break;
         }
-        curSun = addDays(curSun, 7);
+        cursor = addDays(cursor, -1);
       }
       return streak;
     }
@@ -8693,10 +8723,7 @@ textarea:focus {
           </div>`;
       }).join('');
 
-      const remSafe = Math.max(0, wk.failLimit - wk.nonDisciplinedTotal);
-      const weekBanner = wk.failedWeek
-        ? `<div style="margin-top:10px; padding:9px 12px; border-radius:12px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.45); color:#fecaca; font-size:0.8rem; font-weight:800;">🚨 تجاوزت أيام عدم الانضباط/الطوارئ هذا الأسبوع (${wk.nonDisciplinedTotal} من ${wk.failLimit}) — تم تصفير العداد لهذا الأسبوع.</div>`
-        : `<div style="margin-top:10px; font-size:0.78rem; color:#fed7aa;">🛡️ رصيد الأمان هذا الأسبوع: <strong>${wk.nonDisciplinedTotal} / ${wk.failLimit}</strong> أيام غير منضبطة أو طوارئ (يتصفر العداد فقط عند بلوغ ${wk.failLimit} أيام)</div>`;
+      const weekBanner = `<div style="margin-top:10px; font-size:0.78rem; color:#fed7aa; line-height:1.65;">⚔️ <strong>نظام التحدي المتتالي:</strong> أكمل <strong>${chInfo.activeTargetDays || 1}</strong> أيام متتالية لاجتياز التحدي الحالي. أي يوم غير منضبط يعيد عداد التحدي الحالي إلى 0 مع حفظ التحديات التي أنجزتها سابقاً (${chInfo.completedCount || 0} منجزة).</div>`;
 
       box.innerHTML = `
         <div class="dc-hero-card">
@@ -14132,11 +14159,15 @@ textarea:focus {
       const currentSun = getWeekSundayYMD(sysToday);
       const dow = parseYMD(sysToday).getDay(); // 0:Sun, 1:Mon, 2:Tue, 3:Wed, 4:Thu, 5:Fri, 6:Sat
 
-      let existing = state.fastingPenalties.find(p => p.sourceWeekSunday === sourceWeekSunday && p.status !== 'completed');
+      let existing = state.fastingPenalties.find(p => p && p.status === 'pending');
       if (existing) {
-        if (!existing.reason.includes(reasonText)) {
-          existing.reason += ' + ' + reasonText;
+        if (!Array.isArray(existing.reasonsList)) {
+          existing.reasonsList = existing.reason ? existing.reason.split(' + ').map(s => s.trim()).filter(Boolean) : [];
         }
+        if (reasonText && !existing.reasonsList.includes(reasonText)) {
+          existing.reasonsList.push(reasonText);
+        }
+        existing.reason = existing.reasonsList.join(' + ');
         if (violatedRuleNameOpt) {
           if (!Array.isArray(existing.violatedRuleNames)) existing.violatedRuleNames = [];
           if (!existing.violatedRuleNames.includes(violatedRuleNameOpt)) {
@@ -14748,6 +14779,106 @@ textarea:focus {
       const currentSun = getWeekSundayYMD(sysToday);
       const currentYearPrefix = sysToday.slice(0, 4);
 
+      // 0. لوحة القرار السريع + سجل فترات البداية الجديدة
+      const execBox = document.getElementById('statsExecutiveBody');
+      if (execBox) {
+        const curStreak = (typeof calculateOverallStreak === 'function') ? calculateOverallStreak() : 0;
+        const dcInfo = (typeof syncDisciplineChallengesWithStreak === 'function') ? syncDisciplineChallengesWithStreak(curStreak) : { activeTargetDays: 1, completedCount: 0 };
+        const weekStudyMin = (state.studyTimeLogs || []).filter(l => l && l.date && getWeekSundayYMD(l.date) === currentSun)
+          .reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+        const pendingFast = (state.fastingPenalties || []).filter(p => p && p.status === 'pending');
+        const completedFast = (state.fastingPenalties || []).filter(p => p && p.status === 'completed').length;
+        const fsHist = Array.isArray(state.freshStartHistory) ? state.freshStartHistory : [];
+        const fsCount = Math.max(0, Number(state.freshStartCount) || 0);
+        const curHp = (typeof state.weeklyHabitHp === 'number') ? Math.round(state.weeklyHabitHp * 10) / 10 : 100;
+
+        // استخراج أكبر نقطة تسريب في القوانين
+        const vMap = {};
+        (state.rulesData.violationLogs || []).forEach(v => { if (v && v.ruleName) vMap[v.ruleName] = (vMap[v.ruleName] || 0) + 1; });
+        const topViol = Object.entries(vMap).sort((a, b) => b[1] - a[1])[0];
+
+        // توصيات عملية واضحة
+        const insights = [];
+        if (pendingFast.length > 0) {
+          insights.push(`🌙 <strong>أولوية فورية:</strong> لديك عقوبة صيام نشطة (تُقضى بيوم صيام واحد يجمع: ${pendingFast[0].reason}). خطّط للسحور ليلة الإثنين أو الخميس القادم.`);
+        } else {
+          insights.push('🌙 <strong>الصيام:</strong> ذمّتك صافية حالياً (لا توجد عقوبات صيام معلّقة).');
+        }
+        if (topViol) {
+          insights.push(`⚠️ <strong>أكبر نقطة تسريب تحتاج تعديل في خطتك:</strong> القانون «${topViol[0]}» تكرر خرقه (${topViol[1]} مرة) — فكّر في وضع حاجز وقائي قبله في الـ Time Blocking.`);
+        } else {
+          insights.push('⚖️ <strong>القوانين:</strong> سجلّك نظيف تماماً من خرق القوانين حتى الآن.');
+        }
+        if (curHp < 50) {
+          insights.push(`🛡️ <strong>تنبيه طاقة الصمود (${curHp} HP):</strong> طاقتك منخفضة هذا الأسبوع — ركّز أولاً على عادات الـ MUST الـ 9 لحماية أسبوعك قبل التوسّع.`);
+        } else {
+          insights.push(`🛡️ <strong>طاقة الصمود (${curHp} HP):</strong> مستواك مستقر — يمكنك دفع زخم المذاكرة والتحدي الحالي (${curStreak} / ${dcInfo.activeTargetDays} يوم).`);
+        }
+
+        execBox.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px; text-align:center;">
+              <div class="hint" style="font-size:0.74rem;">🔥 تحدي الانضباط</div>
+              <div style="font-size:1.35rem; font-weight:900; color:#f97316; direction:ltr; unicode-bidi:isolate;">${curStreak} / ${dcInfo.activeTargetDays}</div>
+              <div class="hint" style="font-size:0.72rem;">منجز: ${dcInfo.completedCount || 0} تحديات</div>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px; text-align:center;">
+              <div class="hint" style="font-size:0.74rem;">📚 مذاكرة هذا الأسبوع</div>
+              <div style="font-size:1.35rem; font-weight:900; color:var(--accent-ink);">${(weekStudyMin / 60).toFixed(1)} س</div>
+              <div class="hint" style="font-size:0.72rem;">طاقة الصمود: ${curHp} HP</div>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px; text-align:center;">
+              <div class="hint" style="font-size:0.74rem;">🌙 عقوبات الصيام</div>
+              <div style="font-size:1.35rem; font-weight:900; color:${pendingFast.length ? 'var(--red)' : 'var(--green)'};">${pendingFast.length} نشطة</div>
+              <div class="hint" style="font-size:0.72rem;">تم قضاء: ${completedFast}</div>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px; text-align:center;">
+              <div class="hint" style="font-size:0.74rem;">🌅 البدايات الجديدة</div>
+              <div style="font-size:1.35rem; font-weight:900; color:var(--amber-ink);">${fsCount}</div>
+              <div class="hint" style="font-size:0.72rem;">فترات مؤرشفة: ${fsHist.length}</div>
+            </div>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px;">
+            <div style="font-weight:900; font-size:0.86rem; margin-bottom:8px; color:var(--accent-ink);">🧭 خلاصة عملية لتعديل خطتك القادمة:</div>
+            <ul style="margin:0; padding-inline-start:18px; font-size:0.83rem; line-height:1.85;">
+              ${insights.map(x => `<li>${x}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      const fsBox = document.getElementById('freshStartHistoryContainer');
+      if (fsBox) {
+        const fsHist = Array.isArray(state.freshStartHistory) ? state.freshStartHistory : [];
+        const fsCount = Math.max(0, Number(state.freshStartCount) || 0);
+        if (fsHist.length === 0) {
+          fsBox.innerHTML = `<p class="hint" style="margin:0;">عدد البدايات الجديدة المسجّلة: <strong>${fsCount}</strong>. بعد تفعيل «البداية الحقيقية»، سيُسجّل هنا ملخص كل فترة (تاريخ البداية والنهاية، أيام الانضباط، أيام عداد الأمل المكتسبة، وساعات المذاكرة) لتقيس تطوّرك الحقيقي بين كل فترة والأخرى.</p>`;
+        } else {
+          const avgDur = Math.round(fsHist.reduce((a, p) => a + (Number(p.durationDays) || 0), 0) / fsHist.length);
+          fsBox.innerHTML = `
+            <div class="hint" style="margin-bottom:10px; font-size:0.82rem;">
+              إجمالي البدايات الجديدة: <strong>${fsCount}</strong> • متوسط طول الفترة قبل البداية الجديدة: <strong>${avgDur} يوم</strong>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${fsHist.map(p => `
+                <div style="background:var(--surface-2); border:1px solid var(--border); border-right:4px solid var(--amber); border-radius:12px; padding:11px 13px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                    <strong style="font-size:0.9rem;">🌅 الفترة #${p.periodNum} (${p.startedAt} ← ${p.endedAt})</strong>
+                    <span class="chip" style="font-size:0.74rem; font-weight:800;">استمرت ${p.durationDays} يوم</span>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.79rem; color:var(--text);">
+                    <span class="chip" style="background:rgba(249,115,22,0.12); color:#ea580c; font-weight:800;">🔥 أيام الانضباط: ${p.disciplinedDays} يوم (أعلى سلسلة: ${p.maxStreak})</span>
+                    <span class="chip" style="background:rgba(16,185,129,0.12); color:var(--green-ink); font-weight:800;">🌱 عداد الأمل: +${p.hopeDaysGained} يوم</span>
+                    <span class="chip">📚 المذاكرة: ${((Number(p.studyMinutes) || 0) / 60).toFixed(1)} س</span>
+                    <span class="chip">🌙 الصيام: ${p.fastingPenaltiesCount || 0}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
       // 1. بطاقة إحصائيات وسجل القوانين
       const rulesContainer = document.getElementById('rulesStatsContainer');
       const vLogs = state.rulesData.violationLogs || [];
@@ -14861,8 +14992,10 @@ textarea:focus {
                 return `
                   <li>
                     <div>
-                      <strong>السبب: ${p.reason}</strong>
-                      <div class="hint" style="font-size:0.78rem;">أسبوع الكسر: ${p.sourceWeekSunday}</div>
+                      <strong>الأسباب المدمجة في يوم الصيام: ${p.reason}</strong>
+                      <div class="hint" style="font-size:0.78rem;">
+                        ${p.resolvedAt ? `يوم التنفيذ: ${['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][parseYMD(p.resolvedAt).getDay()] || ''} (${p.resolvedAt}) • ` : ''}أسبوع الكسر: ${p.sourceWeekSunday}
+                      </div>
                       ${p.status === 'failed' ? `
                         <div style="color:var(--red); font-weight:800; font-size:0.82rem; margin-top:3px;">
                           تخاذل: (ماشي احقق الحياة الانا كتبت اني ما عايز احققها)
@@ -25140,8 +25273,34 @@ ${plan.leftoverSurplusMin >= 15 ? `
     restoreGoldSession();
     SandArena.start();
     GoldArena.start();
+    function isUserActivelyEditingInput() {
+      try {
+        const ae = document.activeElement;
+        if (ae) {
+          const tag = String(ae.tagName || '').toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable) return true;
+        }
+        if (typeof _tbOpenAddFormBlockId !== 'undefined' && _tbOpenAddFormBlockId) return true;
+        const guardedIds = [
+          'newHabitInput', 'newHabitV2Input', 'newTaskTitleInput',
+          'newUnifiedRuleInput', 'obsProblemInput', 'obsSolutionInput'
+        ];
+        for (let i = 0; i < guardedIds.length; i++) {
+          const el = document.getElementById(guardedIds[i]);
+          if (el && String(el.value || '').trim().length > 0) return true;
+        }
+        const openModals = document.querySelectorAll('.hb-modal-overlay, .modal-overlay');
+        for (let i = 0; i < openModals.length; i++) {
+          const st = openModals[i].style && openModals[i].style.display;
+          if (st && st !== 'none') return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     if (window._habiticoInterval) clearInterval(window._habiticoInterval);
     window._habiticoInterval = setInterval(() => {
+      if (isUserActivelyEditingInput()) return;
       renderAll();
     }, 60000);
   </script>
@@ -25156,7 +25315,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   // ---------- المفاتيح التي تتم مزامنتها (الباقي خاص بكل جهاز: واجهة، مؤقتات، تنبيهات...) ----------
   const SHARED_KEYS = [
-    'startDate', 'habits', 'logs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'weeklyData', 'observations', 'rulesData',
+    'startDate', 'habits', 'logs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'trueCleanLaunchDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
     'fastingPenalties', 'specialGrandReward', 'treeAndShield', 'weeklyHabitHp',
     'weeklyHabitHpResetSunday', 'lastHpAuditDate', 'hpWeekHistory', 'emergencyDays',
     'disciplineStage', 'disciplineStageAck', 'monthlyJackpot', 'studyTasks', 'habitsV2',
@@ -26730,7 +26889,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
       const box = document.getElementById('rulesFreshStartView');
       if (!box) return;
       const usedCount = Math.max(0, Number(state.freshStartCount) || 0);
-      const isFreeNext = usedCount === 0;
+      const isCleanLaunchNext = !state.trueCleanLaunchDone;
+      const isFreeNext = isCleanLaunchNext;
       const activePenaltiesCount = (state.fastingPenalties || []).filter(p => p && !p.completed && p.status !== 'completed' && p.status !== 'forgiven_fresh_start').length;
       const curSun = getWeekSundayYMD(getSystemTodayYMD());
       const curWeekTasksCount = (state.studyTasks || []).filter(t => t && t.weekSunday === curSun).length;
@@ -26747,7 +26907,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
               </p>
             </div>
             <span class="chip ${isFreeNext ? 'done' : ''}" style="font-size:0.78rem; font-weight:900; ${!isFreeNext ? 'background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.35);' : ''}">
-              ${isFreeNext ? '🎁 المرة الأولى مجانية (بلا عقوبة صيام)' : `🌙 المرة القادمة (#${usedCount + 1}) توجب عقوبة صيام`}
+              ${isCleanLaunchNext ? '✨ البداية الحقيقية (مجانية — تُصفّر الإحصائيات والعداد إلى 0)' : `🌙 البداية الجديدة القادمة (#${usedCount + 1}) توجب عقوبة صيام + تذكيرات الإثنين والخميس`}
             </span>
           </div>
 
@@ -26760,7 +26920,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
                 <li>تصفير نقاط الخبرة (XP) والرجوع للمستوى الأول (Lv 1) وإرجاع الـ HP إلى 100.</li>
                 <li>إلغاء العقوبات النشطة حالياً (${activePenaltiesCount}) مع إبقائها في السجل التاريخي.</li>
                 <li>حذف مهام الأسبوع الحالي فقط (${curWeekTasksCount} مهمة).</li>
-                <li><strong>${isFreeNext ? 'هذه أول مرة (مجانية بلا عقوبة صيام).' : 'يترتب على هذا التفعيل عقوبة صيام جديدة تلقائياً!'}</strong></li>
+                <li><strong>${isCleanLaunchNext ? 'هذه هي البداية الحقيقية المجانية: تُصفّر الإحصائيات السابقة وعداد البدايات الجديدة إلى 0 (لمرة واحدة فقط)، ومن بعدها كل بداية جديدة تُحفظ إحصائياتها وتوجب عقوبة صيام!' : 'تُؤرشف إحصائيات فترتك الحالية في سجل الفترات، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!'}</strong></li>
               </ul>
             </div>
 
@@ -26787,13 +26947,80 @@ ${plan.leftoverSurplusMin >= 15 ? `
       `;
     }
 
+    function getCurrentHopeCleanDaysForSnapshot() {
+      try {
+        if (typeof computeHopeLiveMetrics === 'function') {
+          const m = computeHopeLiveMetrics();
+          return Math.max(0, Math.floor(Number(m && (m.totalCleanDays != null ? m.totalCleanDays : m.currentCleanDays)) || 0));
+        }
+        const hc = state.hopeCounter;
+        if (hc && hc.started) {
+          const base = Number(hc.bankedCleanDays) || 0;
+          const refTs = hc.lastSlipTimestamp || hc.startTimestamp;
+          const cur = refTs ? Math.max(0, Math.floor((Date.now() - refTs) / 86400000)) : 0;
+          return base + cur;
+        }
+      } catch (e) {}
+      return 0;
+    }
+
+    function computePeriodMaxDisciplineStreak(startYMD, endYMD) {
+      if (!startYMD || diffDays(startYMD, endYMD) < 0) return 0;
+      const map = (state.disciplineDays && typeof state.disciplineDays === 'object') ? state.disciplineDays : {};
+      let best = 0, cur = 0;
+      let cursor = startYMD;
+      let guard = 0;
+      while (diffDays(cursor, endYMD) >= 0 && guard < 1500) {
+        guard++;
+        if (map[cursor] === 'yes') {
+          cur++;
+          if (cur > best) best = cur;
+        } else if (typeof isEmergencyDay === 'function' && isEmergencyDay(cursor)) {
+          // emergency pauses streak
+        } else {
+          cur = 0;
+        }
+        cursor = addDays(cursor, 1);
+      }
+      return best;
+    }
+
     function executeFreshStartReset() {
       const sysToday = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(sysToday);
+      const isCleanLaunch = !state.trueCleanLaunchDone;
+      const curHopeDays = getCurrentHopeCleanDaysForSnapshot();
 
+      if (!Array.isArray(state.freshStartHistory)) state.freshStartHistory = [];
 
+      // بعد البداية الحقيقية: نؤرشف إحصائيات الفترة المنتهية قبل التصفير
+      if (!isCleanLaunch) {
+        const pStart = state.startDate || state.lastStreakResetDate || sysToday;
+        const durationDays = Math.max(1, diffDays(pStart, sysToday) + 1);
+        const dMap = (state.disciplineDays && typeof state.disciplineDays === 'object') ? state.disciplineDays : {};
+        const disciplinedDays = Object.keys(dMap).filter(d => dMap[d] === 'yes' && diffDays(pStart, d) >= 0 && diffDays(d, sysToday) >= 0).length;
+        const maxStreak = computePeriodMaxDisciplineStreak(pStart, sysToday);
+        const hopeBaseline = (typeof state.hopeDaysAtPeriodStart === 'number') ? state.hopeDaysAtPeriodStart : curHopeDays;
+        const hopeDaysGained = Math.max(0, curHopeDays - hopeBaseline);
+        const periodStudyMin = (state.studyTimeLogs || []).filter(l => l && l.date && diffDays(pStart, l.date) >= 0 && diffDays(l.date, sysToday) >= 0)
+          .reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+        const periodPenalties = (state.fastingPenalties || []).filter(p => p && p.sourceWeekSunday && diffDays(getWeekSundayYMD(pStart), p.sourceWeekSunday) >= 0).length;
 
-      // في «بداية جديدة» تُصفَّر جميع تحديات الانضباط وتُقفل من جديد للبدء من التحدي الأول (يوم واحد)
+        state.freshStartHistory.unshift({
+          id: 'fsh_' + Date.now(),
+          periodNum: state.freshStartHistory.length + 1,
+          startedAt: pStart,
+          endedAt: sysToday,
+          durationDays,
+          disciplinedDays,
+          maxStreak,
+          hopeDaysGained,
+          studyMinutes: Math.round(periodStudyMin),
+          fastingPenaltiesCount: periodPenalties
+        });
+      }
+
+      // تصفير تحديات الانضباط للبدء من التحدي الأول (يوم واحد)
       state.disciplineChallenges = {
         completedIds: {},
         highestUnlockedIndex: 0,
@@ -26806,7 +27033,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       state.lastStreakResetTimestamp = Date.now();
       state.checkinAfterReset = false;
       state.disciplineStage = 1;
-      state.disciplineStageAck = { 1: true, 2: false, 3: false, 4: false };
+      state.disciplineStageAck = { 1: true, 2: false, 3: false };
 
       state.logs = {};
       state.checkinDays = {};
@@ -26815,25 +27042,37 @@ ${plan.leftoverSurplusMin >= 15 ? `
       state.startDate = null;
       state.startDateLocked = false;
       state.lastHpAuditDate = null;
+      state.hopeDaysAtPeriodStart = curHopeDays;
 
       if (typeof ensureHpState === 'function') ensureHpState();
       state.weeklyHabitHp = 100;
       state.weeklyHabitHpResetSunday = curSun;
 
-      if (Array.isArray(state.fastingPenalties)) {
-        state.fastingPenalties.forEach(p => {
-          if (p && !p.completed && p.status !== 'completed' && p.status !== 'forgiven_fresh_start') {
-            p.status = 'forgiven_fresh_start';
-            p.completed = true;
-            p.resolvedAt = sysToday;
-            p.note = 'أُلغيت ضمن بداية جديدة';
-          }
-        });
+      if (isCleanLaunch) {
+        // البداية الحقيقية (#5) لمرة واحدة فقط: تصفير الإحصائيات السابقة والعداد إلى 0 (بلا عقوبة)
+        state.fastingPenalties = [];
+        state.hpWeekHistory = {};
+        if (state.rulesData) state.rulesData.violationLogs = [];
+        state.freshStartHistory = [];
+        state.freshStartCount = 0;
+        state.trueCleanLaunchDone = true;
+      } else {
+        // البدايات الجديدة اللاحقة: إلغاء العقوبات النشطة السابقة، الإبقاء على السجل، ثم فرض عقوبة صيام جديدة!
+        if (Array.isArray(state.fastingPenalties)) {
+          state.fastingPenalties.forEach(p => {
+            if (p && !p.completed && p.status !== 'completed' && p.status !== 'forgiven_fresh_start') {
+              p.status = 'forgiven_fresh_start';
+              p.completed = true;
+              p.resolvedAt = sysToday;
+              p.note = 'أُلغيت ضمن بداية جديدة';
+            }
+          });
+        }
+        state.freshStartCount = (Number(state.freshStartCount) || 0) + 1;
       }
 
       state.studyTasks = (state.studyTasks || []).filter(t => !t || t.weekSunday !== curSun);
 
-      // تصفير XP والرجوع للمستوى الأول بعد تحديث الحالة وتقييم الأوسمة بصمت (حتى يبقى الرصيد 0 XP / Lv 1 بدقة 100%)
       try {
         if (typeof evaluateBadgesAndXp === 'function') evaluateBadgesAndXp(false);
         const curMetrics = (typeof computeUserLiveStatsForBadges === 'function') ? computeUserLiveStatsForBadges() : null;
@@ -26844,34 +27083,35 @@ ${plan.leftoverSurplusMin >= 15 ? `
         if (ach) ach.highestLevelAck = 1;
       } catch (e) {}
 
-      state.freshStartCount = (Number(state.freshStartCount) || 0) + 1;
-      const hasPenalty = state.freshStartCount >= 2;
+      const hasPenalty = !isCleanLaunch;
       if (hasPenalty && typeof ensureFastingPenaltyRecord === 'function') {
         ensureFastingPenaltyRecord(curSun, `تفعيل زر «بداية جديدة» (المرة رقم ${state.freshStartCount})`);
       }
 
       saveState();
       renderAll();
+      try { if (typeof scheduleNotifSync === 'function') scheduleNotifSync(200); } catch (e) {}
 
       const tab1Btn = document.querySelector('.tab-btn[onclick*="tab1"]');
       if (typeof switchTab === 'function') switchTab('tab1', tab1Btn);
       if (typeof showAppToast === 'function') {
-        showAppToast(hasPenalty
-          ? `🌅 تم تفعيل «بداية جديدة» (#${state.freshStartCount}) وترتّبت عقوبة صيام — حدد تاريخ البداية الجديد الآن!`
-          : '🌅 تم تفعيل «بداية جديدة» (مجانية لأول مرة)! حدد تاريخ البداية الجديد ونسبة الالتزام الآن.'
+        showAppToast(isCleanLaunch
+          ? '✨ تمت البداية الحقيقية المجانية! تم تصفير الإحصائيات وعداد البدايات الجديدة إلى 0 — حدد تاريخ بدايتك الآن!'
+          : `🌅 تم تفعيل «بداية جديدة» (#${state.freshStartCount}) وأرشفة فترتك السابقة مع فرض عقوبة صيام (الإثنين/الخميس)!`
         );
       }
-      return { freshStartCount: state.freshStartCount, hasPenalty };
+      return { freshStartCount: state.freshStartCount, hasPenalty, isCleanLaunch };
     }
 
     function confirmAndTriggerFreshStart() {
+      const isCleanLaunchNext = !state.trueCleanLaunchDone;
       const nextNum = (Number(state.freshStartCount) || 0) + 1;
-      const penText = nextNum === 1
-        ? '🎁 هذه هي المرة الأولى (مجانية — لن تترتب عليها عقوبة صيام).'
-        : `⚠️ تنبيه: هذه هي المرة رقم (${nextNum})، وستترتب عليها عقوبة صيام جديدة تلقائياً!`;
+      const penText = isCleanLaunchNext
+        ? '✨ هذه هي «البداية الحقيقية» المجانية (المرة 5): ستُصفّر الإحصائيات السابقة وعداد البدايات الجديدة إلى 0 بلا عقوبة صيام، ومن بعدها كل بداية جديدة توجب عقوبة صيام وتُحفظ إحصائياتها.'
+        : `⚠️ تنبيه: هذه هي البداية الجديدة رقم (${nextNum}) — ستُؤرشف فترتك الحالية في الإحصائيات، وتُلغى العقوبات السابقة، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!`;
       openAppConfirmDialog(
-        '🌅 تأكيد تفعيل «بداية جديدة»',
-        `هل أنت متأكد من بدء صفحة جديدة؟\n${penText}\n• سيُصفَّر عداد الانضباط والمتتبع الدائري والـ XP وتُحذف مهام الأسبوع الحالي فقط، وتُعاد الـ HP إلى 100 وتُلغى العقوبات النشطة.\n• ستبقى الإحصائيات والتصنيفات والوسيط وبلوكات الوقت ومهام الأسبوع القادم وعداد الأمل محفوظة بالكامل.`,
+        isCleanLaunchNext ? '✨ تأكيد البداية الحقيقية النظيفة' : '🌅 تأكيد تفعيل «بداية جديدة»',
+        `هل أنت متأكد من بدء صفحة جديدة؟\n${penText}\n• ستبقى التصنيفات والوسيط وبلوكات الوقت ومهام الأسبوع القادم وعداد الأمل محفوظة بالكامل.`,
         function() { executeFreshStartReset(); },
         true
       );
