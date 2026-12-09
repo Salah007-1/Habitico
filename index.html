@@ -146,7 +146,7 @@
       background: rgba(6, 9, 20, 0.72);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
-      z-index: 9500;
+      z-index: 10050 !important;
       align-items: center;
       justify-content: center;
       padding: 18px;
@@ -6722,6 +6722,16 @@ textarea:focus {
             </div>
           </div>
 
+          <!-- تابان منفصلان: المهام الأساسية (MUST) مقابل لو أسعفني الزمن (Bonus) -->
+          <div id="weeklyTaskTierTabsBar" style="display:flex; gap:8px; margin-bottom:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:6px;">
+            <button type="button" id="btnTaskTierMust" onclick="switchWeeklyTaskTier('must')" style="flex:1; border:none; border-radius:10px; padding:10px 12px; font-family:inherit; font-size:0.86rem; font-weight:900; cursor:pointer; background:linear-gradient(135deg, #5b5bf0, #7c3aed); color:#fff; box-shadow:0 4px 12px rgba(91,91,240,0.28); transition:all 0.16s ease;">
+              🛡️ المهام الأساسية (MUST) <span id="badgeTierMustCount" style="opacity:0.9; font-size:0.78rem;"></span>
+            </button>
+            <button type="button" id="btnTaskTierBonus" onclick="switchWeeklyTaskTier('bonus')" style="flex:1; border:none; border-radius:10px; padding:10px 12px; font-family:inherit; font-size:0.86rem; font-weight:900; cursor:pointer; background:transparent; color:var(--muted); transition:all 0.16s ease;">
+              🌿 لو أسعفني الزمن (Bonus) <span id="badgeTierBonusCount" style="opacity:0.9; font-size:0.78rem;"></span>
+            </button>
+          </div>
+
           <!-- تنويه أيام الراحة (Off) في الأسبوع إن وجدت -->
           <div id="weeklyOffDaysNoticeBox"></div>
 
@@ -6781,6 +6791,7 @@ textarea:focus {
               <select id="newHabitV2TierSelect" style="width:100%;">
                 <option value="must">🛡️ مهما كان اليوم (MUST) — HP ×1.25 • XP ×1.5 • Jackpot 15%</option>
                 <option value="elevation">✨ العلو في منازل الجنة ومراتبها — HP ×0.45 • XP ×1 • Jackpot 5%</option>
+                <option value="bonus">🌟 Bonus (إضافي اختياري) — بلا خصم HP • +0.5 HP عند الإنجاز • 10 XP</option>
               </select>
               <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <select id="newHabitV2StarsSelect" style="flex:1; min-width:160px;">
@@ -7507,6 +7518,7 @@ textarea:focus {
         <select id="ehTier" style="margin-bottom:8px;">
           <option value="must">🛡️ مهما كان اليوم (MUST)</option>
           <option value="elevation">✨ العلو في منازل الجنة ومراتبها</option>
+          <option value="bonus">🌟 Bonus (إضافي اختياري)</option>
         </select>
         <select id="ehStars">
           <option value="1">⭐ خفيفة</option>
@@ -8323,7 +8335,7 @@ textarea:focus {
           if (!state.tab2SubView) state.tab2SubView = 'tasks';
           if (!state.tasksWeekMode) state.tasksWeekMode = 'current';
           if (!state.habitsViewFilter) state.habitsViewFilter = 'due';
-      if (state.habitsPriorityTab !== 'elevation') state.habitsPriorityTab = 'must';
+      if (state.habitsPriorityTab !== 'elevation' && state.habitsPriorityTab !== 'bonus') state.habitsPriorityTab = 'must';
           if (typeof state.weeklyHabitHp !== 'number') state.weeklyHabitHp = 100;
           if (!state.emergencyDays || typeof state.emergencyDays !== 'object') state.emergencyDays = {};
           if (!state.hpWeekHistory || typeof state.hpWeekHistory !== 'object') state.hpWeekHistory = {};
@@ -8984,7 +8996,9 @@ textarea:focus {
           penaltyEvaluated: false,
           freeDeferUsedCount: 0,
           freeDeferUsedWeight: 0,
-          penalizedDefers: []
+          penalizedDefers: [],
+          freeDeleteUsedCount: 0,
+          penalizedDeletes: []
         };
       } else {
         const wk = state.weeklyData[sundayYMD];
@@ -8993,6 +9007,8 @@ textarea:focus {
         if (typeof wk.freeDeferUsedCount !== 'number') wk.freeDeferUsedCount = 0;
         if (typeof wk.freeDeferUsedWeight !== 'number') wk.freeDeferUsedWeight = 0;
         if (!Array.isArray(wk.penalizedDefers)) wk.penalizedDefers = [];
+        if (typeof wk.freeDeleteUsedCount !== 'number') wk.freeDeleteUsedCount = 0;
+        if (!Array.isArray(wk.penalizedDeletes)) wk.penalizedDeletes = [];
         if (typeof wk.specialRuleViolated !== 'boolean') wk.specialRuleViolated = false;
         if (!Array.isArray(wk.violatedSpecialRuleNames)) wk.violatedSpecialRuleNames = [];
         if (typeof wk.penaltyEvaluated !== 'boolean') wk.penaltyEvaluated = false;
@@ -10264,26 +10280,56 @@ textarea:focus {
       return Math.max(0.25, Math.pow(done / total, 0.6));
     }
 
-    // تصنيف العادات الدورية: مهما كان اليوم (must) مقابل العلو في منازل الجنة ومراتبها (elevation)
+    // تصنيف العادات الدورية: مهما كان اليوم (must) | العلو في منازل الجنة (elevation) | Bonus إضافي اختياري (bonus)
     function getHabitV2Tier(h) {
-      return (h && h.tier === 'elevation') ? 'elevation' : 'must';
+      if (h && h.tier === 'bonus') return 'bonus';
+      if (h && h.tier === 'elevation') return 'elevation';
+      return 'must';
     }
     function getHabitTierHpMultiplier(h) {
-      return getHabitV2Tier(h) === 'elevation' ? 0.30 : 1.0;
+      const t = getHabitV2Tier(h);
+      if (t === 'bonus') return 0;
+      return t === 'elevation' ? 0.30 : 1.0;
     }
     function getHabitTierXp(h) {
-      return getHabitV2Tier(h) === 'elevation' ? 15 : 22;
+      const t = getHabitV2Tier(h);
+      if (t === 'bonus') return 10;
+      return t === 'elevation' ? 15 : 22;
     }
     function getHabitTierJackpotMultiplier(h) {
-      // وزن الجاكبوت المباشر: 15% (0.15) لـ MUST و 5% (0.05) للعلو في منازل الجنة (ومجموع المصادر = 75% + 15% + 5% + 5% = 100%)
-      return getHabitV2Tier(h) === 'elevation' ? 0.05 : 0.15;
+      // وزن الجاكبوت المباشر: 15% (0.15) لـ MUST و 5% (0.05) للعلو في منازل الجنة و 5% (0.05) للـ Bonus
+      return getHabitV2Tier(h) === 'must' ? 0.15 : 0.05;
     }
     function getHabitEffectiveHpRate(h, ymd) {
       const tier = getHabitV2Tier(h);
+      if (tier === 'bonus') return 0; // عادات الـ Bonus لا تخصم أي HP عند الترك
       const stage = getStageForDate(ymd);
       const table = getDeductionRatesForStage(stage, tier);
       const stars = (h && h.stars) || 4;
       return round1(table[stars] != null ? table[stars] : table[4]);
+    }
+    function applyBonusHabitHpGain(h, sysToday) {
+      if (!h || getHabitV2Tier(h) !== 'bonus') return 0;
+      if (!h.bonusHpDates) h.bonusHpDates = {};
+      if (h.bonusHpDates[sysToday] != null) return 0;
+      ensureHpState();
+      const curHp = (typeof state.weeklyHabitHp === 'number') ? state.weeklyHabitHp : 100;
+      const nextHp = Math.min(100, round1(curHp + 0.5));
+      const gained = round1(nextHp - curHp);
+      state.weeklyHabitHp = nextHp;
+      h.bonusHpDates[sysToday] = gained;
+      return gained;
+    }
+    function revertBonusHabitHpGain(h, sysToday) {
+      if (!h || getHabitV2Tier(h) !== 'bonus') return;
+      if (!h.bonusHpDates || h.bonusHpDates[sysToday] == null) return;
+      const prevGained = Number(h.bonusHpDates[sysToday]) || 0;
+      if (prevGained > 0) {
+        ensureHpState();
+        const curHp = (typeof state.weeklyHabitHp === 'number') ? state.weeklyHabitHp : 100;
+        state.weeklyHabitHp = Math.max(0, round1(curHp - prevGained));
+      }
+      delete h.bonusHpDates[sysToday];
     }
 
     function habitMissLoss(h, ymd, doneCount, totalCount) {
@@ -10412,6 +10458,7 @@ textarea:focus {
       if (!state.startDate || diffDays(state.startDate, ymd) < 0) return out;
       if (isEmergencyDay(ymd)) return out;
       (state.habitsV2 || []).forEach(h => {
+        if (getHabitV2Tier(h) === 'bonus') return;
         if (h.createdAt && ymd < h.createdAt) return;
         if (!isHabitV2DueOnDate(h, ymd)) return;
         if (h.failedTodayDate === ymd || h.lockedFailedDate === ymd || h.resolvedPartialDate === ymd) return;
@@ -10537,6 +10584,7 @@ textarea:focus {
       if (!day) return;
       const items = [];
       (state.habitsV2 || []).forEach(h => {
+        if (getHabitV2Tier(h) === 'bonus') return;
         if (h.createdAt && day < h.createdAt) return;
         if (!isHabitV2DueOnDate(h, day)) return;
         if (h.failedTodayDate === day || h.lockedFailedDate === day || h.resolvedPartialDate === day) return;
@@ -11213,8 +11261,32 @@ textarea:focus {
       return Math.max(1, Math.min(4, Number(t && t.stars) || 3));
     }
 
-    function calculateWeeklyTasksProgress(weekSunday) {
-      const tasks = (state.studyTasks || []).filter(t => t && t.weekSunday === weekSunday && !(['st_1', 'st_2', 'st_3', 'st_4'].includes(t.id) && !t.done));
+    function _isPenalizedDeferConsumedBySourceWeek(t, currentSun) {
+      if (!t || t.deferredMode !== 'penalized' || !t.deferredFromWeekSunday) return false;
+      const srcSun = t.deferredFromWeekSunday;
+      if (srcSun === t.weekSunday) return false;
+      const srcSat = addDays(srcSun, 6);
+      // هل أُنجزت المهمة قبل انتهاء الأسبوع الأصلي؟
+      const doneInSourceWeek = !!(t.done && t.completedAt && diffDays(t.completedAt, srcSat) >= 0);
+      if (!doneInSourceWeek) return false;
+      // إذا كان الأسبوع الأصلي نجح وجاب >= 80% فالمهمة أُنقذ بها الأسبوع الأصلي ولا تُحسب مرتين في الأسبوع القادم
+      // أما إذا انتهى الأسبوع الأصلي ولم يبلغ 80% (اطّبقت العقوبة)، فتُحتسب المهمة المنجزة في الأسبوع القادم!
+      const srcProg = calculateWeeklyTasksProgress(srcSun, true);
+      if (srcProg && srcProg.hasTasks && srcProg.pct !== null && srcProg.pct >= 80) {
+        return true;
+      }
+      return false;
+    }
+
+    function calculateWeeklyTasksProgress(weekSunday, _skipSourceCheck) {
+      const sysTodayTop = getSystemTodayYMD();
+      const currentSunTop = getWeekSundayYMD(sysTodayTop);
+      const tasks = (state.studyTasks || []).filter(t => {
+        if (!t || t.weekSunday !== weekSunday || t.priorityTier === 'bonus') return false;
+        if (['st_1', 'st_2', 'st_3', 'st_4'].includes(t.id) && !t.done) return false;
+        if (!_skipSourceCheck && _isPenalizedDeferConsumedBySourceWeek(t, currentSunTop)) return false;
+        return true;
+      });
       const total = tasks.length;
       const done = tasks.filter(t => t.done).length;
 
@@ -11256,28 +11328,53 @@ textarea:focus {
 
       const wk = (state.weeklyData && state.weeklyData[weekSunday]) ? state.weeklyData[weekSunday] : null;
       const penalizedDefers = (wk && Array.isArray(wk.penalizedDefers)) ? wk.penalizedDefers : [];
-      const penalizedDeferWeight = penalizedDefers.reduce((acc, d) => acc + Math.max(0, Number(d && d.weight) || 0), 0);
-      const penalizedDefersCount = penalizedDefers.length;
+      const penalizedDeletes = (wk && Array.isArray(wk.penalizedDeletes)) ? wk.penalizedDeletes : [];
+      const weekSat = addDays(weekSunday, 6);
 
-      const totalItems = total + quotasTotal + penalizedDefersCount;
+      let penalizedDeferWeight = 0;
+      let penalizedDeferEarned = 0;
+      let penalizedDefersRescuedCount = 0;
+      penalizedDefers.forEach(d => {
+        const w = Math.max(0, Number(d && d.weight) || 0);
+        penalizedDeferWeight += w;
+        if (d && d.taskId) {
+          const lt = (state.studyTasks || []).find(x => x && x.id === d.taskId);
+          if (lt) {
+            if (lt.done && (!lt.completedAt || diffDays(lt.completedAt, weekSat) >= 0)) {
+              penalizedDeferEarned += w;
+              penalizedDefersRescuedCount++;
+            } else if (!lt.done && !isPastWeek) {
+              const frac = taskCompletionFraction(lt);
+              if (frac > 0) penalizedDeferEarned += (w * frac);
+            }
+          }
+        }
+      });
+      const penalizedDefersCount = penalizedDefers.length;
+      const penalizedDeleteWeight = penalizedDeletes.reduce((acc, d) => acc + Math.max(0, Number(d && d.weight) || 0), 0);
+      const penalizedDeletesCount = penalizedDeletes.length;
+
+      const totalItems = total + quotasTotal + penalizedDefersCount + penalizedDeletesCount;
       if (totalItems === 0) {
         return {
           total: 0, done: 0, quotasTotal: 0, quotasDone: 0, quotasPct: 0,
-          penalizedDefersCount: 0, penalizedDeferWeight: 0, totalItems: 0,
+          penalizedDefersCount: 0, penalizedDeferWeight: 0, penalizedDefersRescuedCount: 0,
+          penalizedDeletesCount: 0, penalizedDeleteWeight: 0, totalItems: 0,
           hasTasks: false, pct: null, isMet: true, totalWeight: 0, earnedWeight: 0
         };
       }
 
       const tasksWeight = tasks.reduce((acc, t) => acc + getTaskDifficultyWeight(t), 0);
       const tasksEarned = tasks.reduce((acc, t) => acc + (getTaskDifficultyWeight(t) * taskCompletionFraction(t)), 0);
-      const totalWeight = (tasksWeight + quotasWeight + penalizedDeferWeight) || 1;
-      const earnedWeight = tasksEarned + quotasEarned;
+      const totalWeight = (tasksWeight + quotasWeight + penalizedDeferWeight + penalizedDeleteWeight) || 1;
+      const earnedWeight = tasksEarned + quotasEarned + penalizedDeferEarned;
       const pct = Math.round((earnedWeight / totalWeight) * 100);
       const quotasPct = quotasWeight > 0 ? Math.round((quotasEarned / quotasWeight) * 100) : 0;
 
       return {
         total, done, quotasTotal, quotasDone, quotasPct,
-        penalizedDefersCount, penalizedDeferWeight, totalItems,
+        penalizedDefersCount, penalizedDeferWeight, penalizedDefersRescuedCount,
+        penalizedDeletesCount, penalizedDeleteWeight, totalItems,
         hasTasks: true, pct, isMet: pct >= 80, totalWeight, earnedWeight
       };
     }
@@ -11335,6 +11432,8 @@ textarea:focus {
         stars: parseInt(starsSel.value, 10) || 3,
         customEstMin,
         weekSunday: targetSun,
+        priorityTier: (typeof _activeWeeklyTaskTier !== 'undefined' && _activeWeeklyTaskTier === 'bonus') ? 'bonus' : 'must',
+        createdAtTs: Date.now(),
         done: false,
         completedAt: null,
         subSteps
@@ -11712,14 +11811,22 @@ textarea:focus {
         t.completedAt = getSystemTodayYMD();
         if (typeof syncCurriculumLessonFromTask === 'function') syncCurriculumLessonFromTask(t, true);
         playTaskCompleteCrunch();
+        const isBonusTask = (t.priorityTier === 'bonus');
+        const effectiveStars = isBonusTask ? Math.min(4, (t.stars || 3) + 1) : t.stars;
         if (taskHasSteps(t)) {
           t.subSteps.forEach(s => setSubtreeDone(s, true));
           pendingLeaves.forEach(lf => {
             const splitN = lf.weight > 0 ? (1 / lf.weight) : 1;
-            rollDopamineJackpot('task_step', t.stars, 'task:' + t.id + ':s:' + lf.node.id, splitN);
+            rollDopamineJackpot('task_step', effectiveStars, 'task:' + t.id + ':s:' + lf.node.id, splitN);
           });
         } else {
-          rollDopamineJackpot('task', t.stars, 'task:' + t.id);
+          rollDopamineJackpot('task', effectiveStars, 'task:' + t.id);
+        }
+        if (isBonusTask && !t._bonusHpAwarded) {
+          t._bonusHpAwarded = true;
+          const curHp = (typeof state.weeklyHabitHp === 'number') ? state.weeklyHabitHp : 100;
+          state.weeklyHabitHp = Math.min(100, Math.round((curHp + 3) * 10) / 10);
+          showAppToast(`🌿 كفو! أنجزت مهمة بونص: +3 HP (طاقتك: ${state.weeklyHabitHp} HP) + Jackpot Bonus! 🎁`);
         }
       } else {
         t.done = false;
@@ -11731,26 +11838,108 @@ textarea:focus {
       renderAll();
     }
 
+    function isTaskInDeleteGraceWindow(t) {
+      if (!t) return false;
+      const createdTs = Number(t.createdAtTs) || 0;
+      return createdTs > 0 && (Date.now() - createdTs) <= (15 * 60 * 1000);
+    }
+
     function deleteStudyTask(taskId) {
-      openAppConfirmDialog(
-        '🗑️ حذف المهمة الدراسية',
-        'هل تريد حذف هذه المهمة من قائمة الأسبوع؟',
-        function() {
+      const t = (state.studyTasks || []).find(x => x && x.id === taskId);
+      if (!t) return;
+
+      const sysToday = getSystemTodayYMD();
+      const currentSun = getWeekSundayYMD(sysToday);
+      const sourceSun = t.weekSunday || currentSun;
+      const dow = parseYMD(sysToday).getDay(); // 0=الأحد, 1=الإثنين, 2..6=الثلاثاء..السبت
+      const isBonus = (t.priorityTier === 'bonus');
+      const inGrace = isTaskInDeleteGraceWindow(t);
+
+      // حذف حر: مهام البونص، أو الأسابيع غير الحالية، أو الأحد والإثنين، أو أول 15 دقيقة من إضافة المهمة
+      if (isBonus || sourceSun !== currentSun || dow <= 1 || inGrace || t.done) {
+        const reasonNote = inGrace && !isBonus && sourceSun === currentSun && dow >= 2
+          ? ' (ضمن فترة السماح 15 دقيقة لتصحيح الإضافة بالخطأ — بلا أثر على الـ 80%)'
+          : '';
+        openAppConfirmDialog(
+          '🗑️ حذف المهمة الدراسية',
+          `هل تريد حذف «${t.title}» من قائمة الأسبوع؟${reasonNote}`,
+          function() {
+            state.studyTasks = (state.studyTasks || []).filter(x => x.id !== taskId);
+            saveState();
+            renderAll();
+            showAppToast(inGrace && dow >= 2 && !isBonus ? '🗑️ تم حذف المهمة ضمن فترة السماح (15 دقيقة).' : '🗑️ تم حذف المهمة.');
+          },
+          true
+        );
+        return;
+      }
+
+      // الثلاثاء ← السبت لمهام MUST الحالية بعد مرور 15 دقيقة: كرت حذف طوارئ واحد، وبعده يبقى الوزن محسوباً في الـ 80%
+      const wk = ensureWeekData(sourceSun);
+      const prog = calculateWeeklyTasksProgress(sourceSun);
+      const weekTotalWeight = Math.max(1, prog.totalWeight || 1);
+      const taskWeight = getTaskDifficultyWeight(t);
+      const taskSharePct = Math.round((taskWeight / weekTotalWeight) * 100);
+      const hasEmergencyDelete = (wk.freeDeleteUsedCount || 0) < 1;
+
+      if (hasEmergencyDelete) {
+        const msg = `🆘 ستستخدم «كرت حذف الطوارئ الأسبوعي (1/1)» لحذف «${t.title}» (${taskSharePct}% من وزن الأسبوع) بدون احتسابها ضدك في شرط الـ 80%. أي حذف إضافي لمهمة MUST هذا الأسبوع سيظل محسوباً كـ «غير منجزة» في نسبة الـ 80%.`;
+        openAppConfirmDialog('🆘 حذف بكرت الطوارئ الأسبوعي', msg, function() {
+          wk.freeDeleteUsedCount = (wk.freeDeleteUsedCount || 0) + 1;
           state.studyTasks = (state.studyTasks || []).filter(x => x.id !== taskId);
           saveState();
           renderAll();
-          showAppToast('🗑️ تم حذف المهمة.');
-        },
-        true
-      );
+          showAppToast(`🆘 تم استخدام كرت حذف الطوارئ وحذف «${t.title}» مع إعفائها من الـ 80%.`);
+        }, true);
+        return;
+      }
+
+      const warnMsg = `⚠️ لقد استُخدم كرت حذف الطوارئ لهذا الأسبوع بالفعل! يمكنك حذف «${t.title}» (${taskSharePct}% من وزن الأسبوع) من قائمتك، لكن وزنها سيظل محسوباً عليك كـ «غير منجزة» في نسبة الـ 80% لهذا الأسبوع (بدون عقوبة صيام فورية).`;
+      openAppConfirmDialog('🗑️ حذف مع بقاء الوزن محسوباً في الـ 80%', warnMsg, function() {
+        wk.penalizedDeletes.push({
+          id: 'pdel_' + t.id + '_' + Date.now(),
+          taskId: t.id,
+          title: t.title,
+          weight: taskWeight,
+          stars: t.stars || 3,
+          deletedAt: Date.now()
+        });
+        state.studyTasks = (state.studyTasks || []).filter(x => x.id !== taskId);
+        saveState();
+        renderAll();
+        showAppToast(`🗑️ تم حذف «${t.title}» — مع بقاء وزنها محسوباً كـ غير منجزة في نسبة الـ 80%.`);
+      }, true);
     }
 
     function deleteTasksCategory(catName) {
       const targetSun = getActiveTasksTargetSunday();
+      const sysToday = getSystemTodayYMD();
+      const currentSun = getWeekSundayYMD(sysToday);
+      const dow = parseYMD(sysToday).getDay();
+      const catTasks = (state.studyTasks || []).filter(t => t && t.category === catName && t.weekSunday === targetSun);
+      const lockedMustTasks = (targetSun === currentSun && dow >= 2)
+        ? catTasks.filter(t => t.priorityTier !== 'bonus' && !t.done && !isTaskInDeleteGraceWindow(t))
+        : [];
+      const extraWarn = lockedMustTasks.length > 0
+        ? ` ⚠️ تنبيه: يحتوي هذا التصنيف على ${lockedMustTasks.length} مهمة MUST مقفولة (بعد الثلاثاء وفترة الـ 15 دقيقة)؛ حذفها سيُبقي وزنها محسوباً في نسبة الـ 80% للأسبوع الحالي.`
+        : '';
       openAppConfirmDialog(
         '🗑️ حذف تصنيف المهام بالكامل',
-        `هل تريد حذف تصنيف "${catName}" وجميع المهام التابعة له في هذا الأسبوع؟`,
+        `هل تريد حذف تصنيف "${catName}" وجميع المهام التابعة له في هذا الأسبوع؟${extraWarn}`,
         function() {
+          if (lockedMustTasks.length > 0) {
+            const wk = ensureWeekData(targetSun);
+            lockedMustTasks.forEach(lt => {
+              wk.penalizedDeletes.push({
+                id: 'pdel_' + lt.id + '_' + Date.now(),
+                taskId: lt.id,
+                title: lt.title,
+                weight: getTaskDifficultyWeight(lt),
+                stars: lt.stars || 3,
+                deletedAt: Date.now()
+              });
+            });
+          }
           state.studyTasks = (state.studyTasks || []).filter(t => !(t.category === catName && t.weekSunday === targetSun));
           saveState();
           renderAll();
@@ -11794,7 +11983,7 @@ textarea:focus {
       const subStepsRaw = (subInp && subInp.value.trim()) ? subInp.value.split(/[,،]+/) : [];
       const subSteps = subStepsRaw.map((s, idx) => ({ id: 'ss_' + Date.now() + '_' + idx, text: s.trim(), done: false })).filter(s => s.text);
 
-      const pickedTier = (tierSel && tierSel.value === 'elevation') ? 'elevation' : ((tierSel && tierSel.value === 'must') ? 'must' : (state.habitsPriorityTab === 'elevation' ? 'elevation' : 'must'));
+      const pickedTier = (tierSel && (tierSel.value === 'elevation' || tierSel.value === 'bonus' || tierSel.value === 'must')) ? tierSel.value : (state.habitsPriorityTab || 'must');
       state.habitsV2.push({
         id: 'hv2_' + Date.now(),
         title,
@@ -11848,12 +12037,17 @@ textarea:focus {
         h.history[sysToday] = true;
         if (Array.isArray(h.subSteps)) h.subSteps.forEach(s => { s.done = true; });
         recordHabitStepLog(h, sysToday);
+        if (getHabitV2Tier(h) === 'bonus') {
+          const gained = applyBonusHabitHpGain(h, sysToday);
+          showAppToast(`🌟 كفو! أنجزت عادة Bonus «${h.title}»: ${gained > 0 ? '+' + gained + ' HP (طاقتك: ' + state.weeklyHabitHp + ' HP)' : 'طاقتك كاملة 100 HP'} + 10 XP!`);
+        }
         rollDopamineJackpot('habit_v2', h.stars, 'habit:' + h.id + ':' + sysToday, 0, getHabitTierJackpotMultiplier(h));
         executeHabitV2Vanish(habitId);
       } else {
         h.lastDoneDate = null;
         if (h.history) delete h.history[sysToday];
         if (Array.isArray(h.subSteps)) h.subSteps.forEach(s => { s.done = false; });
+        revertBonusHabitHpGain(h, sysToday);
         recordHabitStepLog(h, sysToday);
         saveState();
         renderHabitsV2View();
@@ -11941,8 +12135,13 @@ textarea:focus {
 
       const status = checkAndResolveHabitV2SubStepsState(h, sysToday);
       if (status === 'all_done') {
-        rollDopamineJackpot('habit_v2', h.stars, 'habit:' + h.id + ':' + sysToday);
-        showAppToast(`✅ تم إنجاز جميع خطوات [${h.title}] بنجاح!`);
+        if (getHabitV2Tier(h) === 'bonus') {
+          const gained = applyBonusHabitHpGain(h, sysToday);
+          showAppToast(`🌟 كفو! أنجزت جميع خطوات Bonus [${h.title}]: ${gained > 0 ? '+' + gained + ' HP (طاقتك: ' + state.weeklyHabitHp + ' HP)' : 'طاقتك كاملة 100 HP'} + 10 XP!`);
+        } else {
+          showAppToast(`✅ تم إنجاز جميع خطوات [${h.title}] بنجاح!`);
+        }
+        rollDopamineJackpot('habit_v2', h.stars, 'habit:' + h.id + ':' + sysToday, 0, getHabitTierJackpotMultiplier(h));
         executeHabitV2Vanish(habitId);
       } else if (status === 'partial_resolved') {
         showAppToast(`✅ اكتملت بقية خطوات [${h.title}] لليوم (مع احتساب الخطوات الفائتة مسبقاً).`);
@@ -12279,6 +12478,43 @@ textarea:focus {
     // ============================================================
     // الرندرة الشاملة للتاب الثاني
     // ============================================================
+    let _activeWeeklyTaskTier = 'must';
+
+    function switchWeeklyTaskTier(tier) {
+      _activeWeeklyTaskTier = (tier === 'bonus') ? 'bonus' : 'must';
+      renderStudyTasksView();
+    }
+
+    function canDemoteMustTaskToBonus(t) {
+      if (!t || t.priorityTier === 'bonus') return false;
+      const curSun = getWeekSundayYMD(getSystemTodayYMD());
+      if (t.weekSunday !== curSun) return true; // مسموح بحرية في الأسبوع القادم
+      const createdTs = Number(t.createdAtTs) || 0;
+      return createdTs > 0 && (Date.now() - createdTs) <= (15 * 60 * 1000); // أو أول 15 دقيقة لتصحيح الخطأ
+    }
+
+    function moveStudyTaskTier(taskId, targetTier) {
+      const t = (state.studyTasks || []).find(x => x && x.id === taskId);
+      if (!t) return;
+      if (targetTier === 'bonus' && !canDemoteMustTaskToBonus(t)) {
+        return showAppToast('🔒 لا يمكن تخفيض مهمة MUST في الأسبوع الحالي بعد مرور 15 دقيقة من إضافتها (حمايةً للانضباط وشرط الـ 80%).');
+      }
+      t.priorityTier = (targetTier === 'bonus') ? 'bonus' : 'must';
+      saveState();
+      renderAll();
+      showAppToast(targetTier === 'must' ? '🛡️ تمت ترقية المهمة إلى «المهام الأساسية (MUST)»!' : '🌿 تم نقل المهمة إلى «لو أسعفني الزمن (Bonus)».');
+    }
+
+    function deferAllPendingBonusTasksToNextWeek(targetSun) {
+      const nextSun = addDays(targetSun, 7);
+      const pending = (state.studyTasks || []).filter(t => t && t.weekSunday === targetSun && t.priorityTier === 'bonus' && !t.done);
+      if (pending.length === 0) return showAppToast('لا توجد مهام بونص متبقية لترحيلها.');
+      pending.forEach(t => { t.weekSunday = nextSun; });
+      saveState();
+      renderAll();
+      showAppToast(`⏭️ تم ترحيل ${pending.length} مهمة بونص إلى الأسبوع القادم بنجاح!`);
+    }
+
     function renderStudyTasksView() {
       try { applyTasksInnerSubPageUI(); } catch (e) {}
       const container = document.getElementById('studyTasksListContainer');
@@ -12305,10 +12541,8 @@ textarea:focus {
       const curSunForHint = getWeekSundayYMD(sysTodayForHint);
       const dowForHint = parseYMD(sysTodayForHint).getDay();
       const deferStatusText = (targetSun !== curSunForHint || dowForHint <= 1)
-        ? 'الترحيل حر الآن (فترة التخطيط: الأحد/الإثنين).'
-        : ((wkForHint.freeDeferUsedCount || 0) < 1
-          ? 'كرت طوارئ الترحيل: متاح (1 مهمة بحد أقصى 15% من وزن الأسبوع).'
-          : 'كرت طوارئ الترحيل: مُستخدم — أي ترحيل إضافي يظل محسوباً ضمن الـ 80%.');
+        ? 'الحذف والترحيل متاحان بحرية الآن (فترة التخطيط: الأحد/الإثنين).'
+        : (`كرت طوارئ الترحيل: ${(wkForHint.freeDeferUsedCount || 0) < 1 ? 'متاح (1/1)' : 'مُستخدم'} • كرت طوارئ الحذف: ${(wkForHint.freeDeleteUsedCount || 0) < 1 ? 'متاح (1/1)' : 'مُستخدم'} (سماح 15 دقيقة للغلط).`);
 
       if (!prog.hasTasks || prog.totalItems === 0) {
         if (progressContainer) progressContainer.style.display = 'none';
@@ -12322,7 +12556,8 @@ textarea:focus {
         if (progressLabel) {
           const parts = [`مهام: ${prog.done}/${prog.total}`];
           if (prog.quotasTotal > 0) parts.push(`حصص ثابتة: ${prog.quotasDone}/${prog.quotasTotal} (${prog.quotasPct}%)`);
-          if (prog.penalizedDefersCount > 0) parts.push(`مُرحَّل محسوب: ${prog.penalizedDefersCount}`);
+          if (prog.penalizedDefersCount > 0) parts.push(`مُرحَّل محسوب: ${prog.penalizedDefersCount}${prog.penalizedDefersRescuedCount > 0 ? ' (أُنقذ ' + prog.penalizedDefersRescuedCount + ')' : ''}`);
+          if (prog.penalizedDeletesCount > 0) parts.push(`محذوف محسوب: ${prog.penalizedDeletesCount}`);
           progressLabel.textContent = parts.join(' | ');
         }
         if (ruleHint) {
@@ -12331,14 +12566,43 @@ textarea:focus {
       }
 
       if (!container) return;
-      const tasks = (state.studyTasks || []).filter(t => t && t.weekSunday === targetSun && !(['st_1', 'st_2', 'st_3', 'st_4'].includes(t.id) && !t.done));
+      const allWeekTasks = (state.studyTasks || []).filter(t => t && t.weekSunday === targetSun && !(['st_1', 'st_2', 'st_3', 'st_4'].includes(t.id) && !t.done));
+      const mustCount = allWeekTasks.filter(t => t.priorityTier !== 'bonus').length;
+      const bonusCount = allWeekTasks.filter(t => t.priorityTier === 'bonus').length;
+
+      // تحديث شكل التابين (أزرق/بنفسجي لـ MUST وأخضر هادئ لـ لو أسعفني الزمن)
+      const btnM = document.getElementById('btnTaskTierMust');
+      const btnB = document.getElementById('btnTaskTierBonus');
+      const bMC = document.getElementById('badgeTierMustCount');
+      const bBC = document.getElementById('badgeTierBonusCount');
+      if (bMC) bMC.textContent = `(${mustCount})`;
+      if (bBC) bBC.textContent = `(${bonusCount})`;
+      const isBonusView = (_activeWeeklyTaskTier === 'bonus');
+      if (btnM) {
+        btnM.style.background = !isBonusView ? 'linear-gradient(135deg, #5b5bf0, #7c3aed)' : 'transparent';
+        btnM.style.color = !isBonusView ? '#ffffff' : 'var(--muted)';
+        btnM.style.boxShadow = !isBonusView ? '0 4px 12px rgba(91,91,240,0.28)' : 'none';
+      }
+      if (btnB) {
+        btnB.style.background = isBonusView ? 'linear-gradient(135deg, #10b981, #059669)' : 'transparent';
+        btnB.style.color = isBonusView ? '#ffffff' : 'var(--muted)';
+        btnB.style.boxShadow = isBonusView ? '0 4px 12px rgba(16,185,129,0.28)' : 'none';
+      }
+
+      const tasks = allWeekTasks.filter(t => isBonusView ? (t.priorityTier === 'bonus') : (t.priorityTier !== 'bonus'));
 
       if (tasks.length === 0) {
-        container.innerHTML = `
+        container.innerHTML = isBonusView ? `
+          <div style="background:linear-gradient(145deg, rgba(16,185,129,0.09), rgba(20,184,166,0.05)); border:1.5px dashed rgba(16,185,129,0.45); border-radius:16px; padding:24px 18px; text-align:center;">
+            <p style="margin:0 0 6px; font-weight:900; color:#059669;">🌿 قائمة «لو أسعفني الزمن» فارغة حالياً</p>
+            <p class="hint" style="margin-bottom:12px; font-size:0.82rem;">أضف هنا المهام الإضافية والطموحة: لو أنجزتها تكسب <strong>+3 HP + Jackpot Bonus</strong>، ولو ما أسعفك الزمن ما بتأثر على نسبة الـ 80% ولا تجيب أي عقوبة.</p>
+            <button type="button" class="btn btn-success btn-sm" onclick="toggleAddTaskDrawer()">+ إضافة مهمة لـ «لو أسعفني الزمن»</button>
+          </div>
+        ` : `
           <div style="background:var(--surface-2); border:1.5px dashed var(--border); border-radius:16px; padding:24px 18px; text-align:center;">
-            <p class="hint" style="margin-bottom:6px; font-weight:700; color:var(--text);">لا توجد مهام دراسية مضافة ${isNext ? 'للأسبوع القادم' : 'لهذا الأسبوع'} بعد.</p>
-            <p class="hint" style="margin-bottom:12px; font-size:0.82rem;">طالما لم تضف أي مهمة لهذا الأسبوع فلا توجد نسبة (80%) مطلوبة ولا تترتب عليك عقوبة صيام.</p>
-            <button type="button" class="btn btn-primary btn-sm" onclick="toggleAddTaskDrawer()">+ إضافة أول مهمة دراسية</button>
+            <p class="hint" style="margin-bottom:6px; font-weight:700; color:var(--text);">لا توجد مهام أساسية (MUST) مضافة ${isNext ? 'للأسبوع القادم' : 'لهذا الأسبوع'} بعد.</p>
+            <p class="hint" style="margin-bottom:12px; font-size:0.82rem;">طالما لم تضف أي مهمة أساسية لهذا الأسبوع فلا توجد نسبة (80%) مطلوبة ولا تترتب عليك عقوبة صيام.</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleAddTaskDrawer()">+ إضافة أول مهمة أساسية (MUST)</button>
           </div>
         `;
         return;
@@ -12426,10 +12690,23 @@ textarea:focus {
                   ? t.customEstMin
                   : (typeof estimateSingleTaskFullMinutes === 'function' ? estimateSingleTaskFullMinutes(t, _cachedRenderBench) : (tTypeObj.defaultEstMinutes || 60));
                 const estChipTxt = (typeof fmtMinutesAr === 'function') ? fmtMinutesAr(taskEstMinDisp) : (taskEstMinDisp + ' د');
+                const isDeferredTask = !!(t.deferredFromWeekSunday && t.deferredFromWeekSunday !== t.weekSunday);
+                const isActiveRescueDefer = isDeferredTask && t.deferredMode === 'penalized' && t.deferredFromWeekSunday === curSunForHint;
+                const deferCardStyle = isDeferredTask
+                  ? 'margin-bottom:10px; align-items:flex-start; border:1.5px solid rgba(245,158,11,0.65); background:linear-gradient(135deg, rgba(245,158,11,0.09), rgba(124,58,237,0.05));'
+                  : 'margin-bottom:10px; align-items:flex-start;';
+                const deferBadgeHtml = isActiveRescueDefer
+                  ? (t.done
+                      ? '<span class="chip" style="background:rgba(16,185,129,0.18); color:#047857; border:1px solid rgba(16,185,129,0.5); font-weight:800; font-size:0.71rem; padding:2px 8px;">🛡️ أُنجزت ومُحتسبة لإنقاذ الأسبوع الحالي</span>'
+                      : '<span class="chip" style="background:rgba(245,158,11,0.2); color:#b45309; border:1px solid rgba(245,158,11,0.6); font-weight:800; font-size:0.71rem; padding:2px 8px;">⏳ مُرحّلة من الأسبوع الحالي — أنجزها لإنقاذ الـ 80%</span>')
+                  : (isDeferredTask
+                      ? `<span class="chip" style="background:rgba(245,158,11,0.15); color:#b45309; border:1px solid rgba(245,158,11,0.45); font-weight:800; font-size:0.71rem; padding:2px 8px;">↪️ مُرحّلة من الأسبوع السابق (${t.deferredFromWeekSunday})</span>`
+                      : '');
                 return `
-                <div class="dopamine-task-card ${t.done ? 'completed' : ''}" style="margin-bottom:10px; align-items:flex-start;">
+                <div class="dopamine-task-card ${t.done ? 'completed' : ''}" style="${deferCardStyle}">
                   <div style="flex:1; min-width:0;">
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+                      ${deferBadgeHtml}
                       <span class="task-type-pill">${tTypeObj.emoji || '📖'} ${hbEsc(tTypeObj.name)}</span>
                       <span class="star-badge star-${t.stars}">${starIcons[t.stars] || '⭐'}</span>
                       <span class="chip" style="font-size:0.71rem; padding:2px 8px;">${taskWeekSharePct(t, 1.0)}% من الأسبوع</span>
@@ -12461,7 +12738,10 @@ textarea:focus {
                       ${t.done ? '✓ أُنجزت' : (hasSt ? 'إتمام الكل' : 'إتمام')}
                     </button>
                     ${!t.done && !isNext ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.73rem; border-color:rgba(245,158,11,0.5); color:var(--amber-ink);" onclick="deferStudyTaskToNextWeek('${t.id}')" title="ترحيل المهمة للأسبوع القادم (حر الأحد/الإثنين، وكرت طوارئ 15% من الثلاثاء للسبت)">⏭️ ترحيل</button>` : ''}
-                    <button type="button" class="icon-btn edit-btn" onclick="editStudyTask('${t.id}')" title="تعديل المهمة وخطواتها وتفرعاتها">✎</button>
+                    ${t.priorityTier === 'bonus'
+    ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:0.71rem; border-color:rgba(91,91,240,0.45); color:var(--accent-ink);" onclick="moveStudyTaskTier('${t.id}', 'must')" title="ترقية إلى المهام الأساسية (MUST)">⬆️ MUST</button>`
+    : (canDemoteMustTaskToBonus(t) ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:0.71rem; border-color:rgba(16,185,129,0.45); color:#059669;" onclick="moveStudyTaskTier('${t.id}', 'bonus')" title="نقل إلى لو أسعفني الزمن (متاح للأسبوع القادم أو أول 15 دقيقة)">🌿 بونص</button>` : '')}
+  <button type="button" class="icon-btn edit-btn" onclick="editStudyTask('${t.id}')" title="تعديل المهمة وخطواتها وتفرعاتها">✎</button>
                     <button type="button" class="icon-btn" onclick="deleteStudyTask('${t.id}')" title="حذف المهمة">✕</button>
                   </div>
                 </div>
@@ -12474,7 +12754,7 @@ textarea:focus {
     }
 
     function switchHabitsPriorityTab(tierKey) {
-      state.habitsPriorityTab = (tierKey === 'elevation') ? 'elevation' : 'must';
+      state.habitsPriorityTab = (tierKey === 'elevation' || tierKey === 'bonus') ? tierKey : 'must';
       const tierSel = document.getElementById('newHabitV2TierSelect');
       if (tierSel) tierSel.value = state.habitsPriorityTab;
       saveState();
@@ -12484,7 +12764,7 @@ textarea:focus {
     function setHabitV2Tier(habitId, tierKey) {
       const h = (state.habitsV2 || []).find(x => x.id === habitId);
       if (!h) return;
-      h.tier = (tierKey === 'elevation') ? 'elevation' : 'must';
+      h.tier = (tierKey === 'elevation' || tierKey === 'bonus') ? tierKey : 'must';
       saveState();
       renderHabitTierClassifierList();
       renderHabitsV2View();
@@ -12521,7 +12801,7 @@ textarea:focus {
         const selEl = document.getElementById('splitStars_' + parentHabitId + '_' + stepId);
         pickedStars = selEl ? (parseInt(selEl.value, 10) || 2) : 2;
       }
-      const tier = (targetTier === 'elevation') ? 'elevation' : 'must';
+      const tier = (targetTier === 'elevation' || targetTier === 'bonus') ? targetTier : 'must';
       const sysToday = getSystemTodayYMD();
 
       // إزالة الخطوة من العادة الأم
@@ -12585,10 +12865,12 @@ textarea:focus {
       const all = state.habitsV2 || [];
       const mustCnt = all.filter(h => getHabitV2Tier(h) === 'must').length;
       const elevCnt = all.filter(h => getHabitV2Tier(h) === 'elevation').length;
+      const bonusCnt = all.filter(h => getHabitV2Tier(h) === 'bonus').length;
       if (countsEl) {
         countsEl.innerHTML = `
           <span class="chip" style="background:rgba(239,68,68,0.12); color:#fca5a5; border:1px solid rgba(239,68,68,0.35);">🛡️ مهما كان اليوم (MUST): <strong>${mustCnt}</strong></span>
           <span class="chip" style="background:rgba(16,185,129,0.12); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35);">✨ العلو في منازل الجنة: <strong>${elevCnt}</strong></span>
+          <span class="chip" style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.38);">🌟 Bonus: <strong>${bonusCnt}</strong></span>
         `;
       }
       if (all.length === 0) {
@@ -12619,8 +12901,9 @@ textarea:focus {
                 </div>
               </div>
               <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm ${isMust ? 'btn-primary' : 'btn-outline'}" style="font-size:0.74rem; padding:5px 9px;" onclick="setHabitV2Tier('${safeHid}', 'must')">🛡️ MUST</button>
-                <button type="button" class="btn btn-sm ${!isMust ? 'btn-success' : 'btn-outline'}" style="font-size:0.74rem; padding:5px 9px;" onclick="setHabitV2Tier('${safeHid}', 'elevation')">✨ العلو</button>
+                <button type="button" class="btn btn-sm ${t === 'must' ? 'btn-primary' : 'btn-outline'}" style="font-size:0.74rem; padding:5px 9px;" onclick="setHabitV2Tier('${safeHid}', 'must')">🛡️ MUST</button>
+                <button type="button" class="btn btn-sm ${t === 'elevation' ? 'btn-success' : 'btn-outline'}" style="font-size:0.74rem; padding:5px 9px;" onclick="setHabitV2Tier('${safeHid}', 'elevation')">✨ العلو</button>
+                <button type="button" class="btn btn-sm ${t === 'bonus' ? 'btn-warning' : 'btn-outline'}" style="font-size:0.74rem; padding:5px 9px; ${t === 'bonus' ? 'background:#f59e0b; color:#fff; border-color:#f59e0b;' : ''}" onclick="setHabitV2Tier('${safeHid}', 'bonus')">🌟 Bonus</button>
                 <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem; padding:5px 7px; color:var(--danger);" title="حذف هذه العادة" onclick="deleteHabitFromClassifier('${safeHid}')">🗑️</button>
               </div>
             </div>
@@ -12687,8 +12970,9 @@ textarea:focus {
       const btnDue = document.getElementById('btnHabitsFilterDue');
       const btnAll = document.getElementById('btnHabitsFilterAll');
 
-      const activeTier = (state.habitsPriorityTab === 'elevation') ? 'elevation' : 'must';
+      const activeTier = (state.habitsPriorityTab === 'elevation' || state.habitsPriorityTab === 'bonus') ? state.habitsPriorityTab : 'must';
       const isElev = activeTier === 'elevation';
+      const isBonus = activeTier === 'bonus';
       const tierSel = document.getElementById('newHabitV2TierSelect');
       if (tierSel) tierSel.value = activeTier;
 
@@ -12746,33 +13030,51 @@ textarea:focus {
       const doneTodayTierCount = dueTodayTier.filter(h => h.done && h.lastDoneDate === sysToday).length;
       const tierPct = dueTodayTier.length > 0 ? Math.round((doneTodayTierCount / dueTodayTier.length) * 100) : 0;
 
+      const mustTotalCnt = allHabitsGlobal.filter(h => getHabitV2Tier(h) === 'must').length;
+      const elevTotalCnt = allHabitsGlobal.filter(h => getHabitV2Tier(h) === 'elevation').length;
+      const bonusTotalCnt = allHabitsGlobal.filter(h => getHabitV2Tier(h) === 'bonus').length;
+
       if (listHeading) {
-        listHeading.textContent = isElev ? '✨ العلو في منازل الجنة ومراتبها' : '🛡️ مهما كان اليوم (MUST)';
+        listHeading.textContent = isBonus
+          ? '🌟 Bonus (إضافي اختياري)'
+          : (isElev ? '✨ العلو في منازل الجنة ومراتبها' : '🛡️ مهما كان اليوم (MUST)');
       }
       if (listSubhint) {
-        listSubhint.textContent = isElev
-          ? `النوافل ورفع الدرجات — خصم مخفّف متدرج (-${tierRates[4]} HP للملحمية) • 15 XP • وزن جاكبوت 5%`
-          : `الأساسيات غير القابلة للتفاوض — خصم حازم متدرج (-${tierRates[4]} HP للملحمية) • 22 XP • وزن جاكبوت 15%`;
+        listSubhint.textContent = isBonus
+          ? 'عادات اختيارية للتشجيع (مثل الصلوات في الصف الأول) — تركها بلا خصم (0 HP)، وإنجازها يمنح +0.5 HP (بسقف 100) + 10 XP وتعمل حتى في يوم الطوارئ.'
+          : (isElev
+              ? `النوافل ورفع الدرجات — خصم مخفّف متدرج (-${tierRates[4]} HP للملحمية) • 15 XP • وزن جاكبوت 5%`
+              : `الأساسيات غير القابلة للتفاوض — خصم حازم متدرج (-${tierRates[4]} HP للملحمية) • 22 XP • وزن جاكبوت 15%`);
       }
 
       if (tierHeaderBox) {
         const showMigratePrompt = !state.habitsV2TierMigrated && allHabitsGlobal.length > 0;
-        const accentBg = isElev
-          ? 'linear-gradient(135deg, rgba(16,185,129,0.16), rgba(245,158,11,0.12))'
-          : 'linear-gradient(135deg, rgba(139,92,246,0.18), rgba(239,68,68,0.14))';
-        const accentBorder = isElev ? 'rgba(16,185,129,0.45)' : 'rgba(139,92,246,0.5)';
-        const barColor = isElev ? 'linear-gradient(90deg, #10b981, #f59e0b)' : 'linear-gradient(90deg, #8b5cf6, #ec4899)';
+        const accentBg = isBonus
+          ? 'linear-gradient(135deg, rgba(245,158,11,0.18), rgba(20,184,166,0.13))'
+          : (isElev
+              ? 'linear-gradient(135deg, rgba(16,185,129,0.16), rgba(245,158,11,0.12))'
+              : 'linear-gradient(135deg, rgba(139,92,246,0.18), rgba(239,68,68,0.14))');
+        const accentBorder = isBonus ? 'rgba(245,158,11,0.55)' : (isElev ? 'rgba(16,185,129,0.45)' : 'rgba(139,92,246,0.5)');
+        const barColor = isBonus ? 'linear-gradient(90deg, #f59e0b, #14b8a6)' : (isElev ? 'linear-gradient(90deg, #10b981, #f59e0b)' : 'linear-gradient(90deg, #8b5cf6, #ec4899)');
+        const tabPillStyle = (active, grad) => active
+          ? `flex:1; min-width:95px; padding:8px 10px; border-radius:12px; font-weight:800; font-size:0.78rem; border:none; cursor:pointer; background:${grad}; color:#fff; box-shadow:0 3px 10px rgba(0,0,0,0.14);`
+          : `flex:1; min-width:95px; padding:8px 10px; border-radius:12px; font-weight:700; font-size:0.78rem; border:1px solid var(--border); cursor:pointer; background:var(--surface); color:var(--muted);`;
         tierHeaderBox.innerHTML = `
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; padding:5px; background:var(--surface-2); border-radius:15px; border:1px solid var(--border);">
+            <button type="button" onclick="switchHabitsPriorityTab('must')" style="${tabPillStyle(activeTier === 'must', 'linear-gradient(135deg, #7c3aed, #ec4899)')}">🛡️ MUST (${mustTotalCnt})</button>
+            <button type="button" onclick="switchHabitsPriorityTab('elevation')" style="${tabPillStyle(activeTier === 'elevation', 'linear-gradient(135deg, #10b981, #0d9488)')}">✨ العلو (${elevTotalCnt})</button>
+            <button type="button" onclick="switchHabitsPriorityTab('bonus')" style="${tabPillStyle(activeTier === 'bonus', 'linear-gradient(135deg, #f59e0b, #d97706)')}">🌟 Bonus (${bonusTotalCnt})</button>
+          </div>
           <div style="background:${accentBg}; border:1.5px solid ${accentBorder}; border-radius:18px; padding:14px 16px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
               <div>
-                <div style="font-size:1rem; font-weight:900; color:var(--text);">${isElev ? '✨ العلو في منازل الجنة ومراتبها' : '🛡️ مهما كان اليوم (MUST)'}</div>
+                <div style="font-size:1rem; font-weight:900; color:var(--text);">${isBonus ? '🌟 Bonus (إضافي اختياري)' : (isElev ? '✨ العلو في منازل الجنة ومراتبها' : '🛡️ مهما كان اليوم (MUST)')}</div>
                 <div class="hint" style="font-size:0.76rem; margin-top:2px;">إنجاز اليوم في هذا القسم: <strong>${doneTodayTierCount} / ${dueTodayTier.length}</strong> (${tierPct}%)</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <span class="chip" style="font-size:0.72rem;">HP ${isElev ? '×0.45' : '×1.25'}</span>
-                <span class="chip" style="font-size:0.72rem;">XP ${isElev ? '15' : '22'}</span>
-                <span class="chip" style="font-size:0.72rem;">🎁 ${isElev ? '5%' : '15%'}</span>
+                <span class="chip" style="font-size:0.72rem;">${isBonus ? '❤️ 0 خصم / +0.5 HP' : ('HP ' + (isElev ? '×0.45' : '×1.25'))}</span>
+                <span class="chip" style="font-size:0.72rem;">XP ${isBonus ? '10' : (isElev ? '15' : '22')}</span>
+                <span class="chip" style="font-size:0.72rem;">${isBonus ? '🆘 يعمل يوم الطوارئ' : ('🎁 ' + (isElev ? '5%' : '15%'))}</span>
               </div>
             </div>
             <div style="height:8px; border-radius:999px; background:rgba(148,163,184,0.2); overflow:hidden; margin-top:10px;">
@@ -12780,7 +13082,7 @@ textarea:focus {
             </div>
             ${showMigratePrompt ? `
               <div style="margin-top:10px; padding-top:10px; border-top:1px dashed rgba(148,163,184,0.3); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <span style="font-size:0.78rem; color:var(--text);">💡 عندك <strong>${allHabitsGlobal.length}</strong> عادات حالية — صنّفها بضغطة واحدة بين «مهما كان اليوم» و«العلو في منازل الجنة» بدون إعادة كتابة!</span>
+                <span style="font-size:0.78rem; color:var(--text);">💡 عندك <strong>${allHabitsGlobal.length}</strong> عادات حالية — صنّفها بضغطة واحدة بين «MUST» و«العلو» و«Bonus» بدون إعادة كتابة!</span>
                 <button type="button" class="btn btn-primary btn-sm" style="font-size:0.76rem;" onclick="openHabitTierClassifierModal()">🗂️ فرز عاداتي الآن</button>
               </div>
             ` : ''}
@@ -12799,7 +13101,9 @@ textarea:focus {
       const completedTodayHabits = dueList.filter(h => h.done && h.lastDoneDate === sysToday);
       const failedTodayHabits = dueList.filter(h => isHabitFailedToday(h) && !(h.done && h.lastDoneDate === sysToday));
 
-      const starIcons = { 1: `⭐ خفيفة (-${tierRates[1]} HP)`, 2: `⭐⭐ متوسطة (-${tierRates[2]} HP)`, 3: `⭐⭐⭐ شاقة (-${tierRates[3]} HP)`, 4: `⭐⭐⭐⭐ ملحمية (-${tierRates[4]} HP)` };
+      const starIcons = isBonus
+        ? { 1: '🌟 Bonus (+0.5 HP • 10 XP)', 2: '🌟 Bonus (+0.5 HP • 10 XP)', 3: '🌟 Bonus (+0.5 HP • 10 XP)', 4: '🌟 Bonus (+0.5 HP • 10 XP)' }
+        : { 1: `⭐ خفيفة (-${tierRates[1]} HP)`, 2: `⭐⭐ متوسطة (-${tierRates[2]} HP)`, 3: `⭐⭐⭐ شاقة (-${tierRates[3]} HP)`, 4: `⭐⭐⭐⭐ ملحمية (-${tierRates[4]} HP)` };
       const recLabels = { daily: '📅 يومية', weekly_fri: 'جمعة', weekly_mon: 'إثنين', weekly_thu: 'خميس', monthly_date: '10 الشهر', monthly_first_fri: 'أول جمعة' };
 
       let preStartBannerHtml = '';
@@ -12907,7 +13211,7 @@ textarea:focus {
                           <div class="substep-row-btn ${s.done ? 'done-step' : ''}" onclick="toggleHabitV2SubStep('${h.id}', '${s.id}', event)">
                             <input type="checkbox" ${s.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleHabitV2SubStep('${h.id}', '${s.id}', event)" style="width:19px; height:19px; cursor:pointer;" />
                             <span style="${s.done ? 'text-decoration:line-through; font-weight:700;' : 'font-weight:600;'} flex:1;">${hbEsc(s.text)}</span>
-                            ${!s.done ? `
+                            ${!s.done && !isBonus ? `
                               <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.35);" onclick="markHabitV2SubStepFailedToday('${h.id}', '${s.id}', event)" title="تعليم هذه الخطوة فقط بأنها فاتتك اليوم وخصم نسبتها (−${stepHpShare} HP)">✗ فاتتني (−${stepHpShare} HP)</button>
                             ` : ''}
                             <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.3); padding:2px 6px;" onclick="deleteHabitV2SubStep('${h.id}', '${s.id}', event)" title="حذف هذه الخطوة الفرعية نهائياً">🗑</button>
@@ -12926,9 +13230,11 @@ textarea:focus {
                       إنجاز العادة ✓
                     </button>
                   ` : ''}
-                  <button type="button" class="btn btn-sm btn-danger" onclick="markHabitV2FailedToday('${h.id}')" title="تسجيل عدم إتمام العادة لليوم وخصم نقاطها من الـ HP وإخفاؤها حتى الغد">
-                    ✗ فاتتني اليوم
-                  </button>
+                  ${!isBonus ? `
+                    <button type="button" class="btn btn-sm btn-danger" onclick="markHabitV2FailedToday('${h.id}')" title="تسجيل عدم إتمام العادة لليوم وخصم نقاطها من الـ HP وإخفاؤها حتى الغد">
+                      ✗ فاتتني اليوم
+                    </button>
+                  ` : ''}
                 </div>
                 <div class="hb-actions-row">
                   <button type="button" class="hb-ico" onclick="moveHabitV2('${h.id}', -1)" ${isFirst ? 'disabled' : ''} title="تحريك للأعلى" aria-label="تحريك للأعلى">⬆️</button>
@@ -13723,7 +14029,7 @@ textarea:focus {
               id: h.id || ('hv2_' + Date.now() + '_' + idx),
               title: String(h.title || '').trim() || ('عادة دورية ' + (idx + 1)),
               stars: Number(h.stars) || 4,
-              tier: (h.tier === 'elevation') ? 'elevation' : 'must',
+              tier: (h.tier === 'elevation' || h.tier === 'bonus') ? h.tier : 'must',
               recurrence: h.recurrence || 'daily',
               subSteps: cleanSubSteps,
               done: false,
@@ -15461,7 +15767,7 @@ textarea:focus {
       h.recurrence = type === 'daily' ? 'daily' : (type === 'weekly' ? 'weekly_custom' : 'monthly_custom');
 
       h.title = title;
-      if ($('ehTier')) h.tier = ($('ehTier').value === 'elevation') ? 'elevation' : 'must';
+      if ($('ehTier')) h.tier = ($('ehTier').value === 'elevation' || $('ehTier').value === 'bonus') ? $('ehTier').value : 'must';
       h.stars = parseInt($('ehStars').value, 10) || 4;
       h.subSteps = _hbEdit.steps
         .map(s => ({ id: s.id, text: s.text.trim(), done: !!s.done }))
@@ -21204,7 +21510,8 @@ textarea:focus {
 
     // ==================== الوسيط الهرمي (Hierarchical Median: Chapter -> Subject Fallback -> Default) ====================
     function computeHierarchicalTrackMedian(catName, trackId, chapterId = null) {
-      const cfg = ensurePlanningAnalyticsConfig();
+      const cfg = ensureAdvisorCartConfig();
+      const isCartPlanMode = cfg.advisorPlanningMode === 'cart';
       const win = getPlanningAnalyticsDateWindow();
       const allLogs = Array.isArray(state.studyTimeLogs) ? state.studyTimeLogs : [];
       const allTasks = Array.isArray(state.studyTasks) ? state.studyTasks : [];
@@ -23748,10 +24055,8 @@ textarea:focus {
         ? Math.round((Number(cfg.advisorManualDailyHours) || 6) * 60 * manualDaysEff)
         : tbWeek.netWeek75Minutes;
 
-      // إجمالي طاقة القراية الصافية للفترة (100% من المؤشر شاملة الحصص الثابتة والمهام الدراسية)
-      const afterBufferMin = isManual
-        ? (cfg.advisorBuffer15 !== false ? Math.round(rawSourceMin * 0.85) : rawSourceMin)
-        : rawSourceMin;
+      // إجمالي طاقة القراية الصافية للفترة: 100% شفافة بدون أي هامش مخفي إضافي (مخصوم منها الالتزامات وأيام الـ Off وكفاءة البلوك 75%)
+      const afterBufferMin = rawSourceMin;
 
       // حساب المتبقي الفعلي من الحصص الأسبوعية الثابتة (الهدف الأسبوعي الصافي − ما تم إنجازه بالفعل هذا الأسبوع)
       let fullWeekQuotasMin = 0;
@@ -24033,58 +24338,43 @@ textarea:focus {
       const nextSun = addDays(sourceSun, 7);
       const dow = parseYMD(sysToday).getDay(); // 0=الأحد, 1=الإثنين, 2..6=الثلاثاء..السبت
 
-      // 1) فترة التخطيط المرنة (الأحد والإثنين) أو ترحيل من أسبوع مستقبلي: ترحيل حر بلا أثر على الـ 80%
-      if (sourceSun !== currentSun || dow <= 1) {
+      // 1) مهام البونص أو فترة التخطيط المرنة (الأحد والإثنين) أو ترحيل من أسبوع مستقبلي: ترحيل حر بلا أثر على الـ 80%
+      if (t.priorityTier === 'bonus' || sourceSun !== currentSun || dow <= 1) {
         t.weekSunday = nextSun;
+        t.deferredFromWeekSunday = sourceSun;
+        t.deferredMode = 'free';
         saveState();
         renderAll();
-        showAppToast(`⏭️ تم ترحيل «${t.title}» إلى الأسبوع القادم (${nextSun}) ضمن فترة التخطيط المرنة.`);
+        showAppToast(`⏭️ تم ترحيل «${t.title}» إلى الأسبوع القادم (${nextSun}) بحرية.`);
         return;
       }
 
-      // 2) فترة الالتزام (الثلاثاء ← السبت): كرت طوارئ واحد (مهمة واحدة بحد أقصى 15% من وزن الأسبوع) والباقي يُحسب ضدك
+      // 2) فترة الالتزام (الثلاثاء ← السبت): كرت ترحيل طوارئ واحد (منفصل عن كرت الحذف) والباقي يُحسب في الـ 80% مع فرصة إنقاذ أخيرة
       const wk = ensureWeekData(sourceSun);
       const prog = calculateWeeklyTasksProgress(sourceSun);
       const weekTotalWeight = Math.max(1, prog.totalWeight || 1);
       const taskWeight = getTaskDifficultyWeight(t);
       const taskSharePct = Math.round((taskWeight / weekTotalWeight) * 100);
-      const maxFreeWeight = weekTotalWeight * 0.15;
       const hasEmergencyCard = (wk.freeDeferUsedCount || 0) < 1;
 
       if (hasEmergencyCard) {
-        const isFullyCovered = taskWeight <= (maxFreeWeight + 0.001);
-        const excusedWeight = isFullyCovered ? taskWeight : Math.round(maxFreeWeight * 100) / 100;
-        const penalizedWeight = isFullyCovered ? 0 : Math.round((taskWeight - excusedWeight) * 100) / 100;
-        const msg = isFullyCovered
-          ? `🆘 ستستخدم «كرت الطوارئ الأسبوعي (1/1)» لترحيل «${t.title}» (${taskSharePct}% من وزن الأسبوع) إلى الأسبوع القادم (${nextSun}). سيُعفى وزنها بالكامل من شرط الـ 80%، وأي ترحيل آخر هذا الأسبوع سيظل محسوباً عليك.`
-          : `🆘 ستستخدم «كرت الطوارئ الأسبوعي (1/1)» لترحيل «${t.title}» (${taskSharePct}% من وزن الأسبوع) إلى الأسبوع القادم (${nextSun}). بما أنها تتجاوز سقف الإعفاء (15%)، سيُعفى منها 15% فقط ويظل الفائض (${Math.max(1, taskSharePct - 15)}%) محسوباً عليك في شرط الـ 80%.`;
-
+        const msg = `🆘 ستستخدم «كرت ترحيل الطوارئ الأسبوعي (1/1)» لترحيل «${t.title}» (${taskSharePct}% من وزن الأسبوع) إلى الأسبوع القادم (${nextSun}) مع إعفائها بالكامل من شرط الـ 80%. أي ترحيل إضافي هذا الأسبوع سيظل محسوباً عليك في الـ 80% (مع إمكانية إنقاذه إذا أنجزته قبل السبت).`;
         openAppConfirmDialog('🆘 ترحيل بكرت الطوارئ الأسبوعي', msg, function() {
           wk.freeDeferUsedCount = (wk.freeDeferUsedCount || 0) + 1;
-          wk.freeDeferUsedWeight = Math.round(((wk.freeDeferUsedWeight || 0) + excusedWeight) * 100) / 100;
-          if (penalizedWeight > 0) {
-            wk.penalizedDefers.push({
-              id: 'pdef_' + t.id + '_' + Date.now(),
-              taskId: t.id,
-              title: t.title,
-              weight: penalizedWeight,
-              stars: t.stars || 3,
-              deferredAt: Date.now()
-            });
-          }
+          wk.freeDeferUsedWeight = Math.round(((wk.freeDeferUsedWeight || 0) + taskWeight) * 100) / 100;
           t.weekSunday = nextSun;
+          t.deferredFromWeekSunday = sourceSun;
+          t.deferredMode = 'emergency';
           saveState();
           renderAll();
-          showAppToast(isFullyCovered
-            ? `🆘 تم استخدام كرت الطوارئ وترحيل «${t.title}» للأسبوع القادم مع إعفائها من الـ 80%.`
-            : `🆘 تم ترحيل «${t.title}» بكرت الطوارئ (إعفاء 15% وإبقاء الفائض محسوباً في الـ 80%).`);
+          showAppToast(`🆘 تم استخدام كرت ترحيل الطوارئ وترحيل «${t.title}» للأسبوع القادم مع إعفائها من الـ 80%.`);
         }, false);
         return;
       }
 
-      // استُخدم كرت الطوارئ بالفعل -> الترحيل ينقل المهمة للأسبوع القادم لكن يبقي وزنها محسوباً كـ غير منجزة في الأسبوع الحالي
-      const warnMsg = `⚠️ لقد استُخدم كرت الطوارئ لهذا الأسبوع بالفعل! يمكنك ترحيل «${t.title}» (${taskSharePct}% من وزن الأسبوع) لتنظيم جدول الأسبوع القادم (${nextSun})، لكن وزنها سيظل محسوباً عليك كـ «غير منجزة» في مؤشر الـ 80% وعقوبة الصيام لهذا الأسبوع.`;
-      openAppConfirmDialog('⏭️ ترحيل مع بقاء الوزن محسوباً', warnMsg, function() {
+      // استُخدم كرت الترحيل بالفعل -> تُرحَّل للأسبوع القادم بشارة مميزة وتظل محسوبة في الـ 80% للأسبوع الحالي مع فرصة إنقاذ أخيرة
+      const warnMsg = `⚠️ لقد استُخدم كرت ترحيل الطوارئ لهذا الأسبوع بالفعل! ستُرحَّل «${t.title}» (${taskSharePct}% من وزن الأسبوع) إلى قائمة الأسبوع القادم (${nextSun}) بشارة مميزة، وتظل محسوبة في نسبة الـ 80% لهذا الأسبوع. 💡 فرصة الإنقاذ: إذا أنجزتها من قائمة الأسبوع القادم قبل نهاية السبت ستُحتسب لك في الـ 80% الحالية، وإذا لم تلحق الـ 80% واطّبقت العقوبة فسيُحتسب إنجازها لك في الأسبوع القادم.`;
+      openAppConfirmDialog('⏭️ ترحيل مع بقاء الوزن محسوباً في الـ 80%', warnMsg, function() {
         wk.penalizedDefers.push({
           id: 'pdef_' + t.id + '_' + Date.now(),
           taskId: t.id,
@@ -24094,9 +24384,11 @@ textarea:focus {
           deferredAt: Date.now()
         });
         t.weekSunday = nextSun;
+        t.deferredFromWeekSunday = sourceSun;
+        t.deferredMode = 'penalized';
         saveState();
         renderAll();
-        showAppToast(`⏭️ تم ترحيل «${t.title}» للأسبوع القادم — مع بقاء وزنها محسوباً ضمن الـ 80% لهذا الأسبوع.`);
+        showAppToast(`⏭️ رُحِّلت «${t.title}» للأسبوع القادم بشارة مميزة — يمكنك إنجازها من هناك قبل السبت لإنقاذ الـ 80%!`);
       }, false);
     }
 
@@ -24139,79 +24431,155 @@ textarea:focus {
         }
       }
 
-      // 1. ميزان حرارة حمل الأسبوع (الـ 100% تشمل الحصص الثابتة بالبني الفاتح + المهام الأسبوعية بالأخضر)
+      // 1. ميزان حرارة حمل الأسبوع (منفصل بين 🛡️ MUST و 🌿 لو أسعفني الزمن + تحكم مباشر بالبداية ويوم الـ Off والالتزامات)
       if (thermoBox) {
-        const totalPlannedTaskMin = filterTasksInsidePlanWindow(weekTasks, targetSun, planStartForThermo)
+        const sysTodayForCtrl = getSystemTodayYMD();
+        const curSunForCtrl = getWeekSundayYMD(sysTodayForCtrl);
+        const isCurWeekCtrl = (targetSun === curSunForCtrl);
+        const isBonusView = (typeof _activeWeeklyTaskTier !== 'undefined' && _activeWeeklyTaskTier === 'bonus');
+
+        const mustTasks = weekTasks.filter(t => t.priorityTier !== 'bonus');
+        const bonusTasks = weekTasks.filter(t => t.priorityTier === 'bonus');
+        const mustPlannedMin = filterTasksInsidePlanWindow(mustTasks, targetSun, planStartForThermo)
           .reduce((acc, t) => acc + estimateSingleTaskFullMinutes(t, bench.categories), 0);
+        const bonusPlannedMin = filterTasksInsidePlanWindow(bonusTasks, targetSun, planStartForThermo)
+          .reduce((acc, t) => acc + estimateSingleTaskFullMinutes(t, bench.categories), 0);
+
         const quotasLoadMin = budget.quotasDeductMin;
         const isZeroCap = budget.afterBufferMin <= 0;
-        const totalCapMin = isZeroCap ? 0 : budget.afterBufferMin; // 100% من الطاقة الصافية المتاحة
-        const combinedLoadMin = quotasLoadMin + totalPlannedTaskMin;
+        const totalCapMin = isZeroCap ? 0 : budget.afterBufferMin;
+        const combinedMustMin = quotasLoadMin + mustPlannedMin;
+        const freeAfterMustMin = Math.max(0, totalCapMin - combinedMustMin);
 
-        // [إصلاح] تقريب بطريقة «أكبر باقي» بحيث (بني + أخضر + حر) = 100% تماماً عند عدم تجاوز السقف، مع حماية القسمة على صفر
-        const _freeRaw = Math.max(0, totalCapMin - combinedLoadMin);
-        let quotasPct, tasksPct, freePct;
-        if (isZeroCap) {
-          quotasPct = 0;
-          tasksPct = combinedLoadMin > 0 ? 100 : 0;
-          freePct = 0;
-        } else if (combinedLoadMin <= totalCapMin) {
-          const raws = [quotasLoadMin, totalPlannedTaskMin, _freeRaw].map(v => (v / totalCapMin) * 100);
-          const floors = raws.map(Math.floor);
-          let rest = 100 - floors.reduce((a, b) => a + b, 0);
-          raws.map((v, i) => ({ i, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac)
-            .forEach(o => { if (rest > 0) { floors[o.i]++; rest--; } });
-          [quotasPct, tasksPct, freePct] = floors;
-        } else {
-          quotasPct = Math.round((quotasLoadMin / totalCapMin) * 100);
-          tasksPct = Math.round((totalPlannedTaskMin / totalCapMin) * 100);
-          freePct = 0;
-        }
-        const totalLoadPct = quotasPct + tasksPct;
+        // حساب دقائق الالتزامات المخصومة لإظهارها بشفافية
+        const obDeductMin = Math.round(Number(budget.tbWeek && (budget.tbWeek.totalObligationsDeductedMinutes || budget.tbWeek.totalObligationsOverlapMinutes || budget.tbWeek.obligationsDeductedMin)) || 0);
+        const dayNamesShort = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+        const offDaysList = budget.offDays || [];
 
-        const quotasBarWidth = Math.min(100, quotasPct);
-        const tasksBarWidth = Math.max(0, Math.min(100 - quotasBarWidth, tasksPct));
-        const freeRemainingMin = Math.max(0, totalCapMin - combinedLoadMin);
-
-        let taskSegCls = '';
-        let statusBadge = '<span class="chip done" style="font-size:0.73rem;">🟢 متوازن</span>';
-        if (totalLoadPct > 100) {
-          taskSegCls = 'danger';
-          statusBadge = `<span class="chip" style="background:var(--red-light); color:var(--red-ink); font-size:0.73rem;">🔴 فوق السقف بـ ${fmtMinutesAr(combinedLoadMin - totalCapMin)}</span>`;
-        } else if (totalLoadPct >= 88) {
-          taskSegCls = 'warn';
-          statusBadge = '<span class="chip" style="background:var(--amber-light); color:var(--amber-ink); font-size:0.73rem;">🟠 قريب من السقف (100%)</span>';
-        }
-
-        const recNote = (budget.plannableForTasksMin < budget.netForTasksMin)
-          ? `<div class="hint" style="font-size:0.74rem; margin-top:6px;">🛡️ الحد الموصى به للمهام: <strong>${fmtMinutesAr(budget.plannableForTasksMin)}</strong> (بعد معامل الواقعية ${Math.round(budget.appliedRealism * 100)}% ويوم الاحتياط ${budget.reservePct}%) — تجاوزه يعني أسبوعاً مشدوداً.</div>`
-          : '';
-        thermoBox.innerHTML = `
-          <div class="thermometer-card-box" style="padding:14px 16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <span style="font-weight:900; font-size:0.88rem; color:var(--text);">
-                🌡️ ميزان حمل الأسبوع الشامل: <strong>${fmtMinutesAr(combinedLoadMin)}</strong> من أصل <strong>${fmtMinutesAr(totalCapMin)}</strong>
-              </span>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-weight:900; font-size:0.84rem; color:var(--accent-ink);">إجمالي الحمل: ${totalLoadPct}%</span>
-                ${statusBadge}
+        const controlsBarHtml = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px dashed var(--border);">
+            ${isCurWeekCtrl ? `
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span style="font-size:0.74rem; font-weight:800; color:var(--muted);">⏱️ بداية الحساب:</span>
+                <button type="button" class="btn btn-sm ${planStartForThermo === sysTodayForCtrl ? 'btn-primary' : 'btn-outline'}" style="padding:2px 9px; font-size:0.72rem;" onclick="setAdvisorPlanStartDayOffset('today', '${targetSun}')">من البلوك القادم اليوم</button>
+                <button type="button" class="btn btn-sm ${planStartForThermo === addDays(sysTodayForCtrl, 1) ? 'btn-primary' : 'btn-outline'}" style="padding:2px 9px; font-size:0.72rem;" onclick="setAdvisorPlanStartDayOffset('tomorrow', '${targetSun}')">من يوم بكرا</button>
               </div>
+            ` : `<span style="font-size:0.74rem; font-weight:800; color:var(--muted);">📅 حساب الأسبوع القادم كاملاً (من الأحد)</span>`}
+            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="font-size:0.73rem; font-weight:800; color:var(--muted);">🏖️ يوم Off:</span>
+              ${dayNamesShort.map((dn, idx) => {
+                const isOff = offDaysList.includes(idx);
+                return `<button type="button" onclick="toggleAdvisorOffDayForWeek('${targetSun}', ${idx})" style="border:1px solid ${isOff ? '#f59e0b' : 'var(--border)'}; background:${isOff ? 'rgba(245,158,11,0.18)' : 'var(--surface)'}; color:${isOff ? 'var(--amber-ink)' : 'var(--muted)'}; border-radius:999px; padding:2px 7px; font-size:0.7rem; font-weight:800; cursor:pointer;">${dn}</button>`;
+              }).join('')}
             </div>
-
-            <!-- شريط المؤشر المزدوج: بني فاتح للحصص الثابتة + أخضر للمهام الأسبوعية -->
-            <div class="thermometer-stacked-track" title="بني فاتح: الحصص الأسبوعية الثابتة (${quotasPct}%) | أخضر: المهام الأسبوعية (${tasksPct}%)">
-              <div class="thermometer-seg-quotas" style="width:${quotasBarWidth}%;"></div>
-              <div class="thermometer-seg-tasks ${taskSegCls}" style="width:${tasksBarWidth}%;"></div>
-            </div>
-
-            <div class="thermo-legend-row">
-              <span><i class="thermo-legend-dot" style="background:#c89666;"></i>الحصص الأسبوعية الثابتة: <strong style="color:var(--text);">${fmtMinutesAr(quotasLoadMin)} (${quotasPct}%)</strong></span>
-              <span><i class="thermo-legend-dot" style="background:#10b981;"></i>المهام الأسبوعية (${weekTasks.length}): <strong style="color:var(--text);">${fmtMinutesAr(totalPlannedTaskMin)} (${tasksPct}%)</strong></span>
-              <span>⏳ المتبقي الحر للمهام: <strong style="color:var(--accent-ink);">${fmtMinutesAr(freeRemainingMin)} (${freePct}%)</strong></span>
-            </div>
-            ${recNote}
           </div>
         `;
+
+        if (isBonusView) {
+          // 🌿 ميزان تاب «لو أسعفني الزمن» (محسوب فقط من الفائض بعد خصم MUST + الحصص الثابتة + الالتزامات — بلا لون أحمر أبداً!)
+          const pendingBonusCount = bonusTasks.filter(t => !t.done).length;
+          if (freeAfterMustMin <= 0) {
+            thermoBox.innerHTML = `
+              <div class="thermometer-card-box" style="padding:14px 16px; border:1.5px solid rgba(16,185,129,0.45); background:linear-gradient(145deg, rgba(16,185,129,0.08), rgba(20,184,166,0.04));">
+                ${controlsBarHtml}
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <strong style="font-size:0.88rem; color:#059669;">🌿 ميزان «لو أسعفني الزمن» (الفائض بعد الـ MUST)</strong>
+                  <span class="chip" style="background:rgba(16,185,129,0.14); color:#059669; font-weight:800;">الفائض المتبقي: 0 دقيقة</span>
+                </div>
+                <p class="hint" style="margin:0 0 8px; font-size:0.8rem; line-height:1.7;">
+                  المهام الأساسية (MUST) والحصص الثابتة استهلكت 100% من وقتك الصافي حالياً. أي مهام هنا (<strong>${fmtMinutesAr(bonusPlannedMin)}</strong>) اعتبرها قائمة احتياطية للأسبوع القادم بدون أي ضغط.
+                </p>
+                ${pendingBonusCount > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="border-color:#10b981; color:#059669;" onclick="deferAllPendingBonusTasksToNextWeek('${targetSun}')">⏭️ ترحيل المتبقي (${pendingBonusCount}) للأسبوع القادم</button>` : ''}
+              </div>
+            `;
+          } else {
+            const bonusPct = Math.round((bonusPlannedMin / freeAfterMustMin) * 100);
+            const barWidth = Math.min(100, bonusPct);
+            const barColor = bonusPct > 100 ? 'linear-gradient(90deg, #10b981, #0d9488)' : 'linear-gradient(90deg, #34d399, #10b981)';
+            const overNotice = bonusPct > 100
+              ? `<div style="margin-top:9px; padding:9px 12px; border-radius:11px; background:rgba(13,148,136,0.12); border:1px solid rgba(13,148,136,0.35); color:#0f766e; font-size:0.79rem; font-weight:800; line-height:1.7;">💡 تنويه واقعي (${bonusPct}%): يا صلاح، منطقياً وإحصائياً ورياضياً مستحيل تتم المهام دي (${fmtMinutesAr(bonusPlannedMin)}) في الزمن الفائض المتبقي (${fmtMinutesAr(freeAfterMustMin)}) خلال الأسبوع ده — اعتبر الزيادة قائمة احتياطية للأسبوع الجاي بدون أي توتر.</div>`
+              : `<div class="hint" style="margin-top:6px; font-size:0.75rem; color:#059669;">✨ هذه المهام اختيارية بالكامل: إنجازها يمنحك <strong>+3 HP + Jackpot Bonus</strong>، وتفويتها لا يؤثر على نسبة الـ 80% ولا يوجب أي عقوبة.</div>`;
+
+            thermoBox.innerHTML = `
+              <div class="thermometer-card-box" style="padding:14px 16px; border:1.5px solid rgba(16,185,129,0.45); background:linear-gradient(145deg, rgba(16,185,129,0.08), rgba(20,184,166,0.04));">
+                ${controlsBarHtml}
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <span style="font-weight:900; font-size:0.88rem; color:#059669;">
+                    🌿 ميزان «لو أسعفني الزمن»: <strong>${fmtMinutesAr(bonusPlannedMin)}</strong> من أصل فائض <strong>${fmtMinutesAr(freeAfterMustMin)}</strong>
+                  </span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="chip" style="background:rgba(16,185,129,0.16); color:#059669; font-weight:900; font-size:0.8rem;">${bonusPct}%</span>
+                    ${pendingBonusCount > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem; border-color:#10b981; color:#059669;" onclick="deferAllPendingBonusTasksToNextWeek('${targetSun}')">⏭️ ترحيل المتبقي (${pendingBonusCount})</button>` : ''}
+                  </div>
+                </div>
+                <div class="thermometer-stacked-track" style="margin-top:8px; background:rgba(16,185,129,0.14);">
+                  <div style="height:100%; width:${barWidth}%; background:${barColor}; border-radius:999px; transition:width 0.25s ease;"></div>
+                </div>
+                ${overNotice}
+              </div>
+            `;
+          }
+        } else {
+          // 🛡️ ميزان تاب «المهام الأساسية (MUST)» — شفاف 100% ويتحول للأحمر عند تجاوز السقف
+          const _freeRaw = Math.max(0, totalCapMin - combinedMustMin);
+          let quotasPct, tasksPct, freePct;
+          if (isZeroCap) {
+            quotasPct = 0;
+            tasksPct = combinedMustMin > 0 ? 100 : 0;
+            freePct = 0;
+          } else if (combinedMustMin <= totalCapMin) {
+            const raws = [quotasLoadMin, mustPlannedMin, _freeRaw].map(v => (v / totalCapMin) * 100);
+            const floors = raws.map(Math.floor);
+            let rest = 100 - floors.reduce((a, b) => a + b, 0);
+            raws.map((v, i) => ({ i, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac)
+              .forEach(o => { if (rest > 0) { floors[o.i]++; rest--; } });
+            [quotasPct, tasksPct, freePct] = floors;
+          } else {
+            quotasPct = Math.round((quotasLoadMin / totalCapMin) * 100);
+            tasksPct = Math.round((mustPlannedMin / totalCapMin) * 100);
+            freePct = 0;
+          }
+          const totalLoadPct = quotasPct + tasksPct;
+          const quotasBarWidth = Math.min(100, quotasPct);
+          const tasksBarWidth = Math.max(0, Math.min(100 - quotasBarWidth, tasksPct));
+
+          let taskSegCls = '';
+          let statusBadge = '<span class="chip done" style="font-size:0.73rem;">🟢 متوازن</span>';
+          if (totalLoadPct > 100) {
+            taskSegCls = 'danger';
+            statusBadge = `<span class="chip" style="background:var(--red-light); color:var(--red-ink); font-size:0.73rem;">🔴 فوق السقف بـ ${fmtMinutesAr(combinedMustMin - totalCapMin)}</span>`;
+          } else if (totalLoadPct >= 88) {
+            taskSegCls = 'warn';
+            statusBadge = `<span class="chip" style="background:var(--amber-light); color:var(--amber-ink); font-size:0.73rem;">🟠 قريب من السقف (100%)</span>`;
+          }
+
+          thermoBox.innerHTML = `
+            <div class="thermometer-card-box" style="padding:14px 16px;">
+              ${controlsBarHtml}
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <span style="font-weight:900; font-size:0.88rem; color:var(--text);">
+                  🛡️ ميزان المهام الأساسية (MUST): <strong>${fmtMinutesAr(combinedMustMin)}</strong> من أصل <strong>${fmtMinutesAr(totalCapMin)}</strong>
+                </span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-weight:900; font-size:0.84rem; color:${totalLoadPct > 100 ? 'var(--red)' : 'var(--accent-ink)'};">إجمالي الحمل: ${totalLoadPct}%</span>
+                  ${statusBadge}
+                </div>
+              </div>
+
+              <div class="thermometer-stacked-track" title="بني فاتح: الحصص الأسبوعية الثابتة (${quotasPct}%) | المهام الأساسية MUST (${tasksPct}%)">
+                <div class="thermometer-seg-quotas" style="width:${quotasBarWidth}%;"></div>
+                <div class="thermometer-seg-tasks ${taskSegCls}" style="width:${tasksBarWidth}%;"></div>
+              </div>
+
+              <div class="thermo-legend-row">
+                <span><i class="thermo-legend-dot" style="background:#c89666;"></i>الحصص الثابتة: <strong style="color:var(--text);">${fmtMinutesAr(quotasLoadMin)} (${quotasPct}%)</strong></span>
+                <span><i class="thermo-legend-dot" style="background:#10b981;"></i>مهام MUST (${mustTasks.length}): <strong style="color:var(--text);">${fmtMinutesAr(mustPlannedMin)} (${tasksPct}%)</strong></span>
+                <span>🌿 الفائض لـ «لو أسعفني الزمن»: <strong style="color:#059669;">${fmtMinutesAr(freeAfterMustMin)} (${freePct}%)</strong></span>
+                ${obDeductMin > 0 ? `<span>⏳ التزامات مخصومة: <strong style="color:var(--amber-ink);">${fmtMinutesAr(obDeductMin)}</strong></span>` : ''}
+              </div>
+            </div>
+          `;
+        }
       }
 
       // 2. إعادة التوازن في منتصف الأسبوع
@@ -24754,6 +25122,243 @@ textarea:focus {
       showAppToast(`🚀 تم اعتماد وإضافة (${totalAddedTasks}) مهام دراسية لخطة الأسبوع بنجاح!`);
     }
 
+    // ==================== 🛒 وضع «سلة التسوق» في المستشار الذكي ====================
+    function ensureAdvisorCartConfig() {
+      const cfg = ensurePlanningAnalyticsConfig();
+      if (!cfg.advisorPlanningMode) cfg.advisorPlanningMode = 'ratio_pct'; // 'ratio_pct' | 'cart'
+      if (!cfg.advisorCartCats || !Array.isArray(cfg.advisorCartCats)) cfg.advisorCartCats = [];
+      if (!cfg.advisorCartItems || typeof cfg.advisorCartItems !== 'object') cfg.advisorCartItems = {};
+      if (!cfg.advisorCartTargetTier) cfg.advisorCartTargetTier = 'must';
+      return cfg;
+    }
+
+    function setAdvisorPlanningMode(mode) {
+      const cfg = ensureAdvisorCartConfig();
+      cfg.advisorPlanningMode = (mode === 'cart') ? 'cart' : 'ratio_pct';
+      saveState();
+      renderAll();
+    }
+
+    function toggleAdvisorCartCategory(catName) {
+      const cfg = ensureAdvisorCartConfig();
+      const idx = cfg.advisorCartCats.indexOf(catName);
+      if (idx === -1) cfg.advisorCartCats.push(catName);
+      else cfg.advisorCartCats.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function advisorCartStepItem(catName, typeId, delta) {
+      const cfg = ensureAdvisorCartConfig();
+      const key = catName + '||' + typeId;
+      const cur = Math.max(0, parseInt(cfg.advisorCartItems[key], 10) || 0);
+      const next = Math.max(0, Math.min(50, cur + (Number(delta) || 0)));
+      if (next === 0) delete cfg.advisorCartItems[key];
+      else cfg.advisorCartItems[key] = next;
+      if (next > 0 && !cfg.advisorCartCats.includes(catName)) cfg.advisorCartCats.push(catName);
+      saveState();
+      renderAll();
+    }
+
+    function setAdvisorCartTargetTier(tier) {
+      const cfg = ensureAdvisorCartConfig();
+      cfg.advisorCartTargetTier = (tier === 'bonus') ? 'bonus' : 'must';
+      saveState();
+      renderAll();
+    }
+
+    function clearAdvisorCart() {
+      const cfg = ensureAdvisorCartConfig();
+      cfg.advisorCartItems = {};
+      saveState();
+      renderAll();
+      showAppToast('🗑️ تم إفراغ سلة التسوق.');
+    }
+
+    function adoptAdvisorCartToWeek() {
+      const cfg = ensureAdvisorCartConfig();
+      const targetSun = getActiveTasksTargetSunday();
+      const bench = computeCategoryPlanningBenchmarks();
+      const itemsObj = cfg.advisorCartItems || {};
+      const entries = Object.entries(itemsObj).filter(([, cnt]) => (parseInt(cnt, 10) || 0) > 0);
+      if (entries.length === 0) return showAppToast('🛒 السلة فارغة — أضف وحدة واحدة على الأقل أولاً.');
+
+      const targetTier = cfg.advisorCartTargetTier === 'bonus' ? 'bonus' : 'must';
+      let createdCount = 0;
+      const nowBase = Date.now();
+
+      entries.forEach(([key, rawCnt]) => {
+        const parts = key.split('||');
+        const cat = parts[0] || 'عام';
+        const typeId = parts[1] || getDefaultTaskTypeIdForCategory(cat);
+        const cnt = Math.max(0, parseInt(rawCnt, 10) || 0);
+        const catTypes = getCategoryTaskTypes(cat);
+        const tp = catTypes.find(x => x.id === typeId) || catTypes[0] || { id: typeId, name: 'مهمة', emoji: '📖', defaultEstMinutes: 60 };
+        const cb = bench.categories[cat] || {};
+        const tb = (cb.byType && cb.byType[tp.id]) ? cb.byType[tp.id] : { avgTaskMinutes: tp.defaultEstMinutes || 60 };
+        const unitMin = Math.max(5, Math.round(Number(tb.avgTaskMinutes) || Number(tp.defaultEstMinutes) || 60));
+
+        registerSavedTaskCategory(cat);
+        for (let i = 1; i <= cnt; i++) {
+          createdCount++;
+          state.studyTasks.push({
+            id: 'st_cart_' + (nowBase + createdCount) + '_' + Math.floor(Math.random() * 1000),
+            title: `${tp.emoji || '📖'} ${tp.name} #${i}`,
+            category: cat,
+            taskTypeId: tp.id,
+            stars: 3,
+            customEstMin: unitMin,
+            weekSunday: targetSun,
+            priorityTier: targetTier,
+            createdAtTs: Date.now(),
+            done: false,
+            completedAt: null,
+            subSteps: []
+          });
+        }
+      });
+
+      cfg.advisorCartItems = {};
+      saveState();
+      if (typeof _activeWeeklyTaskTier !== 'undefined') _activeWeeklyTaskTier = targetTier;
+      if (typeof switchTasksInnerSubPage === 'function') switchTasksInnerSubPage('list');
+      if (typeof closeWeeklyPlanAdvisorModal === 'function') {
+        try { closeWeeklyPlanAdvisorModal(); } catch (e) {}
+      }
+      renderAll();
+      showAppToast(`✅ تم اعتماد خطة السلة وإضافة ${createdCount} مهمة إلى «${targetTier === 'bonus' ? '🌿 لو أسعفني الزمن' : '🛡️ المهام الأساسية (MUST)'}»!`);
+      return createdCount;
+    }
+
+    function buildAdvisorCartModeHtml(budget, bench, allCats, subtractExisting, alreadyPlannedAllMin) {
+      const cfg = ensureAdvisorCartConfig();
+      const cartBudgetMin = subtractExisting
+        ? Math.max(0, budget.plannableForTasksMin - alreadyPlannedAllMin)
+        : budget.plannableForTasksMin;
+
+      const itemsObj = cfg.advisorCartItems || {};
+      let cartTotalMin = 0;
+      let cartTotalUnits = 0;
+
+      const activeCats = cfg.advisorCartCats.filter(c => allCats.includes(c));
+      // احسب الإجمالي لكل العناصر الموجودة في السلة
+      Object.entries(itemsObj).forEach(([key, rawCnt]) => {
+        const cnt = Math.max(0, parseInt(rawCnt, 10) || 0);
+        if (cnt <= 0) return;
+        const [cat, typeId] = key.split('||');
+        const catTypes = getCategoryTaskTypes(cat);
+        const tp = catTypes.find(x => x.id === typeId) || catTypes[0];
+        if (!tp) return;
+        const cb = bench.categories[cat] || {};
+        const tb = (cb.byType && cb.byType[tp.id]) ? cb.byType[tp.id] : { avgTaskMinutes: tp.defaultEstMinutes || 60 };
+        const uMin = Math.max(5, Math.round(Number(tb.avgTaskMinutes) || Number(tp.defaultEstMinutes) || 60));
+        cartTotalMin += (cnt * uMin);
+        cartTotalUnits += cnt;
+      });
+
+      const pct = cartBudgetMin > 0 ? Math.round((cartTotalMin / cartBudgetMin) * 100) : (cartTotalMin > 0 ? 100 : 0);
+      const remMin = Math.max(0, cartBudgetMin - cartTotalMin);
+      const overMin = Math.max(0, cartTotalMin - cartBudgetMin);
+      const barW = Math.min(100, pct);
+
+      let barBg = 'linear-gradient(90deg, #6366f1, #8b5cf6)';
+      let statusBadge = `<span class="chip" style="font-size:0.74rem; font-weight:800;">⏳ متبقي ${fmtMinutesAr(remMin)}</span>`;
+      if (pct >= 90 && pct <= 100 && cartTotalUnits > 0) {
+        barBg = 'linear-gradient(90deg, #10b981, #059669)';
+        statusBadge = '<span class="chip done" style="font-size:0.74rem; font-weight:900;">✅ ممتاز! وصلت للنسبة المثالية (~100%)</span>';
+      } else if (pct > 100) {
+        barBg = 'linear-gradient(90deg, #f59e0b, #ef4444)';
+        statusBadge = `<span class="chip" style="background:var(--red-light); color:var(--red-ink); font-size:0.74rem; font-weight:900;">⚠️ فوق السقف بـ ${fmtMinutesAr(overMin)}</span>`;
+      }
+
+      const catChipsHtml = allCats.map(cat => {
+        const isSel = activeCats.includes(cat);
+        const safeCatJs = hbEsc(cat.replace(/'/g, "\\'"));
+        return `<button type="button" onclick="toggleAdvisorCartCategory('${safeCatJs}')" style="border:1.5px solid ${isSel ? 'var(--accent)' : 'var(--border)'}; background:${isSel ? 'rgba(91,91,240,0.14)' : 'var(--surface)'}; color:${isSel ? 'var(--accent-ink)' : 'var(--muted)'}; border-radius:999px; padding:5px 12px; font-size:0.78rem; font-weight:800; cursor:pointer;">${getTaskCategoryEmoji(cat)} ${hbEsc(cat)} ${isSel ? '✓' : '+'}</button>`;
+      }).join('');
+
+      const catCardsHtml = activeCats.length === 0
+        ? `<div style="background:var(--surface-2); border:1.5px dashed var(--border); border-radius:14px; padding:22px 16px; text-align:center;">
+             <div style="font-size:1.8rem; margin-bottom:6px;">🛒</div>
+             <div style="font-weight:900; font-size:0.92rem; margin-bottom:4px;">اختر تصنيفاً أو أكثر من الأعلى لفتح قائمة الوحدات</div>
+             <p class="hint" style="margin:0; font-size:0.8rem;">بعدها اضغط «+» جنب أي نوع مهمة (دروس، QBank، OSCE...) وشاهد النسبة والزمن المتبقي يتحدثان لحظياً.</p>
+           </div>`
+        : activeCats.map(cat => {
+            const catTypes = getCategoryTaskTypes(cat);
+            const cb = bench.categories[cat] || {};
+            const safeCatJs = hbEsc(cat.replace(/'/g, "\\'"));
+            return `
+              <div class="cat-studio-card" style="margin-bottom:10px; padding:12px 14px;">
+                <div style="font-weight:900; font-size:0.95rem; margin-bottom:9px; display:flex; align-items:center; gap:6px;">
+                  <span>${getTaskCategoryEmoji(cat)}</span><span>${hbEsc(cat)}</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:7px;">
+                  ${catTypes.map(tp => {
+                    const tb = (cb.byType && cb.byType[tp.id]) ? cb.byType[tp.id] : { avgTaskMinutes: tp.defaultEstMinutes || 60 };
+                    const uMin = Math.max(5, Math.round(Number(tb.avgTaskMinutes) || Number(tp.defaultEstMinutes) || 60));
+                    const key = cat + '||' + tp.id;
+                    const cnt = Math.max(0, parseInt(itemsObj[key], 10) || 0);
+                    const safeTpJs = hbEsc(String(tp.id).replace(/'/g, "\\'"));
+                    return `
+                      <div style="background:var(--surface-2); border:1px solid ${cnt > 0 ? 'var(--accent)' : 'var(--border)'}; border-radius:12px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                          <div style="font-weight:900; font-size:0.88rem;">${tp.emoji || '📖'} ${hbEsc(tp.name)}</div>
+                          <div class="hint" style="font-size:0.74rem;">زمن الوحدة: <strong>${fmtMinutesAr(uMin)}</strong> ${cnt > 0 ? `• الإجمالي: <strong style="color:var(--accent-ink);">${fmtMinutesAr(cnt * uMin)}</strong>` : ''}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          <button type="button" class="btn btn-outline btn-sm" style="width:32px; height:32px; padding:0; font-size:1rem; font-weight:900;" onclick="advisorCartStepItem('${safeCatJs}', '${safeTpJs}', -1)" ${cnt === 0 ? 'disabled' : ''}>−</button>
+                          <span style="min-width:26px; text-align:center; font-weight:900; font-size:1rem; color:${cnt > 0 ? 'var(--accent-ink)' : 'var(--muted)'};">${cnt}</span>
+                          <button type="button" class="btn btn-primary btn-sm" style="padding:5px 11px; font-weight:900;" onclick="advisorCartStepItem('${safeCatJs}', '${safeTpJs}', 1)">+ إضافة</button>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('');
+
+      const targetTier = cfg.advisorCartTargetTier === 'bonus' ? 'bonus' : 'must';
+
+      return `
+        <div style="background:var(--surface); border:1.5px solid rgba(99,102,241,0.4); border-radius:16px; padding:14px 16px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span style="font-weight:900; font-size:0.9rem;">🛒 ميزان سلة التسوق: <strong>${fmtMinutesAr(cartTotalMin)}</strong> من أصل <strong>${fmtMinutesAr(cartBudgetMin)}</strong></span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-weight:900; font-size:0.9rem; color:${pct > 100 ? 'var(--red)' : (pct >= 90 ? 'var(--green)' : 'var(--accent-ink)')};">${pct}%</span>
+              ${statusBadge}
+            </div>
+          </div>
+          <div class="thermometer-stacked-track" style="margin-bottom:8px;">
+            <div style="height:100%; width:${barW}%; background:${barBg}; border-radius:999px; transition:width 0.22s ease;"></div>
+          </div>
+          <div class="hint" style="font-size:0.75rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>📦 إجمالي الوحدات المختارة: <strong>${cartTotalUnits}</strong></span>
+            <span>⏳ المتبقي في السقف: <strong>${fmtMinutesAr(remMin)}</strong></span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div style="font-weight:900; font-size:0.84rem; margin-bottom:7px;">① اختر المواد/التصنيفات للتسوق منها:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">${catChipsHtml}</div>
+        </div>
+
+        <div style="margin-bottom:14px;">${catCardsHtml}</div>
+
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; font-weight:800; color:var(--muted);">إضافة المهام في:</span>
+            <button type="button" class="btn btn-sm ${targetTier === 'must' ? 'btn-primary' : 'btn-outline'}" style="font-size:0.74rem;" onclick="setAdvisorCartTargetTier('must')">🛡️ المهام الأساسية (MUST)</button>
+            <button type="button" class="btn btn-sm ${targetTier === 'bonus' ? 'btn-success' : 'btn-outline'}" style="font-size:0.74rem;" onclick="setAdvisorCartTargetTier('bonus')">🌿 لو أسعفني الزمن</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${cartTotalUnits > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="clearAdvisorCart()">🗑️ إفراغ السلة</button>` : ''}
+            <button type="button" class="btn btn-success" style="font-weight:900; padding:9px 16px;" onclick="adoptAdvisorCartToWeek()" ${cartTotalUnits === 0 ? 'disabled' : ''}>
+              ✅ اعتماد الخطة وإضافة (${cartTotalUnits}) مهمة
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function buildAdvisorStudioHtmlContent() {
       const cfg = ensurePlanningAnalyticsConfig();
       const sysToday = getSystemTodayYMD();
@@ -25094,7 +25699,17 @@ ${plan.leftoverSurplusMin >= 15 ? `
           </div>
 
           <!-- الخطوة 2: اختيار التصنيفات وتوزيع أنواع المهام بداخلها (Ratio حزم حقيقي أو % زمن) -->
-          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px;">
+                    <!-- شريط اختيار طريقة التخطيط في المستشار الذكي: النسب/Ratio مقابل 🛒 سلة التسوق -->
+          <div style="display:flex; gap:8px; margin-bottom:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:6px;">
+            <button type="button" onclick="setAdvisorPlanningMode('ratio_pct')" style="flex:1; border:none; border-radius:10px; padding:9px 12px; font-family:inherit; font-size:0.84rem; font-weight:900; cursor:pointer; background:${!isCartPlanMode ? 'linear-gradient(135deg, #5b5bf0, #7c3aed)' : 'transparent'}; color:${!isCartPlanMode ? '#fff' : 'var(--muted)'};">
+              ⚖️ التوزيع بالنسب (%) أو الـ Ratio
+            </button>
+            <button type="button" onclick="setAdvisorPlanningMode('cart')" style="flex:1; border:none; border-radius:10px; padding:9px 12px; font-family:inherit; font-size:0.84rem; font-weight:900; cursor:pointer; background:${isCartPlanMode ? 'linear-gradient(135deg, #10b981, #059669)' : 'transparent'}; color:${isCartPlanMode ? '#fff' : 'var(--muted)'};">
+              🛒 سلة التسوق (اختيار وحدات مباشر)
+            </button>
+          </div>
+          ${isCartPlanMode ? buildAdvisorCartModeHtml(budget, bench, allCats, subtractExisting, alreadyPlannedAllMin) : `
+<div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <span style="font-weight:900; font-size:0.88rem;">② اختر التصنيفات وأنواع المهام المستهدفة داخل كل تصنيف:</span>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -25237,6 +25852,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
             ${recommendationsHtml}
           </div>
         </div>
+      `} 
       `;
     }
 
@@ -29411,7 +30027,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
       icon: '🔄',
       items: [
         { key: 'habits_must',      icon: '🛡️', label: 'مهما كان اليوم (MUST)', tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('habits', document.querySelector('.tab2-subnav-btn[onclick*="habits"]')); if (typeof switchHabitsPriorityTab === 'function') switchHabitsPriorityTab('must'); } },
-        { key: 'habits_elevation', icon: '✨', label: 'العلو في منازل الجنة',   tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('habits', document.querySelector('.tab2-subnav-btn[onclick*="habits"]')); if (typeof switchHabitsPriorityTab === 'function') switchHabitsPriorityTab('elevation'); } }
+        { key: 'habits_elevation', icon: '✨', label: 'العلو في منازل الجنة',   tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('habits', document.querySelector('.tab2-subnav-btn[onclick*="habits"]')); if (typeof switchHabitsPriorityTab === 'function') switchHabitsPriorityTab('elevation'); } },
+        { key: 'habits_bonus',     icon: '🌟', label: 'عادات Bonus',            tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('habits', document.querySelector('.tab2-subnav-btn[onclick*="habits"]')); if (typeof switchHabitsPriorityTab === 'function') switchHabitsPriorityTab('bonus'); } }
       ]
     },
     branch_vault: {
