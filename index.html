@@ -4403,7 +4403,7 @@
     }
     #foxHubMizanBtn {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 38px);
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
       right: 14px;
       z-index: 35;
       display: inline-flex;
@@ -4411,15 +4411,99 @@
       gap: 6px;
       padding: 7px 12px;
       border-radius: 999px;
-      border: 1.5px solid rgba(200, 162, 82, 0.85);
-      background: linear-gradient(135deg, rgba(17, 75, 54, 0.94), rgba(25, 95, 69, 0.94));
+      border: 1.5px solid rgba(200, 162, 82, 0.78);
+      background: linear-gradient(135deg, rgba(17, 75, 54, 0.92), rgba(25, 95, 69, 0.92));
       color: #faf7f0;
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+    #foxHubMizanBtn:hover { transform: translateY(-1.5px); }
+
+    /* بطاقة تاريخ بداية التغيير + السهم المرسوم + عداد الأيام في الزاوية العليا اليسرى */
+    #foxHubChangeJourneyBox {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      left: 14px;
+      z-index: 34;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      pointer-events: auto;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      max-width: 175px;
+    }
+    .fox-journey-start-card {
+      background: linear-gradient(135deg, rgba(24, 18, 52, 0.86), rgba(38, 28, 76, 0.84));
+      border: 1px solid rgba(196, 181, 253, 0.34);
+      border-radius: 14px;
+      padding: 6px 11px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .fox-journey-title {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #c4b5fd;
+      letter-spacing: 0.15px;
+      margin-bottom: 1px;
+    }
+    .fox-journey-date {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #f5f3ff;
+      direction: ltr;
+      display: inline-block;
+    }
+    .fox-journey-arrow-wrap {
+      padding-left: 24px;
+      margin: -2px 0 -3px 0;
+      line-height: 0;
+      pointer-events: none;
+    }
+    .fox-journey-days-box {
+      margin-left: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(139, 92, 246, 0.16));
+      border: 1px solid rgba(110, 231, 183, 0.38);
+      border-radius: 14px;
+      padding: 5px 12px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .fox-journey-days-num {
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #a7f3d0;
+      line-height: 1.1;
+    }
+    .fox-journey-days-lbl {
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+
+    /* إخفاء عناصر الزوايا عند فتح نافذة النية أو مراجعة عادات أمس */
+    body.fox-popups-open #foxHubMizanBtn,
+    body.fox-popups-open #foxHubChangeJourneyBox,
+    body.fox-popups-open #fbSyncFab,
+    body.fox-popups-open #fbUnsyncedTopBadge {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
     }
 
     .header-niyyah-btn:hover {
@@ -6868,9 +6952,13 @@ textarea:focus {
         <button type="button" id="btnRulesSub_fresh_start" class="stats-subnav-btn" onclick="switchRulesSubView('fresh_start')">
           🌅 بداية جديدة
         </button>
+        <button type="button" id="btnRulesSub_exceptional_start" class="stats-subnav-btn" style="display:none; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,165,233,0.14)); border-color:rgba(16,185,129,0.45); color:var(--green-ink);" onclick="switchRulesSubView('exceptional_start')">
+          🌟 بداية استثنائية
+        </button>
       </div>
 
       <div id="rulesFreshStartView" style="display:none;"></div>
+      <div id="rulesExceptionalStartView" style="display:none;"></div>
 
       <div id="rulesMainView">
       <!-- البطاقة الموحدة الوحيدة للقوانين (بنفس تصميم وألوان بطاقة القوانين المميزة) -->
@@ -7118,6 +7206,9 @@ textarea:focus {
         <button type="button" id="btnStatsSub_badges" class="stats-subnav-btn" onclick="switchStatsSubView('badges')">
           🏅 الأوسمة والألقاب
         </button>
+        <button type="button" id="btnStatsSub_notifications" class="stats-subnav-btn" onclick="switchStatsSubView('notifications')">
+          🔔 الإشعارات
+        </button>
       </div>
 
       <!-- الشاشة الفرعية: بوصلة التخطيط الذكي وخريطة المنهج -->
@@ -7128,6 +7219,9 @@ textarea:focus {
 
       <!-- الشاشة الفرعية الجديدة: الأوسمة والتحديات والخبرة والألقاب -->
       <div id="statsBadgesAndRanksView" style="display:none;"></div>
+
+      <!-- الشاشة الفرعية: إعدادات الإشعارات -->
+      <div id="statsNotificationsView" style="display:none;"></div>
 
       <!-- 1. الشاشة الافتراضية: الإحصائيات العامة (General Overview) -->
       <div id="statsGeneralView">
@@ -15325,22 +15419,27 @@ textarea:focus {
       const compassView = document.getElementById('statsPlanningCompassView');
       const challengesView = document.getElementById('statsChallengesView');
       const badgesView = document.getElementById('statsBadgesAndRanksView');
+      const notifView = document.getElementById('statsNotificationsView');
       const btnGen = document.getElementById('btnStatsSub_general');
       const btnComp = document.getElementById('btnStatsSub_compass');
       const btnChal = document.getElementById('btnStatsSub_challenges');
       const btnBadges = document.getElementById('btnStatsSub_badges');
-      const subMode = (state.statsSubView === 'compass' || state.statsSubView === 'badges' || state.statsSubView === 'challenges') ? state.statsSubView : 'general';
+      const btnNotif = document.getElementById('btnStatsSub_notifications');
+      const subMode = (state.statsSubView === 'compass' || state.statsSubView === 'badges' || state.statsSubView === 'challenges' || state.statsSubView === 'notifications') ? state.statsSubView : 'general';
       if (btnGen) btnGen.classList.toggle('active', subMode === 'general');
       if (btnComp) btnComp.classList.toggle('active', subMode === 'compass');
       if (btnChal) btnChal.classList.toggle('active', subMode === 'challenges');
       if (btnBadges) btnBadges.classList.toggle('active', subMode === 'badges');
+      if (btnNotif) btnNotif.classList.toggle('active', subMode === 'notifications');
       try { renderPlanningCompassAnalytics(); } catch (e) { console.error(e); }
       try { if (typeof renderDisciplineChallengesView === 'function') renderDisciplineChallengesView(); } catch (e) { console.error(e); }
       try { if (typeof renderBadgesAndRanksView === 'function') renderBadgesAndRanksView(); } catch (e) { console.error(e); }
+      try { if (typeof renderStatsNotificationsView === 'function') renderStatsNotificationsView(); } catch (e) { console.error(e); }
       if (subMode === 'compass') {
         if (compassView) compassView.style.display = 'block';
         if (challengesView) challengesView.style.display = 'none';
         if (badgesView) badgesView.style.display = 'none';
+        if (notifView) notifView.style.display = 'none';
         if (generalView) generalView.style.display = 'none';
         if (detailView) detailView.style.display = 'none';
         return;
@@ -15348,6 +15447,7 @@ textarea:focus {
         if (challengesView) challengesView.style.display = 'block';
         if (compassView) compassView.style.display = 'none';
         if (badgesView) badgesView.style.display = 'none';
+        if (notifView) notifView.style.display = 'none';
         if (generalView) generalView.style.display = 'none';
         if (detailView) detailView.style.display = 'none';
         return;
@@ -15355,6 +15455,15 @@ textarea:focus {
         if (badgesView) badgesView.style.display = 'block';
         if (compassView) compassView.style.display = 'none';
         if (challengesView) challengesView.style.display = 'none';
+        if (notifView) notifView.style.display = 'none';
+        if (generalView) generalView.style.display = 'none';
+        if (detailView) detailView.style.display = 'none';
+        return;
+      } else if (subMode === 'notifications') {
+        if (notifView) notifView.style.display = 'block';
+        if (compassView) compassView.style.display = 'none';
+        if (challengesView) challengesView.style.display = 'none';
+        if (badgesView) badgesView.style.display = 'none';
         if (generalView) generalView.style.display = 'none';
         if (detailView) detailView.style.display = 'none';
         return;
@@ -15362,6 +15471,7 @@ textarea:focus {
         if (compassView) compassView.style.display = 'none';
         if (challengesView) challengesView.style.display = 'none';
         if (badgesView) badgesView.style.display = 'none';
+        if (notifView) notifView.style.display = 'none';
       }
 
       renderRulesAndFastingStats();
@@ -25931,7 +26041,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   // ---------- المفاتيح التي تتم مزامنتها (الباقي خاص بكل جهاز: واجهة، مؤقتات، تنبيهات...) ----------
   const SHARED_KEYS = [
-    'startDate', 'habits', 'logs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'trueCleanLaunchDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
+    'startDate', 'habits', 'logs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
     'fastingPenalties', 'specialGrandReward', 'treeAndShield', 'weeklyHabitHp',
     'weeklyHabitHpResetSunday', 'lastHpAuditDate', 'hpWeekHistory', 'emergencyDays',
     'disciplineStage', 'disciplineStageAck', 'monthlyJackpot', 'studyTasks', 'habitsV2',
@@ -27483,30 +27593,36 @@ ${plan.leftoverSurplusMin >= 15 ? `
     // [NEW MODULE] 1. بداية جديدة (داخل تاب القوانين) — تصفير آمن بلا مساس بالإحصائيات أو عداد الأمل
     // ============================================================
     function switchRulesSubView(subKey) {
-      state.rulesSubView = (subKey === 'fresh_start') ? 'fresh_start' : 'main';
+      const canShowEx = !state.exceptionalStartDone;
+      state.rulesSubView = (subKey === 'fresh_start') ? 'fresh_start' : ((subKey === 'exceptional_start' && canShowEx) ? 'exceptional_start' : 'main');
       saveState();
       renderRulesSubView();
     }
 
     function renderRulesSubView() {
+      const canShowEx = !state.exceptionalStartDone;
       const mainView = document.getElementById('rulesMainView');
       const freshView = document.getElementById('rulesFreshStartView');
+      const exView = document.getElementById('rulesExceptionalStartView');
       const btnMain = document.getElementById('btnRulesSub_main');
       const btnFresh = document.getElementById('btnRulesSub_fresh_start');
-      const mode = state.rulesSubView === 'fresh_start' ? 'fresh_start' : 'main';
+      const btnEx = document.getElementById('btnRulesSub_exceptional_start');
+      const mode = (state.rulesSubView === 'fresh_start') ? 'fresh_start' : ((state.rulesSubView === 'exceptional_start' && canShowEx) ? 'exceptional_start' : 'main');
+      if (btnEx) btnEx.style.display = canShowEx ? 'inline-flex' : 'none';
       if (btnMain) btnMain.classList.toggle('active', mode === 'main');
       if (btnFresh) btnFresh.classList.toggle('active', mode === 'fresh_start');
+      if (btnEx) btnEx.classList.toggle('active', mode === 'exceptional_start');
       if (mainView) mainView.style.display = mode === 'main' ? 'block' : 'none';
       if (freshView) freshView.style.display = mode === 'fresh_start' ? 'block' : 'none';
+      if (exView) exView.style.display = (mode === 'exceptional_start' && canShowEx) ? 'block' : 'none';
       renderFreshStartTabView();
+      renderExceptionalStartTabView();
     }
 
     function renderFreshStartTabView() {
       const box = document.getElementById('rulesFreshStartView');
       if (!box) return;
       const usedCount = Math.max(0, Number(state.freshStartCount) || 0);
-      const isCleanLaunchNext = !state.trueCleanLaunchDone;
-      const isFreeNext = isCleanLaunchNext;
       const activePenaltiesCount = (state.fastingPenalties || []).filter(p => p && !p.completed && p.status !== 'completed' && p.status !== 'forgiven_fresh_start').length;
       const curSun = getWeekSundayYMD(getSystemTodayYMD());
       const curWeekTasksCount = (state.studyTasks || []).filter(t => t && t.weekSunday === curSun).length;
@@ -27522,8 +27638,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
                 إذا تعقّد الوضع وتراكمت الإخفاقات وأردت فتح صفحة بيضاء نظيفة بدون فقدان تاريخك أو إعداداتك، يمكنك تفعيل «بداية جديدة».
               </p>
             </div>
-            <span class="chip ${isFreeNext ? 'done' : ''}" style="font-size:0.78rem; font-weight:900; ${!isFreeNext ? 'background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.35);' : ''}">
-              ${isCleanLaunchNext ? '✨ البداية الحقيقية (مجانية — تُصفّر الإحصائيات والعداد إلى 0)' : `🌙 البداية الجديدة القادمة (#${usedCount + 1}) توجب عقوبة صيام + تذكيرات الإثنين والخميس`}
+            <span class="chip" style="font-size:0.78rem; font-weight:900; background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.35);">
+              🌙 البداية الجديدة القادمة (#${usedCount + 1}) توجب عقوبة صيام + تذكيرات الإثنين والخميس
             </span>
           </div>
 
@@ -27536,7 +27652,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
                 <li>تصفير نقاط الخبرة (XP) والرجوع للمستوى الأول (Lv 1) وإرجاع الـ HP إلى 100.</li>
                 <li>إلغاء العقوبات النشطة حالياً (${activePenaltiesCount}) مع إبقائها في السجل التاريخي.</li>
                 <li>حذف مهام الأسبوع الحالي فقط (${curWeekTasksCount} مهمة).</li>
-                <li><strong>${isCleanLaunchNext ? 'هذه هي البداية الحقيقية المجانية: تُصفّر الإحصائيات السابقة وعداد البدايات الجديدة إلى 0 (لمرة واحدة فقط)، ومن بعدها كل بداية جديدة تُحفظ إحصائياتها وتوجب عقوبة صيام!' : 'تُؤرشف إحصائيات فترتك الحالية في سجل الفترات، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!'}</strong></li>
+                <li><strong>تُؤرشف إحصائيات فترتك الحالية في سجل الفترات، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!</strong></li>
               </ul>
             </div>
 
@@ -27561,6 +27677,166 @@ ${plan.leftoverSurplusMin >= 15 ? `
           </div>
         </div>
       `;
+    }
+
+    function renderExceptionalStartTabView() {
+      const box = document.getElementById('rulesExceptionalStartView');
+      const btnEx = document.getElementById('btnRulesSub_exceptional_start');
+      if (btnEx) btnEx.style.display = state.exceptionalStartDone ? 'none' : 'inline-flex';
+      if (!box) return;
+      if (state.exceptionalStartDone) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `
+        <div class="card" style="border:1.5px solid rgba(16,185,129,0.5); background:linear-gradient(145deg, rgba(16,185,129,0.09), rgba(14,165,233,0.07));">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0; font-size:1.18rem; color:var(--green-ink);">🌟 بداية استثنائية (لمرة واحدة فقط)</h3>
+              <p class="hint" style="margin:4px 0 0; line-height:1.65;">
+                إعادة ضبط نظيفة وشاملة تبدأ بعدها بطريقتك الجديدة في المذاكرة مع الحفاظ على عاداتك الدورية وهيكل تصنيفاتك ومناهجك — وتختفي هذه الصفحة تلقائياً بمجرد تنفيذها.
+              </p>
+            </div>
+            <span class="chip done" style="font-size:0.78rem; font-weight:900;">✨ متاحة لمرة واحدة فقط (بلا عقوبة صيام)</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div style="background:var(--surface); border:1px solid rgba(14,165,233,0.35); border-radius:14px; padding:12px;">
+              <div style="font-weight:900; font-size:0.86rem; color:var(--accent-ink); margin-bottom:6px;">🔄 ما سيُصفّر الآن:</div>
+              <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
+                <li>إحصائيات القراية والمستشار الذكي (سجل الساعات والمهام السابقة) لتبدأ بمعدلاتك الجديدة.</li>
+                <li>المتتبع الدائري (فتح تاريخ البداية لتدخل تاريخ التزام جديد) وطاقة الصمود 100 HP.</li>
+                <li>عداد الانضباط وتحدياته + نقاط الخبرة (XP = 0) + نقاط الذهب + جميع الأوسمة والألقاب.</li>
+                <li>عداد الأمل بالكامل (إحصائياته وأيامه ومعاركه وأوسمته) للبدء من الصفر.</li>
+                <li>إلغاء وحذف جميع عقوبات الصيام، وتصفير عداد مخالفات القوانين والتصنيفات إلى 0.</li>
+              </ul>
+            </div>
+
+            <div style="background:var(--surface); border:1px solid rgba(16,185,129,0.4); border-radius:14px; padding:12px;">
+              <div style="font-weight:900; font-size:0.86rem; color:var(--green-ink); margin-bottom:6px;">🛡️ ما سيبقى محفوظاً 100%:</div>
+              <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
+                <li>جميع العادات الدورية (🛡️ MUST، ✨ العلو في منازل الجنة، 🌟 Bonus).</li>
+                <li>هيكل التصنيفات وشجرة المنهج الطبي بالكامل دون أي حذف.</li>
+                <li>القوانين والتصنيفات نفسها وإعدادات الـ Time Blocking والالتزامات.</li>
+                <li>تختفي هذه الصفحة تلقائياً من التطبيق بعد الضغط وتأكيد التنفيذ.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; align-items:center; padding-top:10px; border-top:1px dashed var(--border);">
+            <button type="button" class="btn btn-success" style="font-weight:900; padding:11px 22px; background:linear-gradient(135deg, #10b981, #0d9488); border:none; color:#fff;" onclick="confirmAndTriggerExceptionalStart()">
+              🌟 تنفيذ البداية الاستثنائية الآن
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function executeExceptionalStartReset() {
+      if (state.exceptionalStartDone) return;
+      const sysToday = getSystemTodayYMD();
+      const curSun = getWeekSundayYMD(sysToday);
+
+      state.studyTimeLogs = [];
+      state.planningCalibrationStartDate = sysToday;
+      state.studyTasks = [];
+
+      state.logs = {};
+      state.checkinDays = {};
+      state.weeklyData = {};
+      state.emergencyDays = {};
+      state.startDate = null;
+      state.startDateLocked = false;
+      state.lastHpAuditDate = null;
+      if (typeof ensureHpState === 'function') ensureHpState();
+      state.weeklyHabitHp = 100;
+      state.weeklyHabitHpResetSunday = curSun;
+      state.hpWeekHistory = {};
+
+      (state.habitsV2 || []).forEach(h => {
+        if (!h) return;
+        h.done = false;
+        h.lastDoneDate = null;
+        h.failedTodayDate = null;
+        h.lockedFailedDate = null;
+        h.resolvedPartialDate = null;
+        h.history = {};
+        h.hpDeductedByHopeDates = {};
+        h.bonusHpDates = {};
+        if (Array.isArray(h.subSteps)) {
+          h.subSteps.forEach(s => { if (s) { s.done = false; s.failedDate = null; s.deductedHpToday = 0; } });
+        }
+      });
+
+      state.disciplineChallenges = {
+        completedIds: {},
+        highestUnlockedIndex: 0,
+        activeIndex: 0,
+        failedCount: 0,
+        lastFailedDate: null,
+        lastObservedStreak: 0
+      };
+      state.disciplineDays = {};
+      state.disciplineStage = 1;
+      state.disciplineStageAck = { 1: true, 2: false, 3: false };
+      state.lastStreakResetDate = sysToday;
+      state.lastStreakResetTimestamp = Date.now();
+      state.checkinAfterReset = false;
+      state.habitCheckinAfterReset = false;
+
+      state.goldWallet = { coins: 0, rewardedTotalMinutes: 0, carryMinutes: 0, purchases: [] };
+      state.unclaimedRewards = [];
+      state.achievementsState = { unlocked: {}, highestLevelAck: 1, bestStreakRecorded: 0, filterCat: 'all', filterStatus: 'all' };
+
+      state.hopeCounter = null;
+      if (typeof ensureHopeCounterState === 'function') ensureHopeCounterState();
+      state.hopeDaysAtPeriodStart = 0;
+
+      state.fastingPenalties = [];
+      if (state.rulesData) {
+        state.rulesData.violationLogs = [];
+        if (Array.isArray(state.rulesData.unifiedRules)) {
+          state.rulesData.unifiedRules.forEach(r => { if (r) r.currentStrikeCount = 0; });
+        }
+      }
+
+      state.freshStartHistory = [];
+      state.freshStartCount = 0;
+      state.exceptionalStartDone = true;
+      state.rulesSubView = 'main';
+
+      try {
+        if (typeof evaluateBadgesAndXp === 'function') evaluateBadgesAndXp(false);
+        const curMetrics = (typeof computeUserLiveStatsForBadges === 'function') ? computeUserLiveStatsForBadges() : null;
+        if (curMetrics && typeof curMetrics.rawTotalXp === 'number') {
+          state.xpResetOffset = curMetrics.rawTotalXp;
+        }
+        state.achievementsState.unlocked = {};
+        state.achievementsState.highestLevelAck = 1;
+      } catch (e) {}
+
+      saveState();
+      renderAll();
+      switchRulesSubView('main');
+      try { if (typeof scheduleNotifSync === 'function') scheduleNotifSync(200); } catch (e) {}
+
+      const tab1Btn = document.querySelector('.tab-btn[onclick*="tab1"]');
+      if (typeof switchTab === 'function') switchTab('tab1', tab1Btn);
+      if (typeof showAppToast === 'function') {
+        showAppToast('🌟 تمت البداية الاستثنائية بنجاح! أدخل تاريخ بداية التغيير الجديد في المتتبع الدائري الآن.');
+      }
+      return { exceptionalStartDone: true };
+    }
+
+    function confirmAndTriggerExceptionalStart() {
+      if (state.exceptionalStartDone) return;
+      openAppConfirmDialog(
+        '🌟 تأكيد البداية الاستثنائية (لمرة واحدة)',
+        'هل أنت متأكد من تفعيل «البداية الاستثنائية» الآن؟\n• سيُصفَّر سجل القراية (المستشار الذكي)، المتتبع الدائري، الانضباط والتحديات، الـ XP، الذهب، الأوسمة، عداد الأمل، عقوبات الصيام، ومخالفات القوانين.\n• ستُحفظ جميع عاداتك الدورية وتصنيفاتك وشجرة المنهج بالكامل.\n• ستختفي هذه الصفحة نهائياً بعد التنفيذ.',
+        function() { executeExceptionalStartReset(); },
+        true
+      );
     }
 
     function getCurrentHopeCleanDaysForSnapshot() {
@@ -27604,13 +27880,12 @@ ${plan.leftoverSurplusMin >= 15 ? `
     function executeFreshStartReset() {
       const sysToday = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(sysToday);
-      const isCleanLaunch = !state.trueCleanLaunchDone;
       const curHopeDays = getCurrentHopeCleanDaysForSnapshot();
 
       if (!Array.isArray(state.freshStartHistory)) state.freshStartHistory = [];
 
-      // بعد البداية الحقيقية: نؤرشف إحصائيات الفترة المنتهية قبل التصفير
-      if (!isCleanLaunch) {
+      // نؤرشف إحصائيات الفترة المنتهية قبل التصفير
+      {
         const pStart = state.startDate || state.lastStreakResetDate || sysToday;
         const durationDays = Math.max(1, diffDays(pStart, sysToday) + 1);
         const dMap = (state.disciplineDays && typeof state.disciplineDays === 'object') ? state.disciplineDays : {};
@@ -27664,28 +27939,18 @@ ${plan.leftoverSurplusMin >= 15 ? `
       state.weeklyHabitHp = 100;
       state.weeklyHabitHpResetSunday = curSun;
 
-      if (isCleanLaunch) {
-        // البداية الحقيقية (#5) لمرة واحدة فقط: تصفير الإحصائيات السابقة والعداد إلى 0 (بلا عقوبة)
-        state.fastingPenalties = [];
-        state.hpWeekHistory = {};
-        if (state.rulesData) state.rulesData.violationLogs = [];
-        state.freshStartHistory = [];
-        state.freshStartCount = 0;
-        state.trueCleanLaunchDone = true;
-      } else {
-        // البدايات الجديدة اللاحقة: إلغاء العقوبات النشطة السابقة، الإبقاء على السجل، ثم فرض عقوبة صيام جديدة!
-        if (Array.isArray(state.fastingPenalties)) {
-          state.fastingPenalties.forEach(p => {
-            if (p && !p.completed && p.status !== 'completed' && p.status !== 'forgiven_fresh_start') {
-              p.status = 'forgiven_fresh_start';
-              p.completed = true;
-              p.resolvedAt = sysToday;
-              p.note = 'أُلغيت ضمن بداية جديدة';
-            }
-          });
-        }
-        state.freshStartCount = (Number(state.freshStartCount) || 0) + 1;
+      // إلغاء العقوبات النشطة السابقة، الإبقاء على السجل، ثم فرض عقوبة صيام جديدة!
+      if (Array.isArray(state.fastingPenalties)) {
+        state.fastingPenalties.forEach(p => {
+          if (p && !p.completed && p.status !== 'completed' && p.status !== 'forgiven_fresh_start') {
+            p.status = 'forgiven_fresh_start';
+            p.completed = true;
+            p.resolvedAt = sysToday;
+            p.note = 'أُلغيت ضمن بداية جديدة';
+          }
+        });
       }
+      state.freshStartCount = (Number(state.freshStartCount) || 0) + 1;
 
       state.studyTasks = (state.studyTasks || []).filter(t => !t || t.weekSunday !== curSun);
 
@@ -27699,8 +27964,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
         if (ach) ach.highestLevelAck = 1;
       } catch (e) {}
 
-      const hasPenalty = !isCleanLaunch;
-      if (hasPenalty && typeof ensureFastingPenaltyRecord === 'function') {
+      if (typeof ensureFastingPenaltyRecord === 'function') {
         ensureFastingPenaltyRecord(curSun, `تفعيل زر «بداية جديدة» (المرة رقم ${state.freshStartCount})`);
       }
 
@@ -27711,22 +27975,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
       const tab1Btn = document.querySelector('.tab-btn[onclick*="tab1"]');
       if (typeof switchTab === 'function') switchTab('tab1', tab1Btn);
       if (typeof showAppToast === 'function') {
-        showAppToast(isCleanLaunch
-          ? '✨ تمت البداية الحقيقية المجانية! تم تصفير الإحصائيات وعداد البدايات الجديدة إلى 0 — حدد تاريخ بدايتك الآن!'
-          : `🌅 تم تفعيل «بداية جديدة» (#${state.freshStartCount}) وأرشفة فترتك السابقة مع فرض عقوبة صيام (الإثنين/الخميس)!`
-        );
+        showAppToast(`🌅 تم تفعيل «بداية جديدة» (#${state.freshStartCount}) وأرشفة فترتك السابقة مع فرض عقوبة صيام (الإثنين/الخميس)!`);
       }
-      return { freshStartCount: state.freshStartCount, hasPenalty, isCleanLaunch };
+      return { freshStartCount: state.freshStartCount, hasPenalty: true };
     }
 
     function confirmAndTriggerFreshStart() {
-      const isCleanLaunchNext = !state.trueCleanLaunchDone;
       const nextNum = (Number(state.freshStartCount) || 0) + 1;
-      const penText = isCleanLaunchNext
-        ? '✨ هذه هي «البداية الحقيقية» المجانية (المرة 5): ستُصفّر الإحصائيات السابقة وعداد البدايات الجديدة إلى 0 بلا عقوبة صيام، ومن بعدها كل بداية جديدة توجب عقوبة صيام وتُحفظ إحصائياتها.'
-        : `⚠️ تنبيه: هذه هي البداية الجديدة رقم (${nextNum}) — ستُؤرشف فترتك الحالية في الإحصائيات، وتُلغى العقوبات السابقة، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!`;
+      const penText = `⚠️ تنبيه: هذه هي البداية الجديدة رقم (${nextNum}) — ستُؤرشف فترتك الحالية في الإحصائيات، وتُلغى العقوبات السابقة، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!`;
       openAppConfirmDialog(
-        isCleanLaunchNext ? '✨ تأكيد البداية الحقيقية النظيفة' : '🌅 تأكيد تفعيل «بداية جديدة»',
+        '🌅 تأكيد تفعيل «بداية جديدة»',
         `هل أنت متأكد من بدء صفحة جديدة؟\n${penText}\n• ستبقى التصنيفات والوسيط وبلوكات الوقت ومهام الأسبوع القادم وعداد الأمل محفوظة بالكامل.`,
         function() { executeFreshStartReset(); },
         true
@@ -28888,7 +29146,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
   }
 </style>
 
-<button id="hbNotifFab" type="button" onclick="openHbNotifModal()">🔔 إشعارات</button>
+<!-- أُزيل زر الإشعارات العائم ونُقل إلى تبويب الإحصائيات -->
 
 <div id="hbNotifModal" onclick="if(event.target===this) closeHbNotifModal()">
   <div class="hb-notif-box">
@@ -28963,17 +29221,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
   }
 
   function updateNotifFab() {
-    const fab = document.getElementById('hbNotifFab');
-    if (!fab) return;
-    const cfg = getNotifCfg();
-    const isNative = !!getNativeLN();
-    if (!cfg.enabled) {
-      fab.className = '';
-      fab.textContent = '🔕 إشعارات';
-    } else {
-      fab.className = 'active';
-      fab.textContent = isNative ? '🔔 إشعارات (APK)' : '🔔 إشعارات';
-    }
+    if (typeof window.renderStatsNotificationsView === 'function') window.renderStatsNotificationsView();
   }
 
   async function ensurePermission(interactive) {
@@ -29389,6 +29637,75 @@ ${plan.leftoverSurplusMin >= 15 ? `
     document.getElementById('hbNotifModal').style.display = 'none';
   };
 
+  window.renderStatsNotificationsView = function() {
+    const box = document.getElementById('statsNotificationsView');
+    if (!box) return;
+    const cfg = getNotifCfg();
+    const isNative = !!getNativeLN();
+    const envMsg = isNative
+      ? '✅ تعمل الآن داخل تطبيق الأندرويد (APK) — الإشعارات المحلية تعمل أوفلاين وحتى لو التطبيق مقفول!'
+      : '🌐 تعمل حالياً عبر المتصفح — الإشعارات تعمل طول ما التطبيق مفتوح أو في الخلفية القريبة (لإشعارات والتطبيق مقفول استخدم نسخة الـ APK).';
+    box.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 6px;">🔔 نظام الإشعارات (أندرويد + متصفح)</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin:0 0 14px; line-height:1.6;">${envMsg}</p>
+        <label class="hb-notif-row">
+          <span>✅ تفعيل نظام الإشعارات</span>
+          <input type="checkbox" id="statsNotifEnabledChk" ${cfg.enabled ? 'checked' : ''} />
+        </label>
+        <label class="hb-notif-row">
+          <span>⏳ عداد «فقط ابدأ» (إشعار انتهاء الـ 10 دقايق والمراحل)</span>
+          <input type="checkbox" id="statsNotifSandChk" ${cfg.sand ? 'checked' : ''} />
+        </label>
+        <label class="hb-notif-row">
+          <span>🪙 عداد الذهب (شريط متابعة شغال + تنبيه كل ساعة)</span>
+          <input type="checkbox" id="statsNotifGoldChk" ${cfg.gold ? 'checked' : ''} />
+        </label>
+        <label class="hb-notif-row">
+          <span>🧱 بداية كل بلوك زمني مع مهامه</span>
+          <input type="checkbox" id="statsNotifBlocksChk" ${cfg.blocks ? 'checked' : ''} />
+        </label>
+        <label class="hb-notif-row">
+          <span>⏰ التذكيرات (بداية اليوم 7 ص + قبل ساعتين + لحظة الموعد)</span>
+          <input type="checkbox" id="statsNotifRemindersChk" ${cfg.reminders ? 'checked' : ''} />
+        </label>
+        <label class="hb-notif-row">
+          <span>🌙 حراسة الانضباط (تنبيه الـ 80% + الحصص الثابتة + الصيام)</span>
+          <input type="checkbox" id="statsNotifDisciplineChk" ${cfg.discipline ? 'checked' : ''} />
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveStatsNotifSettings()">💾 حفظ وتفعيل الإشعارات</button>
+          <button type="button" class="btn btn-outline" onclick="sendHbTestNotification()">🔔 تجربة إشعار</button>
+        </div>
+      </div>
+    `;
+  };
+
+  window.saveStatsNotifSettings = async function() {
+    const cfg = {
+      enabled: !!document.getElementById('statsNotifEnabledChk')?.checked,
+      sand: !!document.getElementById('statsNotifSandChk')?.checked,
+      gold: !!document.getElementById('statsNotifGoldChk')?.checked,
+      blocks: !!document.getElementById('statsNotifBlocksChk')?.checked,
+      reminders: !!document.getElementById('statsNotifRemindersChk')?.checked,
+      discipline: !!document.getElementById('statsNotifDisciplineChk')?.checked
+    };
+    saveNotifCfg(cfg);
+    if (cfg.enabled) {
+      const ok = await ensurePermission(true);
+      if (ok) {
+        await syncAllNotifications(true);
+        if (typeof showAppToast === 'function') showAppToast('🔔 تم تفعيل وجدولة إشعارات Habitico بنجاح!');
+      } else if (typeof showAppToast === 'function') {
+        showAppToast('⚠️ الرجاء السماح بصلاحية الإشعارات من إعدادات الجهاز.');
+      }
+    } else {
+      await syncAllNotifications(true);
+      if (typeof showAppToast === 'function') showAppToast('🔕 تم إيقاف الإشعارات.');
+    }
+    renderStatsNotificationsView();
+  };
+
   window.saveHbNotifSettings = async function() {
     const cfg = {
       enabled: !!document.getElementById('hbNotifEnabledChk').checked,
@@ -29400,6 +29717,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     };
     saveNotifCfg(cfg);
     closeHbNotifModal();
+    if (typeof renderStatsNotificationsView === 'function') renderStatsNotificationsView();
     if (cfg.enabled) {
       const ok = await ensurePermission(true);
       if (ok) {
@@ -29652,10 +29970,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
   .fox-orbit-stage {
     position: relative;
     z-index: 3;
-    width: min(98vw, 600px);
-    height: min(98vw, 600px);
-    max-height: 75vh;
-    max-width: 75vh;
+    width: min(94vw, 540px);
+    height: min(94vw, 540px);
+    max-height: 66vh;
+    max-width: 66vh;
+    margin-top: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -29953,8 +30272,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
   }
 
   /* Keep Sync & Notif FABs sleek on the dark Fox Hub too */
-  body.fox-hub-active #fbSyncFab,
-  body.fox-hub-active #hbNotifFab {
+  body.fox-hub-active #fbSyncFab {
     background: rgba(20, 14, 44, 0.78);
     color: #ede9fe;
     border-color: rgba(167, 139, 250, 0.38);
@@ -29964,7 +30282,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
 <div id="foxOrbitalHub" aria-label="الواجهة الرئيسية لـ Habitico">
   <button type="button" id="foxHubMizanBtn" onclick="openMizanPopup()" title="ميزان الذنب والترك وفائدة الاستغفار والتوبة">⚖️ ميزان الذنب والاستغفار</button>
-  <div id="foxHubBreadcrumbBar" style="display:none; position:fixed; top:max(18px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:30; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; width:max-content; max-width:92vw;"></div>
+  <div id="foxHubChangeJourneyBox"></div>
+  <div id="foxHubBreadcrumbBar" style="display:none; position:fixed; top:max(64px, calc(env(safe-area-inset-top, 0px) + 54px)); left:50%; transform:translateX(-50%); z-index:30; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; width:max-content; max-width:92vw;"></div>
 
   <div class="fox-orbit-stage" id="foxOrbitStage">
     <div class="fox-orbit-ring-outer"></div>
@@ -30078,7 +30397,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
         { key: 'stats_general',    icon: '📊', label: 'الإحصائيات العامة', tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('general'); } },
         { key: 'stats_compass',    icon: '🧭', label: 'بوصلة التخطيط',    tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('compass'); } },
         { key: 'stats_challenges', icon: '⚔️', label: 'تحديات الانضباط',  tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('challenges'); } },
-        { key: 'stats_badges',     icon: '🏅', label: 'الأوسمة والألقاب',  tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('badges'); } }
+        { key: 'stats_badges',        icon: '🏅', label: 'الأوسمة والألقاب',  tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('badges'); } },
+        { key: 'stats_notifications', icon: '🔔', label: 'الإشعارات',        tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('notifications'); } }
       ]
     }
   };
@@ -30485,11 +30805,64 @@ ${plan.leftoverSurplusMin >= 15 ? `
     };
   }
 
+  window.renderFoxHubChangeJourney = function() {
+    const box = document.getElementById('foxHubChangeJourneyBox');
+    if (!box || typeof state !== 'object' || !state) return;
+    if (!state.startDate) {
+      box.innerHTML = `
+        <div class="fox-journey-start-card" onclick="launchFoxLeaf({ tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } }, ['root'])" title="اضغط لتحديد تاريخ بداية التغيير في المتتبع الدائري">
+          <div class="fox-journey-title">🌱 تاريخ بداية التغيير</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#fde68a;">اضغط لتحديد التاريخ ↩</div>
+        </div>
+      `;
+      return;
+    }
+    const sysToday = (typeof getSystemTodayYMD === 'function') ? getSystemTodayYMD() : new Date().toISOString().slice(0, 10);
+    const passed = (typeof diffDays === 'function') ? Math.max(0, diffDays(state.startDate, sysToday)) : 0;
+    const daysWord = passed === 1 ? 'يوم واحد' : (passed === 2 ? 'يومان' : (passed >= 3 && passed <= 10 ? passed + ' أيام' : passed + ' يوماً'));
+    box.innerHTML = `
+      <div class="fox-journey-start-card" onclick="launchFoxLeaf({ tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } }, ['root'])" title="تاريخ بداية التغيير المعتمد في المتتبع الدائري">
+        <div class="fox-journey-title">🌱 تاريخ بداية التغيير</div>
+        <div class="fox-journey-date">${state.startDate}</div>
+      </div>
+      <div class="fox-journey-arrow-wrap" aria-hidden="true">
+        <svg width="56" height="30" viewBox="0 0 56 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2 C 6 11, 24 14, 18 22 C 15 26, 26 26, 36 25" stroke="rgba(167, 243, 208, 0.72)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 2.5"/>
+          <path d="M31 20.5 L38 25 L31.5 28.5" stroke="rgba(167, 243, 208, 0.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="fox-journey-days-box" title="عدد الأيام التي مرّت منذ تاريخ بداية التغيير">
+        <span class="fox-journey-days-lbl">مرّ</span>
+        <span class="fox-journey-days-num">${daysWord}</span>
+      </div>
+    `;
+  };
+
+  window.syncFoxHubCornerVisibility = function() {
+    const niyyahOv = document.getElementById('dailyNiyyahPopupOverlay');
+    const hpRevOv = document.getElementById('hpReviewOverlay');
+    const yestOv = document.getElementById('yesterdayDisciplineModalOverlay');
+    const anyPopupOpen = [niyyahOv, hpRevOv, yestOv].some(el => el && el.style && el.style.display === 'flex');
+    document.body.classList.toggle('fox-popups-open', anyPopupOpen);
+  };
+
+  // مراقبة ظهور/إخفاء نوافذ النية ومراجعة عادات أمس تلقائياً
+  try {
+    ['dailyNiyyahPopupOverlay', 'hpReviewOverlay', 'yesterdayDisciplineModalOverlay'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof MutationObserver === 'function') {
+        new MutationObserver(window.syncFoxHubCornerVisibility).observe(el, { attributes: true, attributeFilter: ['style'] });
+      }
+    });
+  } catch (e) {}
+
   const _origRenderAll = window.renderAll;
   if (typeof _origRenderAll === 'function') {
     window.renderAll = function() {
       const r = _origRenderAll.apply(this, arguments);
       syncHubBadges();
+      renderFoxHubChangeJourney();
+      syncFoxHubCornerVisibility();
       return r;
     };
   }
@@ -30507,7 +30880,9 @@ ${plan.leftoverSurplusMin >= 15 ? `
   setupFoxJoystick();
   document.body.classList.add('fox-hub-active');
   syncHubBadges();
-  setTimeout(() => { syncHubBadges(); layoutSatellites(); }, 250);
+  renderFoxHubChangeJourney();
+  syncFoxHubCornerVisibility();
+  setTimeout(() => { syncHubBadges(); renderFoxHubChangeJourney(); syncFoxHubCornerVisibility(); layoutSatellites(); }, 250);
 })();
 </script>
 
