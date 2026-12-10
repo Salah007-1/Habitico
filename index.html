@@ -4408,23 +4408,27 @@
       z-index: 35;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
+      gap: 7px;
+      padding: 8px 14px;
       border-radius: 999px;
-      border: 1.5px solid rgba(200, 162, 82, 0.78);
-      background: linear-gradient(135deg, rgba(17, 75, 54, 0.92), rgba(25, 95, 69, 0.92));
-      color: #faf7f0;
+      border: 1px solid rgba(243, 213, 141, 0.56);
+      background: linear-gradient(145deg, rgba(16, 82, 58, 0.90) 0%, rgba(12, 52, 42, 0.94) 100%);
+      color: #fdf8eb;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(10px);
-      transition: opacity 0.25s ease, transform 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.22), 0 8px 22px rgba(4, 2, 16, 0.45), 0 0 14px rgba(243, 213, 141, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
     }
-    #foxHubMizanBtn:hover { transform: translateY(-1.5px); }
+    #foxHubMizanBtn:hover {
+      transform: translateY(-1.5px);
+      border-color: rgba(243, 213, 141, 0.85);
+    }
 
-    /* بطاقة تاريخ بداية التغيير + السهم المرسوم + عداد الأيام في الزاوية العليا اليسرى */
+    /* بطاقة تاريخ بداية التغيير + السهم المرسوم بخط اليد + عداد الأيام في الزاوية العليا اليسرى */
     #foxHubChangeJourneyBox {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 14px);
@@ -4433,69 +4437,86 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 0;
       pointer-events: auto;
       transition: opacity 0.25s ease, transform 0.2s ease;
-      max-width: 180px;
+      max-width: 192px;
     }
     .fox-journey-start-card {
-      background: linear-gradient(135deg, rgba(24, 18, 52, 0.86), rgba(38, 28, 76, 0.84));
-      border: 1px solid rgba(196, 181, 253, 0.34);
-      border-radius: 14px;
-      padding: 6px 11px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      position: relative;
+      background: linear-gradient(155deg, rgba(42, 28, 86, 0.90) 0%, rgba(19, 13, 44, 0.94) 100%);
+      border: 1px solid rgba(243, 213, 141, 0.38);
+      border-radius: 16px;
+      padding: 8px 15px 9px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.20), 0 10px 26px rgba(5, 2, 18, 0.48), 0 0 20px rgba(139, 92, 246, 0.14);
       cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .fox-journey-start-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(243, 213, 141, 0.65);
     }
     .fox-journey-title {
-      font-size: 0.66rem;
+      font-size: 0.67rem;
       font-weight: 800;
-      color: #c4b5fd;
+      color: #f3d58d;
       letter-spacing: 0.15px;
-      margin-bottom: 1px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
     .fox-journey-date {
-      font-size: 0.82rem;
+      font-size: 0.90rem;
       font-weight: 900;
-      color: #f5f3ff;
+      color: #fffdf7;
       direction: ltr;
       display: inline-block;
+      letter-spacing: 0.65px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 10px rgba(243, 213, 141, 0.25);
     }
     .fox-journey-arrow-wrap {
       display: flex;
       justify-content: center;
-      margin: -2px 0 -2px 0;
+      align-items: center;
+      margin: -1px 0 -3px 0;
       line-height: 0;
       pointer-events: none;
-      filter: drop-shadow(0 2px 6px rgba(110, 231, 183, 0.35));
+      filter: drop-shadow(0 2px 7px rgba(243, 213, 141, 0.30));
     }
     .fox-journey-days-box {
       margin: 0;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(139, 92, 246, 0.16));
-      border: 1px solid rgba(110, 231, 183, 0.38);
-      border-radius: 14px;
-      padding: 5px 12px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      background: linear-gradient(135deg, rgba(16, 95, 70, 0.76) 0%, rgba(24, 18, 56, 0.92) 100%);
+      border: 1.2px solid rgba(110, 231, 183, 0.52);
+      border-radius: 999px;
+      padding: 6px 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.26), 0 8px 22px rgba(4, 18, 16, 0.44), 0 0 18px rgba(52, 211, 153, 0.18);
       display: inline-flex;
       align-items: baseline;
-      gap: 5px;
+      gap: 6px;
     }
     .fox-journey-days-num {
       font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', Georgia, serif;
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       font-weight: 900;
+      background: linear-gradient(135deg, #fef3c7 0%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       color: #a7f3d0;
-      line-height: 1.1;
+      line-height: 1.15;
     }
     .fox-journey-days-lbl {
-      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
-      font-size: 0.78rem;
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', Georgia, serif;
+      font-size: 0.80rem;
       font-weight: 700;
-      color: #e2e8f0;
-      font-style: italic;
+      color: #d1fae5;
     }
 
     /* إخفاء عناصر الزوايا عند فتح نافذة النية أو مراجعة عادات أمس */
@@ -30828,9 +30849,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
         <div class="fox-journey-date">${state.startDate}</div>
       </div>
       <div class="fox-journey-arrow-wrap" aria-hidden="true">
-        <svg width="64" height="38" viewBox="0 0 64 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 2 C 45 9, 17 16, 34 25 C 37 27, 34 30, 32 34" stroke="rgba(167, 243, 208, 0.82)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 2.5"/>
-          <path d="M26 28.5 L32 35.5 L38 28.5" stroke="rgba(167, 243, 208, 0.95)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="68" height="46" viewBox="0 0 72 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="foxHandArrowGrad" x1="36" y1="2" x2="36" y2="45" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f5d78e" stop-opacity="0.96"/>
+              <stop offset="55%" stop-color="#b7e8b5" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#6ee7b7" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <path d="M 35.2 2.2 C 44.5 9.5, 47.8 20.5, 41.2 29.8 C 38.4 33.8, 36.8 37.2, 36.7 41.2 C 36.6 42.1, 35.1 42.1, 35.0 41.1 C 34.7 36.8, 36.5 32.8, 39.2 28.8 C 44.8 20.6, 41.9 10.9, 34.1 3.6 C 33.5 3.0, 34.5 1.7, 35.2 2.2 Z" fill="url(#foxHandArrowGrad)"/>
+          <path d="M 27.2 33.4 C 30.8 35.6, 33.5 38.8, 35.4 43.8 C 35.7 44.6, 36.7 44.6, 37.0 43.8 C 39.0 38.6, 42.1 35.2, 45.6 32.8 C 46.5 32.2, 45.4 30.8, 44.4 31.4 C 41.2 33.5, 38.4 36.5, 36.2 40.3 C 34.2 36.6, 31.5 33.8, 28.4 32.0 C 27.4 31.4, 26.3 32.8, 27.2 33.4 Z" fill="url(#foxHandArrowGrad)"/>
         </svg>
       </div>
       <div class="fox-journey-days-box" title="عدد الأيام التي مرّت منذ تاريخ بداية التغيير">
