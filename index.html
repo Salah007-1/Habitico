@@ -4401,24 +4401,39 @@
       transform: translateY(-1px);
       filter: brightness(1.07);
     }
-    #foxHubMizanBtn {
+    /* تكديس الزاوية العليا اليمنى: ميزان الذنب + بطاقة قاعدة التحسين */
+    #foxHubRightCornerStack {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 14px);
       right: 14px;
       z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      width: min(318px, calc(100vw - 208px));
+      max-width: 325px;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+    #foxHubRightCornerStack > * {
+      pointer-events: auto;
+    }
+    #foxHubMizanBtn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
       border: 1px solid rgba(243, 213, 141, 0.56);
-      background: linear-gradient(145deg, rgba(16, 82, 58, 0.90) 0%, rgba(12, 52, 42, 0.94) 100%);
+      background: linear-gradient(145deg, rgba(16, 82, 58, 0.92) 0%, rgba(12, 52, 42, 0.95) 100%);
       color: #fdf8eb;
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.22), 0 8px 22px rgba(4, 2, 16, 0.45), 0 0 14px rgba(243, 213, 141, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.22), 0 8px 22px rgba(4, 2, 16, 0.45), 0 0 16px rgba(243, 213, 141, 0.14);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
@@ -4428,7 +4443,153 @@
       border-color: rgba(243, 213, 141, 0.85);
     }
 
-    /* بطاقة تاريخ بداية التغيير + السهم المرسوم بخط اليد + عداد الأيام في الزاوية العليا اليسرى */
+    /* بطاقة قاعدة التحسين اليومية أسفل ميزان الذنب */
+    #foxHubDisciplineRuleCard {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(158deg, rgba(36, 24, 74, 0.90) 0%, rgba(17, 11, 40, 0.94) 100%);
+      border: 1px solid rgba(243, 213, 141, 0.26);
+      border-right: 2.5px solid rgba(243, 213, 141, 0.76);
+      border-radius: 16px;
+      padding: 11px 13px 12px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 225, 0.16),
+        0 14px 32px rgba(4, 2, 16, 0.50),
+        0 0 24px rgba(139, 92, 246, 0.12);
+      color: #f3effc;
+      text-align: right;
+      direction: rtl;
+      transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+    #foxHubDisciplineRuleCard:hover {
+      border-color: rgba(243, 213, 141, 0.42);
+    }
+    .fox-rule-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(243, 213, 141, 0.14);
+    }
+    .fox-rule-eyebrow {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: rgba(243, 213, 141, 0.88);
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .fox-rule-toggle-btn {
+      background: rgba(243, 213, 141, 0.10);
+      border: 1px solid rgba(243, 213, 141, 0.22);
+      color: #f3d58d;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.18s ease, transform 0.2s ease;
+    }
+    .fox-rule-toggle-btn:hover {
+      background: rgba(243, 213, 141, 0.22);
+    }
+    #foxHubDisciplineRuleCard.is-collapsed .fox-rule-body {
+      display: none;
+    }
+    #foxHubDisciplineRuleCard.is-collapsed .fox-rule-head {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    #foxHubDisciplineRuleCard.is-collapsed .fox-rule-toggle-btn {
+      transform: rotate(180deg);
+    }
+    .fox-rule-intro {
+      font-size: 0.76rem;
+      line-height: 1.68;
+      font-weight: 600;
+      color: #e9e4f5;
+      margin: 0 0 7px 0;
+    }
+    /* اللون الموحد لكلمة التحسين في أعلى اليسار وفي البطاقة */
+    .fox-tahseen-word {
+      color: #f3d58d;
+      font-weight: 900;
+      text-shadow: 0 0 12px rgba(243, 213, 141, 0.36);
+    }
+    /* اللون الدافئ الحار المميز لكلمتي «معاً» و«وستسقط» */
+    .fox-rule-warm {
+      color: #ff8552;
+      font-weight: 900;
+      text-shadow: 0 0 12px rgba(255, 118, 58, 0.48);
+    }
+    .fox-rule-pillars {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fox-rule-pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 0.74rem;
+      line-height: 1.74;
+      color: #f5f2fc;
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(196, 181, 253, 0.11);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .fox-rule-num {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(243, 213, 141, 0.26), rgba(243, 213, 141, 0.10));
+      border: 1px solid rgba(243, 213, 141, 0.48);
+      color: #f3d58d;
+      font-size: 0.68rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* خطان مرسومان باليد باللون الأخضر تحت «بالصوم» و«أسرع زمن» */
+    .fox-rule-hand-ul {
+      position: relative;
+      display: inline-block;
+      font-weight: 900;
+      color: #ecfdf5;
+      padding-bottom: 5px;
+      line-height: 1.35;
+    }
+    .fox-rule-hand-ul svg {
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: -1px;
+      width: calc(100% + 4px);
+      height: 8px;
+      overflow: visible;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 4px rgba(52, 211, 153, 0.45));
+    }
+
+    /* بطاقة تاريخ التحسين + السهم المرسوم بخط اليد + عداد الأيام في الزاوية العليا اليسرى */
     #foxHubChangeJourneyBox {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 14px);
@@ -4440,7 +4601,7 @@
       gap: 0;
       pointer-events: auto;
       transition: opacity 0.25s ease, transform 0.2s ease;
-      max-width: 192px;
+      max-width: 184px;
     }
     .fox-journey-start-card {
       position: relative;
@@ -4460,15 +4621,23 @@
       border-color: rgba(243, 213, 141, 0.65);
     }
     .fox-journey-title {
-      font-size: 0.67rem;
+      font-size: 0.69rem;
       font-weight: 800;
       color: #f3d58d;
       letter-spacing: 0.15px;
       margin-bottom: 3px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 1px;
+      line-height: 1.35;
+    }
+    .fox-journey-better {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      text-shadow: 0 0 10px rgba(110, 231, 183, 0.36);
     }
     .fox-journey-date {
       font-size: 0.90rem;
@@ -4519,14 +4688,420 @@
       color: #d1fae5;
     }
 
+    @media (max-width: 640px) {
+      #foxHubRightCornerStack {
+        width: calc(100vw - 168px);
+        right: 10px;
+        gap: 7px;
+      }
+      #foxHubMizanBtn {
+        padding: 6px 11px;
+        font-size: 0.69rem;
+      }
+      #foxHubDisciplineRuleCard {
+        padding: 8px 10px 9px;
+        border-radius: 13px;
+      }
+      .fox-rule-intro {
+        font-size: 0.68rem;
+        line-height: 1.56;
+        margin-bottom: 5px;
+      }
+      .fox-rule-pillar {
+        font-size: 0.66rem;
+        line-height: 1.62;
+        padding: 5px 7px;
+      }
+      #foxHubChangeJourneyBox {
+        left: 10px;
+        max-width: 144px;
+      }
+      .fox-journey-start-card {
+        padding: 6px 10px 7px;
+      }
+      .fox-journey-title {
+        font-size: 0.65rem;
+      }
+      .fox-journey-date {
+        font-size: 0.80rem;
+      }
+      .fox-journey-days-box {
+        padding: 5px 12px;
+      }
+      .fox-journey-days-num {
+        font-size: 1.02rem;
+      }
+    }
+
     /* إخفاء عناصر الزوايا عند فتح نافذة النية أو مراجعة عادات أمس */
+    body.fox-popups-open #foxHubRightCornerStack,
     body.fox-popups-open #foxHubMizanBtn,
     body.fox-popups-open #foxHubChangeJourneyBox,
+    body.fox-popups-open #foxHubWishesBtn,
     body.fox-popups-open #fbSyncFab,
     body.fox-popups-open #fbUnsyncedTopBadge {
       opacity: 0 !important;
       pointer-events: none !important;
       visibility: hidden !important;
+    }
+
+
+    /* زر الأمنيات المحققة أسفل اليسار فوق زر المزامنة في الواجهة الرئيسية */
+    #foxHubWishesBtn {
+      position: fixed;
+      bottom: 56px;
+      left: 14px;
+      z-index: 36;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 138px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.2px solid rgba(243, 213, 141, 0.54);
+      background: linear-gradient(135deg, rgba(36, 24, 78, 0.92) 0%, rgba(16, 78, 58, 0.90) 100%);
+      color: #fdf8eb;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.22), 0 8px 22px rgba(4, 2, 16, 0.48), 0 0 16px rgba(243, 213, 141, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+    }
+    #foxHubWishesBtn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(243, 213, 141, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.30), 0 10px 26px rgba(4, 2, 16, 0.55), 0 0 22px rgba(110, 231, 183, 0.24);
+    }
+    .fox-wishes-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(243, 213, 141, 0.22);
+      border: 1px solid rgba(243, 213, 141, 0.45);
+      color: #fef3c7;
+      font-size: 0.68rem;
+      font-weight: 900;
+    }
+
+    /* تاب الأمنيات المحققة (#tabWishes) */
+    .wishes-sanctuary-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 6px 4px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .wishes-hadith-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 28px 24px 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(243, 213, 141, 0.16) 0%, transparent 58%),
+        radial-gradient(circle at 15% 90%, rgba(16, 185, 129, 0.14) 0%, transparent 55%),
+        linear-gradient(160deg, #1b123b 0%, #110b28 55%, #0d1d24 100%);
+      border: 1.5px solid rgba(243, 213, 141, 0.38);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 225, 0.20),
+        0 18px 44px rgba(8, 5, 24, 0.36),
+        0 0 36px rgba(243, 213, 141, 0.10);
+      color: #fdfbf5;
+    }
+    .wishes-hadith-emblem {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(243, 213, 141, 0.12);
+      border: 1px solid rgba(243, 213, 141, 0.32);
+      color: #f3d58d;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .wishes-hadith-narrator {
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', Georgia, serif;
+      font-size: 0.96rem;
+      color: rgba(243, 213, 141, 0.86);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .wishes-hadith-body {
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', Georgia, serif;
+      font-size: clamp(1.24rem, 3.3vw, 1.68rem);
+      line-height: 2.12;
+      font-weight: 700;
+      color: #fffdf7;
+      text-shadow: 0 2px 18px rgba(243, 213, 141, 0.22);
+      margin: 0 auto 14px;
+      max-width: 680px;
+    }
+    .wishes-hadith-highlight {
+      display: inline;
+      padding: 3px 10px;
+      border-radius: 10px;
+      background: linear-gradient(120deg, rgba(243, 213, 141, 0.28) 0%, rgba(16, 185, 129, 0.24) 100%);
+      border-bottom: 2px solid rgba(243, 213, 141, 0.72);
+      color: #fef3c7;
+      box-shadow: 0 0 20px rgba(243, 213, 141, 0.18);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .wishes-hadith-source {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: rgba(203, 213, 225, 0.74);
+      letter-spacing: 0.2px;
+      margin-top: 6px;
+    }
+
+    /* صندوق قائمة الأمنيات المحققة */
+    .wishes-list-panel {
+      background: var(--surface, #ffffff);
+      border: 1.5px solid var(--border, #e4e7f2);
+      border-radius: 22px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .wishes-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .wishes-panel-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text, #0c1122);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wishes-add-fab {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wishes-add-fab:hover {
+      transform: scale(1.08) rotate(90deg);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+    }
+    .wishes-composer {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+      border-radius: 16px;
+      background: var(--surface-2, #f1f5f9);
+      border: 1px solid var(--border, #e2e8f0);
+    }
+    .wishes-composer.open {
+      display: flex;
+    }
+    .wishes-composer input {
+      flex: 1;
+      border: 1.5px solid var(--border, #cbd5e1);
+      background: var(--surface, #ffffff);
+      color: var(--text, #0c1122);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .wishes-composer input:focus {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .wishes-composer-submit {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+    .wishes-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wish-item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-2, #f8fafc);
+      border: 1.2px solid var(--border, #e2e8f0);
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wish-item-row:hover {
+      border-color: rgba(16, 185, 129, 0.42);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.08);
+    }
+    .wish-item-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(243, 213, 141, 0.28), rgba(16, 185, 129, 0.18));
+      border: 1.2px solid rgba(217, 173, 74, 0.55);
+      color: var(--text, #0c1122);
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wish-item-text {
+      flex: 1;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text, #0c1122);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .wish-item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    /* علامة الصح البارزة الراقية (ليست Checkbox) */
+    .wish-check-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(16, 185, 129, 0.58);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(243, 213, 141, 0.14));
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wish-check-btn:hover {
+      transform: scale(1.1);
+      background: linear-gradient(145deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    }
+    .wish-check-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.8;
+    }
+    .wish-del-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted, #94a3b8);
+      font-size: 0.78rem;
+      cursor: pointer;
+      opacity: 0.45;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.18s ease, color 0.18s ease;
+    }
+    .wish-del-mini:hover {
+      opacity: 1;
+      color: #ef4444;
+    }
+    /* حركة التبخر الراقية عند تحقق الأمنية */
+    .wish-item-row.wish-evaporating {
+      pointer-events: none;
+      border-color: rgba(16, 185, 129, 0.85);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(243, 213, 141, 0.22));
+      animation: wishEvaporateAnim 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes wishEvaporateAnim {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+      }
+      45% {
+        opacity: 0.82;
+        transform: translateY(-10px) scale(1.02);
+        filter: blur(1px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.92);
+        filter: blur(6px);
+      }
+    }
+    .wishes-empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted, #64748b);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    /* لافتة «إن الله لا يخلف وعده» البراقة عند تحقق كل أمنية */
+    #wishPromiseToast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.88);
+      z-index: 10200;
+      pointer-events: none;
+      opacity: 0;
+      padding: 18px 30px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(19, 13, 46, 0.96) 0%, rgba(12, 62, 48, 0.96) 100%);
+      border: 1.6px solid rgba(243, 213, 141, 0.72);
+      box-shadow: 0 20px 55px rgba(4, 2, 18, 0.65), 0 0 40px rgba(243, 213, 141, 0.28);
+      color: #fef3c7;
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', Georgia, serif;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      transition: opacity 0.32s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #wishPromiseToast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
     }
 
     .header-niyyah-btn:hover {
@@ -6975,7 +7550,7 @@ textarea:focus {
         <button type="button" id="btnRulesSub_fresh_start" class="stats-subnav-btn" onclick="switchRulesSubView('fresh_start')">
           🌅 بداية جديدة
         </button>
-        <button type="button" id="btnRulesSub_exceptional_start" class="stats-subnav-btn" style="display:none; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,165,233,0.14)); border-color:rgba(16,185,129,0.45); color:var(--green-ink);" onclick="switchRulesSubView('exceptional_start')">
+        <button type="button" id="btnRulesSub_exceptional_start" class="stats-subnav-btn" style="display:inline-flex; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,165,233,0.14)); border-color:rgba(16,185,129,0.45); color:var(--green-ink);" onclick="switchRulesSubView('exceptional_start')">
           🌟 بداية استثنائية
         </button>
       </div>
@@ -7379,6 +7954,35 @@ textarea:focus {
         <div id="singleHabitFullPageContent"></div>
       </div>
 
+    </section>
+
+    <!-- ==================== تاب الأمنيات المحققة (tabWishes) ==================== -->
+    <section id="tabWishes" class="tab-content">
+      <div class="wishes-sanctuary-wrap">
+        <div class="wishes-hadith-card">
+          <div class="wishes-hadith-emblem"><span>🌙</span><span>الثلث الأخير من الليل</span><span>✦</span></div>
+          <div class="wishes-hadith-narrator">عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:</div>
+          <div class="wishes-hadith-body">
+            «يَنزِلُ ربُّنا تباركَ وتعالى كلَّ ليلةٍ إلى السَّماءِ الدُّنيا حينَ يبقَى ثُلُثُ اللَّيلِ الآخرُ، فيقولُ:
+            <span class="wishes-hadith-highlight">مَنْ يَدعوني فأستجيبَ لهُ، مَنْ يَسألُني فأُعطيَهُ، مَنْ يَستغفرُني فأغفرَ لهُ</span>»
+          </div>
+          <div class="wishes-hadith-source">رواه البخاري (1145) ومسلم (758) — متفق عليه</div>
+        </div>
+
+        <div class="wishes-list-panel">
+          <div class="wishes-panel-header">
+            <h3 class="wishes-panel-title"><span>✨</span><span>الأمنيات المحققة</span></h3>
+            <button type="button" id="wishesAddToggleBtn" class="wishes-add-fab" onclick="toggleWishComposer()" title="إضافة أمنية محققة جديدة" aria-label="إضافة أمنية محققة جديدة">+</button>
+          </div>
+
+          <div id="wishesComposerBox" class="wishes-composer">
+            <input type="text" id="wishNewInput" placeholder="اكتب الأمنية التي تدعو الله بها..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); addFulfilledWish(); }" />
+            <button type="button" class="wishes-composer-submit" onclick="addFulfilledWish()">إضافة ✨</button>
+          </div>
+
+          <div id="wishesItemsList" class="wishes-items-list"></div>
+        </div>
+      </div>
     </section>
 
   </div>
@@ -15188,6 +15792,7 @@ textarea:focus {
       state.selectedDetailHabitId = habitId;
       saveState();
       renderTab4();
+      try { if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab(); } catch (e) { console.error(e); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -21138,6 +21743,8 @@ textarea:focus {
         if (!hc.setupConfirmed) {
           openHopeSetupModal();
         }
+      } else if (tabId === 'tabWishes') {
+        if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
       }
     }
 
@@ -26072,7 +26679,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     'taskCategoryEmojis', 'lastStreakResetDate', 'lastStreakResetTimestamp',
     'checkinAfterReset', 'habitCheckinAfterReset', 'hopeCounter', 'newYear2027EmergencyNoticeAck',
     'savedTaskCategories', 'deletedSavedCategories', 'weeklyFixedQuotas', 'tbObligations',
-    'planningAnalyticsConfig', 'planningCalibrationStartDate', 'categoryTaskTypesConfig', 'medicalCurriculum', 'achievementsState'
+    'planningAnalyticsConfig', 'planningCalibrationStartDate', 'categoryTaskTypesConfig', 'medicalCurriculum', 'achievementsState', 'fulfilledWishes'
   ];
 
   // ---------- أدوات ----------
@@ -27847,7 +28454,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       const tab1Btn = document.querySelector('.tab-btn[onclick*="tab1"]');
       if (typeof switchTab === 'function') switchTab('tab1', tab1Btn);
       if (typeof showAppToast === 'function') {
-        showAppToast('🌟 تمت البداية الاستثنائية بنجاح! أدخل تاريخ بداية التغيير الجديد في المتتبع الدائري الآن.');
+        showAppToast('🌟 تمت البداية الاستثنائية بنجاح! أدخل تاريخ التحسين الجديد في المتتبع الدائري الآن.');
       }
       return { exceptionalStartDone: true };
     }
@@ -28335,43 +28942,59 @@ ${plan.leftoverSurplusMin >= 15 ? `
   #fbUnsyncedTopBadge {
     display: none;
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 38px);
-    left: 12px;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 9760;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.94), rgba(124, 58, 237, 0.94));
     color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border: 1.4px solid rgba(251, 191, 36, 0.58);
     border-radius: 999px;
-    padding: 7px 14px;
-    font-size: 0.78rem;
-    font-weight: 800;
+    padding: 5px 10px;
+    height: 30px;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.45), 0 0 12px rgba(251, 191, 36, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     align-items: center;
-    gap: 7px;
-    direction: rtl;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
   #fbUnsyncedTopBadge.visible {
     display: inline-flex;
   }
   #fbUnsyncedTopBadge:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.6);
+    transform: translateX(-50%) translateY(-1.5px);
+    box-shadow: 0 8px 22px rgba(124, 58, 237, 0.62), 0 0 16px rgba(251, 191, 36, 0.36);
   }
   .fb-pulse-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #fbbf24;
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8);
-    animation: fbPulseAnim 1.6s infinite;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+    animation: fbPulseAnim 1.15s ease-in-out infinite;
     flex-shrink: 0;
   }
+  .fb-cloud-upload-svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.28));
+  }
   @keyframes fbPulseAnim {
-    0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
-    70% { box-shadow: 0 0 0 7px rgba(251, 191, 36, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 8px rgba(251, 191, 36, 0.9);
+    }
+    50% {
+      opacity: 0.14;
+      transform: scale(0.72);
+      box-shadow: 0 0 0 7px rgba(251, 191, 36, 0), 0 0 2px rgba(251, 191, 36, 0.2);
+    }
   }
   #fbSyncFab {
     position: fixed;
@@ -28460,9 +29083,12 @@ ${plan.leftoverSurplusMin >= 15 ? `
 </style>
 
 <!-- إشارة علوية تظهر فقط عند وجود تغييرات محلية تحتاج للمزامنة -->
-<button id="fbUnsyncedTopBadge" type="button" onclick="syncPendingChangesFromTopBadge()" title="اضغط لمزامنة تغييراتك الآن">
+<button id="fbUnsyncedTopBadge" type="button" onclick="syncPendingChangesFromTopBadge()" title="رفع التغييرات غير المتزامنة للسحابة" aria-label="رفع التغييرات غير المتزامنة للسحابة">
   <span class="fb-pulse-dot"></span>
-  <span>☁️⬆️ تغييرات غير متزامنة</span>
+  <svg class="fb-cloud-upload-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M6.8 18.5H17.4C19.6 18.5 21.3 16.9 21.3 14.8C21.3 12.9 19.9 11.4 18.1 11.1C17.6 8.1 15.1 5.9 12 5.9C9.3 5.9 7 7.6 6.2 10.1C4.2 10.4 2.7 12.1 2.7 14.2C2.7 16.6 4.5 18.5 6.8 18.5Z" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="rgba(255,255,255,0.14)"/>
+    <path d="M12 15.6V10.2M12 10.2L9.5 12.7M12 10.2L14.5 12.7" stroke="#fde68a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
 </button>
 
 <button id="fbSyncFab" type="button" onclick="openFbSyncModal()">☁️ مزامنة</button>
@@ -29997,7 +30623,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     height: min(94vw, 540px);
     max-height: 66vh;
     max-width: 66vh;
-    margin-top: 38px;
+    margin-top: clamp(78px, 12vh, 128px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -30304,7 +30930,30 @@ ${plan.leftoverSurplusMin >= 15 ? `
 </style>
 
 <div id="foxOrbitalHub" aria-label="الواجهة الرئيسية لـ Habitico">
-  <button type="button" id="foxHubMizanBtn" onclick="openMizanPopup()" title="ميزان الذنب والترك وفائدة الاستغفار والتوبة">⚖️ ميزان الذنب والاستغفار</button>
+  <div id="foxHubRightCornerStack">
+    <button type="button" id="foxHubMizanBtn" onclick="openMizanPopup()" title="ميزان الذنب والترك وفائدة الاستغفار والتوبة">⚖️ ميزان الذنب والاستغفار</button>
+    <div id="foxHubDisciplineRuleCard" role="note" aria-label="قاعدة التحسين اليومية">
+      <div class="fox-rule-head">
+        <span class="fox-rule-eyebrow">✦ قاعدة <span class="fox-tahseen-word">التحسين</span></span>
+        <button type="button" class="fox-rule-toggle-btn" onclick="this.closest('#foxHubDisciplineRuleCard').classList.toggle('is-collapsed')" title="طيّ أو إظهار القاعدة" aria-label="طيّ أو إظهار القاعدة">⌄</button>
+      </div>
+      <div class="fox-rule-body">
+        <p class="fox-rule-intro">
+          الانضباط (<span class="fox-tahseen-word">التحسين</span>) ليس أن يكون كل يوم مثالياً 100%، بل هو في حقيقته عملية لا تكتمل إلا بمحورين لا بدّ منهما <span class="fox-rule-warm">معاً</span>:
+        </p>
+        <ul class="fox-rule-pillars">
+          <li class="fox-rule-pillar">
+            <span class="fox-rule-num">١</span>
+            <span>حبس النفس على ما فيه خيرٌ لها وإن كانت تكره فعله.</span>
+          </li>
+          <li class="fox-rule-pillar">
+            <span class="fox-rule-num">٢</span>
+            <span>إن سقطت (<span class="fox-rule-warm">وستسقط</span>) فهذّب النفس وأدّبها <span class="fox-rule-hand-ul">بالصوم<svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M 2 3.2 Q 30 0.8, 58 2.8 T 98 2.2" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/><path d="M 8 7.2 Q 38 5.2, 68 6.9 T 93 6.0" stroke="#6ee7b7" stroke-width="1.65" stroke-linecap="round" opacity="0.9"/></svg></span> حتى تمتنع، وقم من السقطة في <span class="fox-rule-hand-ul">أسرع زمن<svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M 2 3.2 Q 30 0.8, 58 2.8 T 98 2.2" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/><path d="M 8 7.2 Q 38 5.2, 68 6.9 T 93 6.0" stroke="#6ee7b7" stroke-width="1.65" stroke-linecap="round" opacity="0.9"/></svg></span>.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
   <div id="foxHubChangeJourneyBox"></div>
   <div id="foxHubBreadcrumbBar" style="display:none; position:fixed; top:max(64px, calc(env(safe-area-inset-top, 0px) + 54px)); left:50%; transform:translateX(-50%); z-index:30; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; width:max-content; max-width:92vw;"></div>
 
@@ -30319,7 +30968,13 @@ ${plan.leftoverSurplusMin >= 15 ? `
       </div>
     </div>
   </div>
+
+  <button type="button" id="foxHubWishesBtn" onclick="openFulfilledWishesTab()" title="الأمنيات المحققة بإذن الله">
+    <span>✨ الأمنيات المحققة</span>
+    <span id="foxWishesCountPill" class="fox-wishes-count-pill" style="display:none;">0</span>
+  </button>
 </div>
+<div id="wishPromiseToast" role="status" aria-live="polite">✨ إنَّ الله لا يُخلِفُ وَعدَه</div>
 
 <script>
 (function() {
@@ -30503,7 +31158,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
     stageEl.querySelectorAll('.fox-sat').forEach(el => el.remove());
 
     const node = getCurrentOrbitNode();
-    const items = node.items || [];
+    let items = (node.items || []).slice();
+    if (getCurrentOrbitKey() === 'branch_rules' && !(typeof state === 'object' && state && state.exceptionalStartDone)) {
+      items.push({
+        key: 'rules_exceptional_start',
+        icon: '🌟',
+        label: 'بداية استثنائية',
+        tabId: 'tabRules',
+        subAction: () => { if (typeof switchRulesSubView === 'function') switchRulesSubView('exceptional_start'); }
+      });
+    }
     const rect = stageEl.getBoundingClientRect();
     const minSide = Math.min(rect.width || window.innerWidth, rect.height || window.innerHeight);
     const radius = Math.max(146, Math.min(242, Math.round(minSide * 0.422)));
@@ -30833,8 +31497,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
     if (!box || typeof state !== 'object' || !state) return;
     if (!state.startDate) {
       box.innerHTML = `
-        <div class="fox-journey-start-card" onclick="launchFoxLeaf({ tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } }, ['root'])" title="اضغط لتحديد تاريخ بداية التغيير في المتتبع الدائري">
-          <div class="fox-journey-title">🌱 تاريخ بداية التغيير</div>
+        <div class="fox-journey-start-card" onclick="launchFoxLeaf({ tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } }, ['root'])" title="اضغط لتحديد تاريخ بداية التغيير (إلى الأحسن) في المتتبع الدائري">
+          <div class="fox-journey-title"><span>🌱 تاريخ بداية التغيير</span><span class="fox-journey-better">(إلى الأحسن)</span></div>
           <div style="font-size:0.74rem; font-weight:800; color:#fde68a;">اضغط لتحديد التاريخ ↩</div>
         </div>
       `;
@@ -30844,8 +31508,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const passed = (typeof diffDays === 'function') ? Math.max(0, diffDays(state.startDate, sysToday)) : 0;
     const daysWord = passed === 1 ? 'يوم واحد' : (passed === 2 ? 'يومان' : (passed >= 3 && passed <= 10 ? passed + ' أيام' : passed + ' يوماً'));
     box.innerHTML = `
-      <div class="fox-journey-start-card" onclick="launchFoxLeaf({ tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } }, ['root'])" title="تاريخ بداية التغيير المعتمد في المتتبع الدائري">
-        <div class="fox-journey-title">🌱 تاريخ بداية التغيير</div>
+      <div class="fox-journey-start-card" onclick="launchFoxLeaf({ tabId: 'tab1', subAction: () => { if (typeof switchTrackerSubView === 'function') switchTrackerSubView('circular'); } }, ['root'])" title="تاريخ بداية التغيير (إلى الأحسن) المعتمد في المتتبع الدائري">
+        <div class="fox-journey-title"><span>🌱 تاريخ بداية التغيير</span><span class="fox-journey-better">(إلى الأحسن)</span></div>
         <div class="fox-journey-date">${state.startDate}</div>
       </div>
       <div class="fox-journey-arrow-wrap" aria-hidden="true">
@@ -30861,12 +31525,144 @@ ${plan.leftoverSurplusMin >= 15 ? `
           <path d="M 27.2 33.4 C 30.8 35.6, 33.5 38.8, 35.4 43.8 C 35.7 44.6, 36.7 44.6, 37.0 43.8 C 39.0 38.6, 42.1 35.2, 45.6 32.8 C 46.5 32.2, 45.4 30.8, 44.4 31.4 C 41.2 33.5, 38.4 36.5, 36.2 40.3 C 34.2 36.6, 31.5 33.8, 28.4 32.0 C 27.4 31.4, 26.3 32.8, 27.2 33.4 Z" fill="url(#foxHandArrowGrad)"/>
         </svg>
       </div>
-      <div class="fox-journey-days-box" title="عدد الأيام التي مرّت منذ تاريخ بداية التغيير">
+      <div class="fox-journey-days-box" title="عدد الأيام التي مرّت منذ تاريخ التحسين">
         <span class="fox-journey-days-lbl">مرّ</span>
         <span class="fox-journey-days-num">${daysWord}</span>
       </div>
     `;
   };
+
+  // ==================== نظام الأمنيات المحققة (Fulfilled Wishes) ====================
+  let _wishPromiseTimer = null;
+
+  function getFulfilledWishesList() {
+    if (typeof state !== 'object' || !state) return [];
+    if (!Array.isArray(state.fulfilledWishes)) state.fulfilledWishes = [];
+    return state.fulfilledWishes;
+  }
+
+  function updateFoxWishesBadge() {
+    const pill = document.getElementById('foxWishesCountPill');
+    if (!pill) return;
+    const list = getFulfilledWishesList();
+    if (list.length > 0) {
+      pill.textContent = String(list.length);
+      pill.style.display = 'inline-flex';
+    } else {
+      pill.style.display = 'none';
+    }
+  }
+
+  window.openFulfilledWishesTab = function() {
+    if (typeof launchFoxLeaf === 'function') {
+      launchFoxLeaf({ tabId: 'tabWishes' }, ['root']);
+    } else if (typeof switchTab === 'function') {
+      switchTab('tabWishes');
+    }
+    if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
+  };
+
+  window.toggleWishComposer = function() {
+    const box = document.getElementById('wishesComposerBox');
+    const inp = document.getElementById('wishNewInput');
+    if (!box) return;
+    const willOpen = !box.classList.contains('open');
+    box.classList.toggle('open', willOpen);
+    if (willOpen && inp) {
+      setTimeout(() => inp.focus(), 40);
+    }
+  };
+
+  window.addFulfilledWish = function() {
+    const inp = document.getElementById('wishNewInput');
+    if (!inp) return;
+    const text = (inp.value || '').trim();
+    if (!text) {
+      inp.focus();
+      return;
+    }
+    const list = getFulfilledWishesList();
+    list.push({
+      id: 'wish_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      text: text,
+      createdAt: new Date().toISOString()
+    });
+    if (typeof saveState === 'function') saveState();
+    inp.value = '';
+    const box = document.getElementById('wishesComposerBox');
+    if (box) box.classList.remove('open');
+    window.renderFulfilledWishesTab();
+  };
+
+  function showWishPromiseBanner() {
+    const el = document.getElementById('wishPromiseToast');
+    if (!el) return;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (_wishPromiseTimer) clearTimeout(_wishPromiseTimer);
+    _wishPromiseTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 3000);
+  }
+
+  window.fulfillWishItem = function(wishId, btnEl) {
+    const row = btnEl ? btnEl.closest('.wish-item-row') : document.querySelector('.wish-item-row[data-wish-id="' + wishId + '"]');
+    showWishPromiseBanner();
+    const finalizeRemoval = () => {
+      const list = getFulfilledWishesList();
+      const idx = list.findIndex(w => w && w.id === wishId);
+      if (idx !== -1) {
+        list.splice(idx, 1);
+        if (typeof saveState === 'function') saveState();
+      }
+      window.renderFulfilledWishesTab();
+    };
+    if (row) {
+      row.classList.add('wish-evaporating');
+      setTimeout(finalizeRemoval, 560);
+    } else {
+      finalizeRemoval();
+    }
+  };
+
+  window.deleteWishItemSilently = function(wishId) {
+    const list = getFulfilledWishesList();
+    const idx = list.findIndex(w => w && w.id === wishId);
+    if (idx !== -1) {
+      list.splice(idx, 1);
+      if (typeof saveState === 'function') saveState();
+      window.renderFulfilledWishesTab();
+    }
+  };
+
+  window.renderFulfilledWishesTab = function() {
+    updateFoxWishesBadge();
+    const container = document.getElementById('wishesItemsList');
+    if (!container) return;
+    const list = getFulfilledWishesList();
+    if (!list.length) {
+      container.innerHTML = '<div class="wishes-empty-state">اضغط على علامة <strong>(+)</strong> بالأعلى لإضافة أمنية تدعو الله بها وتنتظر تحقيقها يقيناً.</div>';
+      return;
+    }
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    container.innerHTML = list.map((item, idx) => `
+      <div class="wish-item-row" data-wish-id="${esc(item.id)}">
+        <span class="wish-item-num">${idx + 1}</span>
+        <div class="wish-item-text">${esc(item.text)}</div>
+        <div class="wish-item-actions">
+          <button type="button" class="wish-check-btn" onclick="fulfillWishItem('${esc(item.id)}', this)" title="تحققت بفضل الله" aria-label="تحققت الأمنية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="wish-del-mini" onclick="deleteWishItemSilently('${esc(item.id)}')" title="حذف">✕</button>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  setTimeout(() => { try { updateFoxWishesBadge(); } catch(e) {} }, 250);
 
   window.syncFoxHubCornerVisibility = function() {
     const niyyahOv = document.getElementById('dailyNiyyahPopupOverlay');
