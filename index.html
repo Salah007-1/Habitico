@@ -19792,6 +19792,9 @@ textarea:focus {
         if (!state.timeBlocking.daysTasks || typeof state.timeBlocking.daysTasks !== 'object') {
           state.timeBlocking.daysTasks = {};
         }
+        if (!state.timeBlocking.deletedTaskIds || typeof state.timeBlocking.deletedTaskIds !== 'object') {
+          state.timeBlocking.deletedTaskIds = {};
+        }
         if (!state.timeBlocking.popupAckLog || typeof state.timeBlocking.popupAckLog !== 'object') {
           state.timeBlocking.popupAckLog = { dailyShownDate: null, preShownMap: {}, dueShownMap: {} };
         }
@@ -20123,15 +20126,17 @@ textarea:focus {
       const reminderTime = (remTimeInp && remTimeInp.value) ? remTimeInp.value : (blockObj ? blockObj.startTime : '09:00');
 
       const arr = ensureTbTasksArray(dateStr, blockId);
+      const nowTs = Date.now();
       arr.push({
-        id: 'tbt_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+        id: 'tbt_' + nowTs + '_' + Math.random().toString(36).slice(2, 8),
         title,
         estMin,
         priority: priority === 'nice' ? 'nice' : 'main',
         reminder,
         reminderTime: reminder ? reminderTime : null,
         done: false,
-        createdAt: Date.now()
+        createdAt: nowTs,
+        updatedAt: nowTs
       });
 
       if (titleInp) titleInp.value = '';
@@ -20151,6 +20156,10 @@ textarea:focus {
       const t = arr.find(x => x.id === taskId);
       if (!t) return;
       t.done = !t.done;
+      const nowToggleTs = Date.now();
+      t.updatedAt = nowToggleTs;
+      if (t.done) t.doneAt = nowToggleTs;
+      else delete t.doneAt;
       // ملاحظة هامة: لا يتم استدعاء الجاكبوت ولا العملات الذهبية ولا عداد المذاكرة هنا بناءً على طلب المستخدم
       saveState();
       renderTimeBlockingTab();
@@ -20161,6 +20170,10 @@ textarea:focus {
       const idx = arr.findIndex(x => x.id === taskId);
       if (idx === -1) return;
       arr.splice(idx, 1);
+      if (!state.timeBlocking.deletedTaskIds || typeof state.timeBlocking.deletedTaskIds !== 'object') {
+        state.timeBlocking.deletedTaskIds = {};
+      }
+      state.timeBlocking.deletedTaskIds[taskId] = Date.now();
       saveState();
       renderTimeBlockingTab();
       renderTbRemindersCenterList();
@@ -20274,6 +20287,7 @@ textarea:focus {
       t.priority = priority;
       t.reminder = reminder;
       t.reminderTime = reminderTime;
+      t.updatedAt = Date.now();
 
       const isMoved = (targetDate !== dateStr || targetBlockId !== blockId);
       if (isMoved) {
@@ -26819,7 +26833,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const snap = {};
     SHARED_KEYS.forEach(function (k) { if (st[k] !== undefined) snap[k] = clone(st[k]); });
     const tb = st.timeBlocking || {};
-    snap.timeBlocking = { blocks: clone(arr(tb.blocks)), daysTasks: clone(isObj(tb.daysTasks) ? tb.daysTasks : {}) };
+    snap.timeBlocking = {
+      blocks: clone(arr(tb.blocks)),
+      daysTasks: clone(isObj(tb.daysTasks) ? tb.daysTasks : {}),
+      deletedTaskIds: clone(isObj(tb.deletedTaskIds) ? tb.deletedTaskIds : {})
+    };
     return snap;
   }
 
@@ -27181,39 +27199,128 @@ ${plan.leftoverSurplusMin >= 15 ? `
       M.hpWeekHistory = Object.assign({}, clone(O.hpWeekHistory || {}), clone(A.hpWeekHistory || {}));
     })();
 
-    // بلوكات الوقت والمهام داخلها
+    // بلوكات الوقت والمهام داخلها (دمج ذكي بالاتجاهين: إكمال الناقص + الأحدث يغلب في التعديل/النقل + سجل حذف Tombstones)
     (function () {
       const lt = L.timeBlocking || {}, rt = R.timeBlocking || {}, bt = g(B, 'timeBlocking');
       const blocks = mergeList(lt.blocks, rt.blocks, g(bt, 'blocks'), hb, ctx);
-      const daysTasks = {};
-      const dates = unionSet(Object.keys(lt.daysTasks || {}), Object.keys(rt.daysTasks || {}));
-      dates.forEach(function (d) {
-        const ld = (lt.daysTasks || {})[d] || {}, rd = (rt.daysTasks || {})[d] || {};
-        const bd = bt && bt.daysTasks ? bt.daysTasks[d] : undefined;
-        const outDay = {};
-        unionSet(Object.keys(ld), Object.keys(rd)).concat(bd ? Object.keys(bd) : []).forEach(function (bid) {
-          if (outDay[bid] !== undefined) return;
-          const bArr = bd ? bd[bid] : undefined;
-          const list = mergeList(ld[bid], rd[bid], bArr, hb && Array.isArray(bArr), ctx, {
-            struct: function (t) { return omit(t, ['done', 'doneAt', 'completedAt']); },
-            combine: function (l, r, b, w, hasB) {
-              const o = clone(w === 'L' ? l : r);
-              o.done = !!pick3(!!l.done, !!r.done, b ? !!b.done : false, hasB && !!b, preferTrue, ctx);
-              ['doneAt', 'completedAt'].forEach(function (f) {
-                if (o.done) {
-                  const src = (l.done && l[f]) ? l[f] : (r.done && r[f] ? r[f] : undefined);
-                  if (src !== undefined) o[f] = src;
-                } else delete o[f];
-              });
-              return o;
-            }
-          });
-          if (list.length || Array.isArray(ld[bid]) || Array.isArray(rd[bid])) outDay[bid] = list;
-        });
-        daysTasks[d] = outDay;
+
+      const nowMs = Date.now();
+      const maxAgeMs = 90 * 24 * 60 * 60 * 1000;
+      const mergedDeleted = {};
+      const lDel = isObj(lt.deletedTaskIds) ? lt.deletedTaskIds : {};
+      const rDel = isObj(rt.deletedTaskIds) ? rt.deletedTaskIds : {};
+      unionSet(Object.keys(lDel), Object.keys(rDel)).forEach(function (tid) {
+        const ts = Math.max(Number(lDel[tid]) || 0, Number(rDel[tid]) || 0);
+        if (ts > 0 && (nowMs - ts) <= maxAgeMs) mergedDeleted[tid] = ts;
       });
-      M.timeBlocking = { blocks: blocks, daysTasks: daysTasks };
+
+      function indexTbTasks(daysObj) {
+        const map = {};
+        if (!isObj(daysObj)) return map;
+        Object.keys(daysObj).forEach(function (d) {
+          const dayMap = daysObj[d];
+          if (!isObj(dayMap)) return;
+          Object.keys(dayMap).forEach(function (bid) {
+            arr(dayMap[bid]).forEach(function (t, idx) {
+              if (!t || typeof t !== 'object') return;
+              const id = t.id || ('tb_legacy_' + d + '_' + bid + '_' + idx);
+              map[id] = { date: d, blockId: bid, task: t, order: idx };
+            });
+          });
+        });
+        return map;
+      }
+
+      const lMap = indexTbTasks(lt.daysTasks);
+      const rMap = indexTbTasks(rt.daysTasks);
+      const bMap = hb && bt ? indexTbTasks(bt.daysTasks) : {};
+
+      const daysTasks = {};
+      function putTask(d, bid, tObj) {
+        if (!daysTasks[d]) daysTasks[d] = {};
+        if (!Array.isArray(daysTasks[d][bid])) daysTasks[d][bid] = [];
+        daysTasks[d][bid].push(tObj);
+      }
+
+      function taskTimestamp(t, fallbackTs) {
+        if (!t) return 0;
+        const u = Number(t.updatedAt) || 0;
+        if (u > 0) return u;
+        const c = Number(t.createdAt) || 0;
+        if (c > 0) return c;
+        const idTs = tsOfId(t.id);
+        if (idTs > 0) return idTs;
+        return Number(fallbackTs) || 0;
+      }
+
+      const allIds = unionSet(Object.keys(lMap), Object.keys(rMap));
+      allIds.forEach(function (id) {
+        const li = lMap[id], ri = rMap[id], bi = bMap[id];
+        const delTs = Number(mergedDeleted[id]) || 0;
+
+        if (li && ri) {
+          const lTs = taskTimestamp(li.task, tL);
+          const rTs = taskTimestamp(ri.task, tR);
+          const newestTs = Math.max(lTs, rTs);
+          if (delTs > 0 && delTs >= newestTs) return;
+
+          let winner = null;
+          if (lTs !== rTs) {
+            winner = lTs > rTs ? li : ri;
+          } else if (hb && bi) {
+            const lChanged = !eq(li.task, bi.task) || li.date !== bi.date || li.blockId !== bi.blockId;
+            const rChanged = !eq(ri.task, bi.task) || ri.date !== bi.date || ri.blockId !== bi.blockId;
+            if (lChanged && !rChanged) winner = li;
+            else if (rChanged && !lChanged) winner = ri;
+            else winner = ctx.newer === 'R' ? ri : li;
+          } else {
+            winner = ctx.newer === 'R' ? ri : li;
+          }
+
+          const outTask = clone(winner.task);
+          if (lTs === rTs) {
+            outTask.done = !!pick3(!!li.task.done, !!ri.task.done, bi ? !!bi.task.done : false, hb && !!bi, preferTrue, ctx);
+          }
+          putTask(winner.date, winner.blockId, outTask);
+        } else if (li) {
+          const lTs = taskTimestamp(li.task, tL);
+          if (delTs > 0 && delTs >= lTs) return;
+          if (hb && bi && eq(li.task, bi.task) && li.date === bi.date && li.blockId === bi.blockId) return;
+          putTask(li.date, li.blockId, clone(li.task));
+        } else if (ri) {
+          const rTs = taskTimestamp(ri.task, tR);
+          if (delTs > 0 && delTs >= rTs) return;
+          if (hb && bi && eq(ri.task, bi.task) && ri.date === bi.date && ri.blockId === bi.blockId) return;
+          putTask(ri.date, ri.blockId, clone(ri.task));
+        }
+      });
+
+      Object.keys(daysTasks).forEach(function (d) {
+        Object.keys(daysTasks[d]).forEach(function (bid) {
+          daysTasks[d][bid].sort(function (a, b) {
+            return (Number(a.createdAt) || tsOfId(a.id) || 0) - (Number(b.createdAt) || tsOfId(b.id) || 0);
+          });
+        });
+      });
+
+      M.timeBlocking = { blocks: blocks, daysTasks: daysTasks, deletedTaskIds: mergedDeleted };
     })();
+
+    // دمج باقي المفاتيح المشتركة الحديثة حتى لا يضيع أي حقل أثناء المزامنة بالاتجاهين
+    M.fulfilledWishes = mergeList(L.fulfilledWishes, R.fulfilledWishes, g(B, 'fulfilledWishes'), hb, ctx);
+    M.disciplineDays = mergeMap(L.disciplineDays, R.disciplineDays, g(B, 'disciplineDays'), hb, preferTrue, ctx);
+    M.disciplineChallenges = mergeList(L.disciplineChallenges, R.disciplineChallenges, g(B, 'disciplineChallenges'), hb, ctx);
+    M.tbObligations = mergeList(L.tbObligations, R.tbObligations, g(B, 'tbObligations'), hb, ctx);
+    M.exceptionalStartDone = !!(L.exceptionalStartDone || R.exceptionalStartDone);
+    M.freshStartCount = Math.max(Number(L.freshStartCount) || 0, Number(R.freshStartCount) || 0);
+    M.freshStartHistory = mergeList(L.freshStartHistory, R.freshStartHistory, g(B, 'freshStartHistory'), hb, ctx, { neverDelete: true });
+    M.savedTaskCategories = mergeSet3(L.savedTaskCategories, R.savedTaskCategories, g(B, 'savedTaskCategories'), hb);
+    M.deletedSavedCategories = unionSet(L.deletedSavedCategories, R.deletedSavedCategories);
+    SHARED_KEYS.forEach(function (k) {
+      if (M[k] !== undefined) return;
+      if (L[k] === undefined && R[k] === undefined) return;
+      M[k] = clone(pick3(L[k], R[k], g(B, k), hb, null, ctx));
+    });
 
     return M;
   }
@@ -27228,6 +27335,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     if (snap.timeBlocking) {
       tb.blocks = clone(snap.timeBlocking.blocks);
       tb.daysTasks = clone(snap.timeBlocking.daysTasks);
+      tb.deletedTaskIds = clone(isObj(snap.timeBlocking.deletedTaskIds) ? snap.timeBlocking.deletedTaskIds : {});
     }
     ns.timeBlocking = tb;
     return ns;
@@ -29100,7 +29208,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;" onclick="closeFbSyncModal()">✕</button>
     </div>
     <p id="fbSyncStatusText" style="font-size:0.8rem; color:var(--muted,#6a7392); margin:0 0 10px;">
-      الجلب من السحابة تلقائي (عندما لا توجد تغييرات محلية غير مرفوعة)، أما الرفع فيدوي بالكامل عبر الشارة العلوية أو الزر أدناه.
+      المزامنة تلقائية وذكية بالاتجاهين فور توفر الإنترنت: يدمج التطبيق تقدّم الجهازين (العادات، المهام، المتتبع الدائري، وبلوكات الوقت بالأحدث وسجل الحذف) تلقائياً بدون فقدان أي إنجاز، وفي حالة انقطاع النت تُحفظ التغييرات وتُرفع تلقائياً فور عودة الشبكة.
     </p>
 
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
@@ -29313,14 +29421,35 @@ ${plan.leftoverSurplusMin >= 15 ? `
     `).join('');
   }
 
+  const BASE_SNAP_KEY = '__habitico_fb_last_base';
+  let autoSyncInFlight = false;
+  let autoSyncQueued = false;
+  let autoSyncDebounceTimer = null;
+  let lastAutoBackupTs = 0;
+
+  function loadSyncBase() {
+    try {
+      const raw = localStorage.getItem(BASE_SNAP_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function saveSyncBase(snap) {
+    try {
+      if (snap && typeof snap === 'object') origSetItem(BASE_SNAP_KEY, JSON.stringify(snap));
+    } catch (e) {}
+  }
+
   function updateSyncIndicatorsUI() {
     const cfg = getCfg();
     const hasEndpoint = !!getEndpoint(cfg);
     const badge = document.getElementById('fbUnsyncedTopBadge');
     const fab = document.getElementById('fbSyncFab');
 
+    // صمت تام إذا لم يكن المستخدم قد أضاف رابط Firebase والغرفة السرية
     if (badge) {
-      if (cfg.dirty) badge.classList.add('visible');
+      if (hasEndpoint && cfg.dirty) badge.classList.add('visible');
       else badge.classList.remove('visible');
     }
 
@@ -29346,19 +29475,38 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }
   }
 
-  function markLocalChangesPending() {
-    if (isApplyingRemote) return;
-    const currentDigest = normalizeForDiff(getAllAppData());
-    if (lastSyncedDigest && currentDigest === lastSyncedDigest) return;
+  function scheduleAutoTwoWaySync(delayMs, reason) {
     const cfg = getCfg();
-    if (!cfg.dirty) {
-      cfg.dirty = true;
-      saveCfg(cfg);
-    }
-    updateSyncIndicatorsUI();
+    if (!getEndpoint(cfg)) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if (autoSyncDebounceTimer) clearTimeout(autoSyncDebounceTimer);
+    autoSyncDebounceTimer = setTimeout(() => {
+      autoSyncDebounceTimer = null;
+      syncWithCloudSmart(reason || 'auto_edit', { silent: true });
+    }, Math.max(400, delayMs || 2200));
   }
 
-  // اعتراض التعديلات المحلية لإظهار شارة التغييرات العلوية فقط (بدون أي رفع أو سحب تلقائي!)
+  function markLocalChangesPending() {
+    if (isApplyingRemote) return;
+    const cfg = getCfg();
+    const hasEndpoint = !!getEndpoint(cfg);
+    const currentDigest = normalizeForDiff(getAllAppData());
+    if (lastSyncedDigest && currentDigest === lastSyncedDigest) return;
+    if (hasEndpoint) {
+      cfg.dirty = true;
+      cfg.localDirtyAt = Date.now();
+      saveCfg(cfg);
+      updateSyncIndicatorsUI();
+      scheduleAutoTwoWaySync(2200, 'local_edit');
+    } else {
+      if (cfg.dirty) {
+        cfg.dirty = false;
+        saveCfg(cfg);
+      }
+      updateSyncIndicatorsUI();
+    }
+  }
+
   localStorage.setItem = function(k, v) {
     origSetItem(k, v);
     if (!isInternalKey(k)) markLocalChangesPending();
@@ -29370,69 +29518,224 @@ ${plan.leftoverSurplusMin >= 15 ? `
   localStorage.clear = function() {
     const cfg = getCfg();
     const backups = getBackupsList();
+    const base = loadSyncBase();
     origClear();
     saveCfg(cfg);
     saveBackupsList(backups);
+    if (base) saveSyncBase(base);
     markLocalChangesPending();
   };
 
-  async function pushToFirebaseManual() {
+  function applyMergedAppStateLive(mergedPayload, mergedStateObj) {
+    isApplyingRemote = true;
+    try {
+      Object.keys(mergedPayload).forEach(k => {
+        if (!isInternalKey(k)) origSetItem(k, mergedPayload[k]);
+      });
+      if (mergedStateObj && typeof state === 'object' && state) {
+        Object.keys(mergedStateObj).forEach(k => {
+          state[k] = mergedStateObj[k];
+        });
+      }
+    } finally {
+      isApplyingRemote = false;
+    }
+
+    try {
+      const editing = (typeof isUserActivelyEditingInput === 'function') && isUserActivelyEditingInput();
+      if (!editing && typeof renderAll === 'function') {
+        renderAll();
+      }
+      if (typeof renderFoxHubChangeJourney === 'function') renderFoxHubChangeJourney();
+      if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
+    } catch (e) {
+      console.error('Live sync re-render error:', e);
+    }
+  }
+
+  async function syncWithCloudSmart(reason, opts) {
+    opts = opts || {};
+    const silent = opts.silent !== false;
     const cfg = getCfg();
     const endpoint = getEndpoint(cfg);
     if (!endpoint) {
-      openFbSyncModal();
-      toast('⚙️ أدخل رابط Firebase وكلمة سر الغرفة أولاً ثم اضغط حفظ.');
+      if (!silent) {
+        openFbSyncModal();
+        toast('⚙️ أدخل رابط Firebase وكلمة سر الغرفة أولاً ثم اضغط حفظ.');
+      }
+      updateSyncIndicatorsUI();
       return { status: 'no_config' };
     }
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      toast('📡 أنت حالياً غير متصل بالإنترنت، حاول مرة أخرى بعد ما تتصل بالإنترنت.');
+      if (!silent) toast('📡 لا يوجد إنترنت الآن — تغييراتك محفوظة محلياً وستتزامن تلقائياً فور عودة الشبكة.');
       updateSyncIndicatorsUI();
       return { status: 'offline' };
     }
 
-    setFabBusy('⏳ جاري الرفع...');
+    if (autoSyncInFlight || isApplyingRemote) {
+      autoSyncQueued = true;
+      return { status: 'queued' };
+    }
+
+    autoSyncInFlight = true;
     const badge = document.getElementById('fbUnsyncedTopBadge');
     if (badge) badge.style.opacity = '0.7';
-
-    const currentData = getAllAppData();
-    const currentDigest = normalizeForDiff(currentData);
-    const now = Date.now();
-    const body = {
-      updatedAt: now,
-      deviceId: cfg.deviceId,
-      payloadStr: JSON.stringify(currentData)
-    };
+    if (!silent) setFabBusy('⏳ جاري المزامنة...');
 
     try {
-      const res = await fetch(endpoint, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      if (res && res.ok) {
-        recordBackupSnapshot('بعد الرفع للسحابة');
-        cfg.lastTs = now;
+      const res = await fetch(endpoint + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res || !res.ok) {
+        if (!silent) toast(`⚠️ تعذر الاتصال بالسحابة (خطأ ${res ? res.status : 'err'}) — بياناتك محفوظة محلياً.`);
+        updateSyncIndicatorsUI();
+        return { status: 'http_error', code: res ? res.status : 'err' };
+      }
+
+      const remote = await res.json();
+      let remotePayload = null;
+      if (remote && typeof remote === 'object') {
+        if (typeof remote.payloadStr === 'string') {
+          try { remotePayload = JSON.parse(remote.payloadStr); } catch (e) { remotePayload = null; }
+        } else if (remote.payload && typeof remote.payload === 'object') {
+          remotePayload = remote.payload;
+        }
+      }
+
+      const currentPayload = getAllAppData();
+      const STORAGE_K = 'habitico_production_v1';
+      const E = window.HabiticoSyncEngine;
+
+      if (!remotePayload || typeof remotePayload !== 'object' || Object.keys(remotePayload).length === 0) {
+        const now = Date.now();
+        const putRes = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ updatedAt: now, deviceId: cfg.deviceId, payloadStr: JSON.stringify(currentPayload) })
+        });
+        if (putRes && putRes.ok) {
+          try {
+            if (E && currentPayload[STORAGE_K]) saveSyncBase(E.sharedSnapshot(JSON.parse(currentPayload[STORAGE_K])));
+          } catch (e) {}
+          cfg.lastTs = now;
+          cfg.dirty = false;
+          saveCfg(cfg);
+          lastSyncedDigest = normalizeForDiff(currentPayload);
+          updateSyncIndicatorsUI();
+          if (!silent) toast('✅ تمت المزامنة بنجاح وحُفظت نسختك في السحابة!');
+          return { status: 'pushed_initial' };
+        }
+        updateSyncIndicatorsUI();
+        return { status: 'put_error' };
+      }
+
+      const currentDigest = normalizeForDiff(currentPayload);
+      const remoteDigest = normalizeForDiff(remotePayload);
+
+      if (currentDigest === remoteDigest) {
+        try {
+          if (E && currentPayload[STORAGE_K]) saveSyncBase(E.sharedSnapshot(JSON.parse(currentPayload[STORAGE_K])));
+        } catch (e) {}
+        cfg.lastTs = Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || Date.now());
         cfg.dirty = false;
         saveCfg(cfg);
         lastSyncedDigest = currentDigest;
         updateSyncIndicatorsUI();
-        renderFbBackupHistoryList();
-        toast('✅ تمت المزامنة بنجاح وحُفظت نسختك في السحابة!');
-        return { status: 'ok' };
-      } else {
-        const code = res ? res.status : 'err';
-        toast(`⚠️ تعذر الرفع للسحابة (خطأ ${code}) — بياناتك محفوظة محلياً.`);
-        updateSyncIndicatorsUI();
-        return { status: 'http_error', code };
+        if (!silent) toast('✅ بياناتك متزامنة ومطابقة تماماً للسحابة!');
+        return { status: 'identical' };
       }
+
+      let localStateObj = null;
+      let remoteStateObj = null;
+      try { if (currentPayload[STORAGE_K]) localStateObj = JSON.parse(currentPayload[STORAGE_K]); } catch (e) {}
+      try { if (remotePayload[STORAGE_K]) remoteStateObj = JSON.parse(remotePayload[STORAGE_K]); } catch (e) {}
+
+      let finalPayload = Object.assign({}, remotePayload, currentPayload);
+      let finalStateObj = localStateObj;
+      let localChanged = false;
+      let cloudNeedsPush = true;
+      let mergedSharedSnap = null;
+
+      if (E && localStateObj && remoteStateObj) {
+        const L = E.sharedSnapshot(localStateObj);
+        const R = E.sharedSnapshot(remoteStateObj);
+        const B = loadSyncBase();
+        const tL = Number(cfg.localDirtyAt) || Number(cfg.lastTs) || Date.now();
+        const tR = Number(remote.updatedAt) || 0;
+        const todayYmd = (typeof getSystemTodayYMD === 'function') ? getSystemTodayYMD() : new Date().toISOString().slice(0, 10);
+
+        const M = E.mergeSnapshots(L, R, B, tL, tR, { today: todayYmd });
+        mergedSharedSnap = M;
+        finalStateObj = E.applySnapshot(localStateObj, M);
+        finalPayload[STORAGE_K] = JSON.stringify(finalStateObj);
+
+        localChanged = (E.stable(M) !== E.stable(L));
+        cloudNeedsPush = (E.stable(M) !== E.stable(R));
+      } else if (remoteStateObj && !localStateObj) {
+        finalStateObj = remoteStateObj;
+        finalPayload = Object.assign({}, remotePayload);
+        localChanged = true;
+        cloudNeedsPush = false;
+      }
+
+      if (localChanged) {
+        const nowBk = Date.now();
+        if (nowBk - lastAutoBackupTs > 5 * 60 * 1000) {
+          recordBackupSnapshot('حفظ تلقائي قبل الدمج بالاتجاهين');
+          lastAutoBackupTs = nowBk;
+        }
+        applyMergedAppStateLive(finalPayload, finalStateObj);
+      }
+
+      const syncNow = Date.now();
+      if (cloudNeedsPush) {
+        const putRes = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            updatedAt: syncNow,
+            deviceId: cfg.deviceId,
+            payloadStr: JSON.stringify(finalPayload)
+          })
+        });
+        if (!putRes || !putRes.ok) {
+          if (!silent) toast(`⚠️ تعذر الرفع للسحابة (خطأ ${putRes ? putRes.status : 'err'}) — بياناتك محفوظة محلياً.`);
+          updateSyncIndicatorsUI();
+          return { status: 'put_error' };
+        }
+      }
+
+      if (mergedSharedSnap) saveSyncBase(mergedSharedSnap);
+      else if (E && finalStateObj) saveSyncBase(E.sharedSnapshot(finalStateObj));
+
+      cfg.lastTs = cloudNeedsPush ? syncNow : Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || syncNow);
+      cfg.dirty = false;
+      saveCfg(cfg);
+      lastSyncedDigest = normalizeForDiff(getAllAppData());
+      updateSyncIndicatorsUI();
+      renderFbBackupHistoryList();
+
+      if (!silent) {
+        toast('✅ تمت المزامنة الذكية بالاتجاهين بنجاح!');
+      } else if (localChanged) {
+        toast('☁️🔄 تم دمج أحدث التحديثات من جهازك الآخر تلقائياً.');
+      }
+      return { status: 'synced', localChanged, cloudNeedsPush };
     } catch (err) {
-      toast('📡 أنت حالياً غير متصل بالإنترنت، حاول مرة أخرى بعد ما تتصل بالإنترنت.');
+      if (!silent) toast('📡 أنت حالياً غير متصل بالإنترنت — ستتزامن التغييرات تلقائياً عند عودة الشبكة.');
       updateSyncIndicatorsUI();
       return { status: 'network_error' };
     } finally {
       if (badge) badge.style.opacity = '';
+      autoSyncInFlight = false;
+      if (autoSyncQueued) {
+        autoSyncQueued = false;
+        setTimeout(() => { syncWithCloudSmart('queued_followup', { silent: true }); }, 700);
+      }
     }
+  }
+
+  async function pushToFirebaseManual() {
+    return syncWithCloudSmart('manual_push', { silent: false });
   }
 
   async function pullFromFirebaseManual() {
@@ -29489,8 +29792,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
         return { status: 'identical' };
       }
 
-      // حفظ نسخة احتياطية كاملة من جهازك الحالي تلقائياً قبل الجلب!
-      recordBackupSnapshot('حفظ تلقائي قبل الجلب من السحابة');
+      recordBackupSnapshot('حفظ تلقائي قبل الجلب القسري من السحابة');
 
       isApplyingRemote = true;
       try {
@@ -29500,6 +29802,10 @@ ${plan.leftoverSurplusMin >= 15 ? `
         Object.keys(remotePayload).forEach(k => {
           if (!isInternalKey(k)) origSetItem(k, remotePayload[k]);
         });
+        const E = window.HabiticoSyncEngine;
+        if (E && remotePayload['habitico_production_v1']) {
+          try { saveSyncBase(E.sharedSnapshot(JSON.parse(remotePayload['habitico_production_v1']))); } catch (e) {}
+        }
         cfg.lastTs = remote.updatedAt || Date.now();
         cfg.dirty = false;
         saveCfg(cfg);
@@ -29520,7 +29826,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
   }
 
   window.syncPendingChangesFromTopBadge = function() {
-    return pushToFirebaseManual();
+    return syncWithCloudSmart('badge_click', { silent: false });
   };
 
   window.openFbSyncModal = function() {
@@ -29543,14 +29849,22 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const cfg = getCfg();
     cfg.url = (document.getElementById('fbUrlInput').value || '').trim();
     cfg.secret = (document.getElementById('fbSecretInput').value || '').trim();
+    if (!getEndpoint(cfg)) {
+      cfg.dirty = false;
+    }
     saveCfg(cfg);
     updateSyncIndicatorsUI();
-    toast('✅ تم حفظ إعدادات الربط؛ يمكنك الآن الرفع أو الجلب يدوياً متى شئت.');
+    if (getEndpoint(cfg)) {
+      toast('✅ تم تفعيل المزامنة التلقائية بالاتجاهين! جاري الدمج الآن...');
+      setTimeout(() => { syncWithCloudSmart('config_saved', { silent: false }); }, 250);
+    } else {
+      toast('✅ تم إيقاف المزامنة السحابية وإخفاء تنبيهاتها.');
+    }
   };
 
   window.forcePushToFb = function() {
     closeFbSyncModal();
-    return pushToFirebaseManual();
+    return syncWithCloudSmart('modal_sync_now', { silent: false });
   };
 
   window.manualPullFromFb = function() {
@@ -29560,8 +29874,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
     };
     if (typeof openAppConfirmDialog === 'function') {
       openAppConfirmDialog(
-        '⬇️ جلب النسخة من السحابة',
-        'سيتم حفظ نسخة احتياطية من بياناتك الحالية في السجل أولاً، ثم جلب النسخة المحفوظة في السحابة. هل تريد المتابعة؟',
+        '⬇️ جلب قسري من السحابة',
+        'سيتم حفظ نسخة احتياطية من بياناتك الحالية في السجل أولاً، ثم استبدالها بالنسخة المحفوظة في السحابة. هل تريد المتابعة؟',
         doPull,
         false
       );
@@ -29585,7 +29899,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
       try {
         const parsed = JSON.parse(target.payloadStr);
         if (!parsed || typeof parsed !== 'object') throw new Error('bad snapshot');
-        // حفظ الحالة الحالية أولاً قبل الاستعادة حتى لا تفقد شيئاً
         recordBackupSnapshot('حفظ تلقائي قبل الاستعادة');
         const currentPayload = getAllAppData();
         isApplyingRemote = true;
@@ -29597,7 +29910,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
             if (!isInternalKey(k)) origSetItem(k, parsed[k]);
           });
           const cfg = getCfg();
-          cfg.dirty = true; // تظهر شارة التغييرات العلوية لتتمكن من رفع النسخة المستعادة للسحابة إذا أردت
+          cfg.dirty = !!getEndpoint(cfg);
+          cfg.localDirtyAt = Date.now();
           saveCfg(cfg);
         } finally {
           isApplyingRemote = false;
@@ -29622,95 +29936,28 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }
   };
 
-  let autoPullInFlight = false;
-
   async function autoPullFromCloudIfClean() {
-    if (autoPullInFlight || isApplyingRemote) return { status: 'busy' };
-    const cfg = getCfg();
-    const endpoint = getEndpoint(cfg);
-    if (!endpoint) return { status: 'no_config' };
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return { status: 'offline' };
-
-    // حماية حديدية: إذا كان على هذا الجهاز تغييرات محلية غير مرفوعة، ممنوع الاستبدال التلقائي!
-    if (cfg.dirty) {
-      updateSyncIndicatorsUI();
-      return { status: 'skipped_dirty' };
-    }
-
-    autoPullInFlight = true;
-    try {
-      const res = await fetch(endpoint + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res || !res.ok) return { status: 'http_error' };
-      const remote = await res.json();
-      if (!remote || typeof remote !== 'object') return { status: 'empty' };
-      if (remote.deviceId === cfg.deviceId) return { status: 'same_device' };
-      if (remote.updatedAt && cfg.lastTs && remote.updatedAt <= cfg.lastTs) return { status: 'not_newer' };
-
-      let remotePayload = {};
-      if (typeof remote.payloadStr === 'string') {
-        remotePayload = JSON.parse(remote.payloadStr);
-      } else if (remote.payload && typeof remote.payload === 'object') {
-        remotePayload = remote.payload;
-      }
-      if (!remotePayload || typeof remotePayload !== 'object' || Object.keys(remotePayload).length === 0) {
-        return { status: 'empty_payload' };
-      }
-
-      // فحص أخير قبل الكتابة للتأكد إن المستخدم لم يعدّل شيئاً أثناء الجلب
-      if (getCfg().dirty) return { status: 'skipped_dirty' };
-
-      const currentPayload = getAllAppData();
-      const remoteDigest = normalizeForDiff(remotePayload);
-      const currentDigest = normalizeForDiff(currentPayload);
-      if (remoteDigest === currentDigest) {
-        cfg.lastTs = remote.updatedAt || Date.now();
-        saveCfg(cfg);
-        lastSyncedDigest = currentDigest;
-        updateSyncIndicatorsUI();
-        return { status: 'identical' };
-      }
-
-      // حفظ نسخة احتياطية كاملة قبل الجلب التلقائي
-      recordBackupSnapshot('حفظ تلقائي قبل الجلب التلقائي');
-
-      isApplyingRemote = true;
-      try {
-        Object.keys(currentPayload).forEach(k => {
-          if (!(k in remotePayload)) origRemoveItem(k);
-        });
-        Object.keys(remotePayload).forEach(k => {
-          if (!isInternalKey(k)) origSetItem(k, remotePayload[k]);
-        });
-        cfg.lastTs = remote.updatedAt || Date.now();
-        cfg.dirty = false;
-        saveCfg(cfg);
-      } finally {
-        isApplyingRemote = false;
-      }
-
-      lastSyncedDigest = remoteDigest;
-      updateSyncIndicatorsUI();
-      toast('☁️⬇️ تم جلب أحدث نسخة من السحابة تلقائياً (وحفظ نسختك السابقة في السجل).');
-      setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
-      return { status: 'auto_pulled' };
-    } catch (e) {
-      return { status: 'error' };
-    } finally {
-      autoPullInFlight = false;
-    }
+    return syncWithCloudSmart('auto_trigger', { silent: true });
   }
 
   window.addEventListener('online', () => {
-    setTimeout(() => { autoPullFromCloudIfClean(); }, 800);
+    setTimeout(() => { syncWithCloudSmart('online', { silent: true }); }, 600);
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      setTimeout(() => { autoPullFromCloudIfClean(); }, 600);
+      setTimeout(() => { syncWithCloudSmart('visibility_resume', { silent: true }); }, 500);
     }
   });
+  window.addEventListener('focus', () => {
+    setTimeout(() => { syncWithCloudSmart('window_focus', { silent: true }); }, 700);
+  });
 
-  // Expose helpers for testing
-  window.__hbSyncTest = { getCfg, getBackupsList, recordBackupSnapshot, pushToFirebaseManual, pullFromFirebaseManual, autoPullFromCloudIfClean };
+  window.__hbSyncTest = {
+    getCfg, getBackupsList, recordBackupSnapshot,
+    pushToFirebaseManual, pullFromFirebaseManual,
+    autoPullFromCloudIfClean, syncWithCloudSmart,
+    loadSyncBase, saveSyncBase
+  };
 
   // Register Service Worker for instant live updates + persistent offline storage (works in both browser & Capacitor server.url)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'localhost') {
