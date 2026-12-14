@@ -3237,6 +3237,36 @@
       opacity: 0.85;
       border-color: #34d399;
     }
+    /* ثيم الزمردي-الذهبي الخاص بالمهام الثابتة المربوطة بالحصص الأسبوعية */
+    .tb-task-item.fixed-quota-task {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 52%, #0f766e 100%);
+      border: 2px solid #fbbf24;
+      color: #ecfdf5;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(251, 191, 36, 0.25);
+    }
+    .tb-task-item.fixed-quota-task:hover {
+      border-color: #fde047;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36);
+    }
+    .tb-task-item.fixed-quota-task .tb-task-meta-pill {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fef08a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .tb-task-item.fixed-quota-task .tb-quota-link-pill {
+      background: rgba(16, 185, 129, 0.28);
+      color: #d1fae5;
+      border-color: rgba(110, 231, 183, 0.48);
+    }
+    .tb-task-item.fixed-quota-task .icon-btn {
+      color: #fef08a;
+      opacity: 0.92;
+    }
+    .tb-task-item.fixed-quota-task.done-task {
+      opacity: 0.86;
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      border-color: #34d399;
+    }
     .tb-task-meta-pill {
       display: inline-flex;
       align-items: center;
@@ -6446,6 +6476,142 @@ textarea:focus {
 }
 /* ==================== END HABITICO STUDIO DESIGN SYSTEM V2 ==================== */
 
+  
+    /* ==================== ميزة الاستدراك (البديل للعادات الدورية والمتتبع الدائري) ==================== */
+    .istidrak-arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(37, 99, 235, 0.18));
+      color: #0284c7;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.22s var(--ease);
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.18);
+      position: relative;
+      z-index: 5;
+    }
+    @media (prefers-color-scheme: dark) {
+      .istidrak-arrow-btn {
+        color: #38bdf8;
+        border-color: rgba(56, 189, 248, 0.65);
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(37, 99, 235, 0.28));
+      }
+    }
+    .istidrak-arrow-btn:hover {
+      transform: translateY(1px) scale(1.06);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      border-color: #38bdf8;
+    }
+    .istidrak-arrow-btn.open {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+    }
+    .istidrak-orig-wrap {
+      transition: filter 0.26s var(--ease), opacity 0.26s var(--ease), transform 0.26s var(--ease);
+    }
+    .istidrak-orig-wrap.blurred {
+      filter: blur(2.4px);
+      opacity: 0.50;
+      pointer-events: none;
+      user-select: none;
+    }
+    .istidrak-branch-card {
+      width: 100%;
+      margin-top: 10px;
+      margin-right: 12px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(37, 99, 235, 0.20) 55%, rgba(29, 78, 216, 0.16) 100%);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.34), inset 0 0 14px rgba(14, 165, 233, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      animation: fadeUp 0.22s var(--ease);
+      z-index: 4;
+    }
+    .istidrak-branch-card::before {
+      content: '';
+      position: absolute;
+      right: -10px;
+      top: -10px;
+      width: 10px;
+      height: 26px;
+      border-right: 2px solid #38bdf8;
+      border-bottom: 2px solid #38bdf8;
+      border-bottom-right-radius: 8px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .istidrak-neon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.22);
+      color: #0369a1;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+    @media (prefers-color-scheme: dark) {
+      .istidrak-neon-pill {
+        color: #bae6fd;
+        background: rgba(14, 165, 233, 0.30);
+      }
+    }
+    .btn-istidrak-exec {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border: 1px solid #7dd3fc;
+      border-radius: 11px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38), 0 0 12px rgba(56, 189, 248, 0.32);
+      transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+    .btn-istidrak-exec:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.48), 0 0 16px rgba(56, 189, 248, 0.5);
+    }
+    .cell-arc.cell-istidrak {
+      fill: var(--green);
+      stroke: #a7f3d0;
+      stroke-width: 1.5px;
+      filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.65));
+    }
+    .istidrak-stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.22));
+      color: #0284c7;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+    }
+    @media (prefers-color-scheme: dark) {
+      .istidrak-stat-badge {
+        color: #7dd3fc;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -7120,6 +7286,7 @@ textarea:focus {
           <span id="tbBlocksSummaryStats" class="chip" style="font-size:0.76rem;"></span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="background:linear-gradient(135deg,#059669,#0f766e); color:#fff; border:1.5px solid #fbbf24; font-weight:900; box-shadow:0 3px 10px rgba(16,185,129,0.28);" onclick="openTbFixedQuotaModal(null)">🔁 + مهمة حصة ثابتة</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openTbBlockModal(null)">+ إضافة بلوك جديد</button>
         </div>
       </div>
@@ -7262,9 +7429,12 @@ textarea:focus {
             <span id="systemDateBadge" style="font-size:0.78rem; color:var(--accent); font-weight:700; background:var(--accent-light); padding:3px 10px; border-radius:999px;"></span>
           </div>
 
-          <div class="habit-input-row">
-            <input type="text" id="newHabitInput" placeholder="أضف عادة جديدة لتطويرها..." />
-            <button class="btn btn-primary" onclick="addHabit()">+ إضافة</button>
+          <div class="habit-input-row" style="flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px; width:100%;">
+              <input type="text" id="newHabitInput" placeholder="أضف عادة جديدة لتطويرها (مثال: قيام الليل)..." />
+              <button class="btn btn-primary" onclick="addHabit()">+ إضافة</button>
+            </div>
+            <input type="text" id="newHabitIstidrakInput" placeholder="🔄 عادة الاستدراك البديلة عند الفوات — اختياري (مثال: 12 ركعة في وقت الضحى)..." style="font-size:0.84rem; padding:8px 12px; border-color:rgba(56,189,248,0.45);" />
           </div>
 
           <div id="graceWindowNotice" class="notice"></div>
@@ -7285,6 +7455,7 @@ textarea:focus {
 
           <div class="legend-bar">
             <div class="legend-item"><span class="legend-dot" style="background:var(--green); border-color:transparent;"></span> تم الإنجاز (أخضر)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--green); border-color:#7dd3fc; display:inline-flex; align-items:center; justify-content:center; font-size:9px; color:#fff; box-shadow:0 0 6px rgba(56,189,248,0.55);">🔄</span> أُنجزت بالاستدراك</div>
             <div class="legend-item"><span class="legend-dot" style="background:var(--red); border-color:transparent;"></span> لم يتم / قُفل بعد يومين (أحمر)</div>
             <div class="legend-item"><span class="legend-dot" style="background:var(--cell-locked);"></span> قبل إضافة العادة (رمادي)</div>
             <div class="legend-item"><span class="legend-dot" style="background:var(--cell-empty);"></span> ضمن المهلة أو قادم</div>
@@ -7496,6 +7667,12 @@ textarea:focus {
                   الخطوات الفرعية الاختيارية (Sub-steps) مفصولة بفواصل (مثال: الفجر، الظهر، العصر، المغرب، العشاء):
                 </label>
                 <input type="text" id="newHabitV2SubstepsInput" placeholder="الفجر، الظهر، العصر، المغرب، العشاء..." />
+              </div>
+              <div style="border-top:1px dashed rgba(56,189,248,0.4); padding-top:8px;">
+                <label style="font-size:0.8rem; font-weight:800; color:#0284c7; display:block; margin-bottom:4px;">
+                  🔄 عادة الاستدراك البديلة عند الفوات (اختياري):
+                </label>
+                <input type="text" id="newHabitV2IstidrakInput" placeholder="مثال: صلاة 12 ركعة في وقت الضحى إذا فات قيام الليل..." style="border-color:rgba(56,189,248,0.5);" />
               </div>
               <div style="display:flex; justify-content:flex-end; gap:8px;">
                 <button type="button" class="btn btn-success btn-sm" onclick="saveNewHabitV2()">+ حفظ العادة</button>
@@ -8223,6 +8400,26 @@ textarea:focus {
   </div>
 
   <!-- ==================== [جديد] نافذة تعديل العادة الدورية ==================== -->
+  <!-- ==================== نافذة تعديل عادة المتتبع الدائري والاستدراك ==================== -->
+  <div id="editCircularHabitModal" class="hb-modal-overlay" style="z-index:9420;" onclick="if(event.target===this) closeEditCircularHabitModal()">
+    <div class="hb-modal-box" role="dialog" aria-modal="true" aria-label="تعديل عادة المتتبع الدائري">
+      <h3 style="margin-bottom:12px; font-size:1.1rem;">✏️ تعديل عادة المتتبع الدائري</h3>
+      <div class="hb-field">
+        <label for="echTitle">اسم العادة</label>
+        <input type="text" id="echTitle" placeholder="اسم العادة..." />
+      </div>
+      <div class="hb-field">
+        <label for="echIstidrakTitle" style="color:#0284c7;">🔄 عادة الاستدراك البديلة عند الفوات (اختياري)</label>
+        <input type="text" id="echIstidrakTitle" placeholder="مثال: صلاة 12 ركعة في وقت الضحى..." style="border-color:rgba(56,189,248,0.5);" />
+        <div class="hint" style="font-size:0.76rem; margin-top:5px;">عند إضافة بديل للاستدراك سيظهر سهم ↳ على يمين العادة لفتح البطاقة الزرقاء المضيئة وإنجاز البديل.</div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveEditedCircularHabit()">💾 حفظ التعديل</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeEditCircularHabitModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <div id="editHabitModal" class="hb-modal-overlay" onclick="if(event.target===this) closeEditHabitModal()">
     <div class="hb-modal-box" role="dialog" aria-modal="true" aria-label="تعديل العادة">
       <h3 style="margin-bottom:12px; font-size:1.1rem;">✏️ تعديل العادة الدورية</h3>
@@ -8231,6 +8428,11 @@ textarea:focus {
       <div class="hb-field">
         <label for="ehTitle">اسم العادة</label>
         <input type="text" id="ehTitle" />
+      </div>
+
+      <div class="hb-field">
+        <label for="ehIstidrakTitle" style="color:#0284c7;">🔄 عادة الاستدراك البديلة عند الفوات (اختياري — اتركها فارغة لإلغاء الاستدراك)</label>
+        <input type="text" id="ehIstidrakTitle" placeholder="مثال: صلاة 12 ركعة في وقت الضحى..." style="border-color:rgba(56,189,248,0.5);" />
       </div>
 
       <div class="hb-field">
@@ -8648,6 +8850,83 @@ textarea:focus {
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="btn btn-success" onclick="saveTbTaskEdit()">💾 حفظ التعديلات</button>
         <button type="button" class="btn btn-outline" onclick="closeTbTaskEditModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== [جديد v39] نافذة إضافة / تعديل مهمة حصة أسبوعية ثابتة في الـ Time Blocking ==================== -->
+  <div id="tbFixedQuotaModal" class="hb-modal-overlay" style="z-index:9465;" onclick="if(event.target===this) closeTbFixedQuotaModal()">
+    <div class="hb-modal-box" style="max-width:520px; border:2px solid #fbbf24;" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <div>
+          <h3 id="tbFqModalTitle" style="font-size:1.1rem; font-weight:900; margin:0; color:#10b981;">🔁 مهمة حصة أسبوعية ثابتة</h3>
+          <p class="hint" style="font-size:0.76rem; margin:3px 0 0;">تتكرر يومياً تلقائياً ومربوطة بحصة أسبوعية ثابتة (إنجازها يسجّل الوقت والذهب ويخصم من الحصة)</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeTbFixedQuotaModal()">✕</button>
+      </div>
+
+      <!-- خيار نطاق التعديل (يظهر فقط عند التعديل وليس عند الإضافة الجديدة) -->
+      <div id="tbFqEditScopeBox" style="display:none; background:rgba(16,185,129,0.1); border:1.5px solid rgba(251,191,36,0.55); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:0.82rem; font-weight:900; margin-bottom:8px; color:var(--text);">🎯 اختر نطاق التعديل:</div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.84rem; font-weight:800; padding:7px 10px; border-radius:9px; background:var(--surface); border:1px solid var(--border);">
+            <input type="radio" name="tbFqEditScope" id="tbFqScopeDay" value="day" onchange="onTbFqScopeChange()" />
+            <span id="tbFqScopeDayLabel">📅 تعديل هذا اليوم فقط (نقل بلوك أو تغيير المدة لهذا اليوم)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.84rem; font-weight:800; padding:7px 10px; border-radius:9px; background:var(--surface); border:1px solid var(--border);">
+            <input type="radio" name="tbFqEditScope" id="tbFqScopeAll" value="all" onchange="onTbFqScopeChange()" />
+            <span>🔁 تعديل الحصة الثابتة ككل (تحديث البلوك والمدة الافتراضية لكل الأيام)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="tbFqGlobalFields">
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.82rem; font-weight:800; margin-bottom:4px;">⏳ الحصة الأسبوعية الثابتة المرتبطة (إلزامي):</label>
+          <select id="tbFqQuotaSelect" onchange="onTbFqQuotaSelectChange()" style="width:100%; font-weight:800;"></select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.82rem; font-weight:800; margin-bottom:4px;">📝 اسم المهمة في التايم بلوكنج:</label>
+          <input type="text" id="tbFqTitleInput" placeholder="مثال: ورد القرآن، مراجعة Flashcards..." style="width:100%; font-weight:800;" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label style="display:block; font-size:0.82rem; font-weight:800; margin-bottom:4px;">🧱 البلوك المخصص لها:</label>
+        <select id="tbFqBlockSelect" style="width:100%; font-weight:800;"></select>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:0.82rem; font-weight:800; margin-bottom:4px;">⏱️ المدة الزمنية (بالساعات والدقائق):</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="flex:1;">
+            <input type="number" id="tbFqHoursInput" min="0" max="12" placeholder="ساعات (0)" style="width:100%; font-weight:800;" />
+          </div>
+          <div style="flex:1;">
+            <input type="number" id="tbFqMinutesInput" min="0" max="59" placeholder="دقائق (30)" style="width:100%; font-weight:800;" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-success" onclick="saveTbFixedQuotaModal()">💾 حفظ</button>
+        <button type="button" class="btn btn-outline" onclick="closeTbFixedQuotaModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== [جديد v39] نافذة حذف / تخطّي مهمة حصة ثابتة ==================== -->
+  <div id="tbFixedQuotaDeleteModal" class="hb-modal-overlay" style="z-index:9468;" onclick="if(event.target===this) closeTbFixedQuotaDeleteModal()">
+    <div class="hb-modal-box" style="max-width:440px;" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900; margin:0;">🗑️ إزالة مهمة الحصة الثابتة</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeTbFixedQuotaDeleteModal()">✕</button>
+      </div>
+      <p id="tbFqDeleteDesc" class="hint" style="font-size:0.84rem; margin:0 0 14px; line-height:1.6;"></p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-outline" style="justify-content:center; border-color:#f59e0b; color:#f59e0b; font-weight:900;" onclick="confirmTbFixedQuotaSkipDay()">⏭️ تخطّي هذا اليوم فقط (تبقى ثابتة لباقي الأيام)</button>
+        <button type="button" class="btn btn-danger" style="justify-content:center; font-weight:900;" onclick="confirmTbFixedQuotaDeletePermanent()">🗑️ حذف المهمة الثابتة نهائياً من كل الأيام</button>
+        <button type="button" class="btn btn-outline" style="justify-content:center;" onclick="closeTbFixedQuotaDeleteModal()">إلغاء</button>
       </div>
     </div>
   </div>
@@ -9976,17 +10255,182 @@ textarea:focus {
       );
     }
 
+
+    // ==================== محرك الاستدراك (البديل للعادات الدورية والمتتبع الدائري) ====================
+    window._istidrakOpenMap = window._istidrakOpenMap || {};
+
+    function ensureIstidrakState() {
+      if (!state.istidrakLogs || typeof state.istidrakLogs !== 'object' || Array.isArray(state.istidrakLogs)) {
+        state.istidrakLogs = {};
+      }
+      return state.istidrakLogs;
+    }
+
+    function isIstidrakCompleted(entryKey, dayStr) {
+      const logs = ensureIstidrakState();
+      return (logs[dayStr] && logs[dayStr][entryKey]) ? logs[dayStr][entryKey] : null;
+    }
+
+    function setIstidrakLogEntry(entryKey, dayStr, payload) {
+      const logs = ensureIstidrakState();
+      if (!logs[dayStr] || typeof logs[dayStr] !== 'object') logs[dayStr] = {};
+      logs[dayStr][entryKey] = Object.assign({ at: Date.now() }, payload || {});
+    }
+
+    function removeIstidrakLogEntry(entryKey, dayStr) {
+      if (!state.istidrakLogs || !state.istidrakLogs[dayStr]) return;
+      delete state.istidrakLogs[dayStr][entryKey];
+      if (Object.keys(state.istidrakLogs[dayStr]).length === 0) {
+        delete state.istidrakLogs[dayStr];
+      }
+    }
+
+    function getIstidrakArrowSvg() {
+      return `<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5V13.5H5.5"/><path d="M9 10L5.5 13.5L9 17"/></svg>`;
+    }
+
+    function toggleIstidrakDrawer(drawerKey, event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      window._istidrakOpenMap[drawerKey] = !window._istidrakOpenMap[drawerKey];
+      if (drawerKey.startsWith('v2_')) {
+        if (typeof renderHabitsV2View === 'function') renderHabitsV2View();
+      } else if (drawerKey.startsWith('circ_')) {
+        if (typeof renderTab1 === 'function') renderTab1();
+      }
+    }
+
+    function completeHabitV2ViaIstidrak(habitId, event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      const h = (state.habitsV2 || []).find(x => x.id === habitId);
+      if (!h || !h.istidrakTitle) return;
+      const sysToday = getSystemTodayYMD();
+      if (!state.startDate) {
+        return showAppToast('⚠️ الرجاء اعتماد وقفل تاريخ البداية أولاً من تاب المتتبع الدائري.');
+      }
+      if (diffDays(state.startDate, sysToday) < 0) {
+        return showAppToast(`⏳ لم يحن تاريخ البداية المعتمد بعد (${state.startDate}).`);
+      }
+      if (h.lockedFailedDate === sysToday) {
+        return showAppToast('⚠️ تم تسجيل زلة لهذه العادة اليوم عبر عداد الأمل وخُصمت نقاطها.');
+      }
+
+      delete window._istidrakOpenMap['v2_' + habitId];
+      setIstidrakLogEntry('v2_' + habitId, sysToday, {
+        title: h.istidrakTitle,
+        habitTitle: h.title,
+        tier: getHabitV2Tier(h),
+        stars: h.stars || 4
+      });
+
+      if (!h.done) {
+        toggleHabitV2(habitId);
+      } else {
+        saveState();
+        renderHabitsV2View();
+      }
+      showAppToast(`🔄 كفو! تم إنجاز الاستدراك «${h.istidrakTitle}» واحتساب أثر «${h.title}» كاملاً!`);
+    }
+
+    function completeCircularHabitViaIstidrak(habitId, dayStr, event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      const habit = (state.habits || []).find(h => h.id === habitId);
+      if (!habit || !habit.istidrakTitle) return;
+      if (!state.startDate) {
+        return showAppToast('الرجاء اعتماد وقفل تاريخ البداية أولاً في أعلى الصفحة.');
+      }
+      if (diffDays(state.startDate, dayStr) < 0) {
+        return showAppToast(`⏳ لم يحن تاريخ البداية المعتمد بعد (${state.startDate}).`);
+      }
+      if (!isDayEditable(dayStr)) {
+        return showAppToast('هذا اليوم خارج نافذة السماح (48 ساعة) وقد تم قفله نهائياً.');
+      }
+      if (isEmergencyDay(dayStr)) {
+        return showAppToast('🆘 هذا اليوم يوم طوارئ — مجمّد ولا يُحتسب.');
+      }
+      if (diffDays(habit.createdAt, dayStr) < 0) {
+        return showAppToast('هذه العادة أضيفت بعد هذا التاريخ.');
+      }
+
+      delete window._istidrakOpenMap['circ_' + habitId];
+      setIstidrakLogEntry('circ_' + habitId, dayStr, {
+        title: habit.istidrakTitle,
+        habitTitle: habit.name
+      });
+
+      if (!state.logs[dayStr]) state.logs[dayStr] = {};
+      const wasGreen = state.logs[dayStr][habitId] === 'green';
+      state.logs[dayStr][habitId] = 'green';
+      state.checkinDays[dayStr] = true;
+
+      if (!wasGreen && dayStr === getSystemTodayYMD()) {
+        try {
+          rollDopamineJackpot('circular', 1, 'circ:' + habitId + ':' + dayStr);
+        } catch (e) {}
+      }
+
+      const sysToday = getSystemTodayYMD();
+      if (state.lastStreakResetDate === sysToday && dayStr === sysToday) {
+        state.checkinAfterReset = true;
+        if (!state.habitCheckinAfterReset) state.habitCheckinAfterReset = {};
+        state.habitCheckinAfterReset[habitId] = true;
+      }
+
+      saveState();
+      renderAll();
+      showAppToast(`🔄 تم إنجاز الاستدراك «${habit.istidrakTitle}» وتلوين يوم ${dayStr} بالأخضر!`);
+    }
+
+    let _editingCircHabitId = null;
+    function openEditCircularHabitModal(habitId) {
+      const h = (state.habits || []).find(x => x.id === habitId);
+      if (!h) return;
+      _editingCircHabitId = habitId;
+      const tEl = document.getElementById('echTitle');
+      const iEl = document.getElementById('echIstidrakTitle');
+      if (tEl) tEl.value = h.name || '';
+      if (iEl) iEl.value = h.istidrakTitle || '';
+      const m = document.getElementById('editCircularHabitModal');
+      if (m) m.style.display = 'flex';
+    }
+    function closeEditCircularHabitModal() {
+      const m = document.getElementById('editCircularHabitModal');
+      if (m) m.style.display = 'none';
+      _editingCircHabitId = null;
+    }
+    function saveEditedCircularHabit() {
+      if (!_editingCircHabitId) return;
+      const h = (state.habits || []).find(x => x.id === _editingCircHabitId);
+      if (!h) return closeEditCircularHabitModal();
+      const tEl = document.getElementById('echTitle');
+      const iEl = document.getElementById('echIstidrakTitle');
+      const newName = tEl ? tEl.value.trim() : '';
+      if (!newName) return showAppToast('الرجاء كتابة اسم العادة أولاً.');
+      h.name = newName;
+      const newIst = iEl ? iEl.value.trim() : '';
+      if (newIst) h.istidrakTitle = newIst;
+      else delete h.istidrakTitle;
+      saveState();
+      closeEditCircularHabitModal();
+      renderAll();
+      showAppToast('✅ تم حفظ تعديل العادة في المتتبع الدائري.');
+    }
+
     function addHabit() {
       const input = document.getElementById('newHabitInput');
+      const istInput = document.getElementById('newHabitIstidrakInput');
       const name = input.value.trim();
       if (!name) return;
+      const istTitle = istInput ? istInput.value.trim() : '';
       const sysToday = getSystemTodayYMD();
-      state.habits.push({
+      const newObj = {
         id: 'h_' + Date.now(),
         name,
         createdAt: sysToday
-      });
+      };
+      if (istTitle) newObj.istidrakTitle = istTitle;
+      state.habits.push(newObj);
       input.value = '';
+      if (istInput) istInput.value = '';
       saveState();
       renderAll();
     }
@@ -10031,8 +10475,12 @@ textarea:focus {
       if (!state.logs[dayStr]) state.logs[dayStr] = {};
       if (state.logs[dayStr][habitId] === status) {
         delete state.logs[dayStr][habitId];
+        removeIstidrakLogEntry('circ_' + habitId, dayStr);
       } else {
         state.logs[dayStr][habitId] = status;
+        if (status !== 'green') {
+          removeIstidrakLogEntry('circ_' + habitId, dayStr);
+        }
       }
       state.checkinDays[dayStr] = true;
 
@@ -10157,10 +10605,11 @@ textarea:focus {
           const isBeforeHabitCreated = diffDays(habit.createdAt, dayStr) < 0 || isEmergencyDay(dayStr);
           const status = (state.logs[dayStr] || {})[habit.id];
 
+          const istRec = (status === 'green') ? isIstidrakCompleted('circ_' + habit.id, dayStr) : null;
           if (isBeforeHabitCreated) {
             cellClass = 'cell-locked';
           } else if (status === 'green') {
-            cellClass = 'cell-green';
+            cellClass = istRec ? 'cell-green cell-istidrak' : 'cell-green';
           } else if (status === 'red') {
             cellClass = 'cell-red';
           } else if (dayStr === sysToday) {
@@ -10169,8 +10618,24 @@ textarea:focus {
 
           svgHtml += `<path d="${pathData}" class="cell-arc ${cellClass}"
             onclick="cycleRadialCell('${habit.id}', '${dayStr}')">
-            <title>${habit.name} - يوم ${dayNum} (${dayStr})</title>
+            <title>${habit.name} - يوم ${dayNum} (${dayStr})${istRec ? ' • 🔄 مستدرَكة (' + istRec.title + ')' : ''}</title>
           </path>`;
+
+          if (istRec && !isBeforeHabitCreated) {
+            const midR = (rInner + rOuter) / 2;
+            const midA = (a1 + a2) / 2;
+            const cPt = polarToCartesian(cx, cy, midR, midA);
+            const arcChord = 2 * midR * Math.sin(((a2 - a1) * Math.PI) / 360);
+            const iconDiam = Math.max(8, Math.min(ringThickness * 0.64, arcChord * 0.72, 18));
+            const sc = (iconDiam / 24).toFixed(3);
+            svgHtml += `<g transform="translate(${cPt.x.toFixed(1)}, ${cPt.y.toFixed(1)}) scale(${sc})" style="pointer-events:none;">
+              <circle cx="0" cy="0" r="10.5" fill="rgba(6, 78, 59, 0.68)" stroke="#a7f3d0" stroke-width="1.4"/>
+              <path d="M -5.5 -2.2 A 6 6 0 0 1 5.2 -3.2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 2.4 -5.8 L 5.6 -3.0 L 2.2 -0.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 5.5 2.2 A 6 6 0 0 1 -5.2 3.2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M -2.4 5.8 L -5.6 3.0 L -2.2 0.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>`;
+          }
         });
 
         const labelRadius = (rOuter + rInner) / 2;
@@ -11313,7 +11778,8 @@ textarea:focus {
         if (rec.full) return;
         const hasSteps = Array.isArray(h.subSteps) && h.subSteps.length > 0;
         items.push({
-          hid: h.id, title: h.title, stars: h.stars || 4, single: !hasSteps, checked: false,
+          hid: h.id, title: h.title, istidrakTitle: (h.istidrakTitle || '').trim(), istidrakOpen: false, istidrakDone: false,
+          stars: h.stars || 4, single: !hasSteps, checked: false,
           steps: hasSteps ? h.subSteps.map(s => ({ id: s.id, text: s.text, checked: rec.ids.indexOf(s.id) !== -1 })) : []
         });
       });
@@ -11321,6 +11787,29 @@ textarea:focus {
       _hpReview = { day, items, emergency: false };
       renderHpReview();
       ov.style.display = 'flex';
+    }
+
+    function hpRevToggleIstidrakOpen(i, event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      if (!_hpReview || !_hpReview.items[i]) return;
+      _hpReview.items[i].istidrakOpen = !_hpReview.items[i].istidrakOpen;
+      renderHpReview();
+    }
+
+    function hpRevCompleteIstidrak(i, event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      if (!_hpReview || !_hpReview.items[i]) return;
+      const it = _hpReview.items[i];
+      it.istidrakDone = !it.istidrakDone;
+      if (it.istidrakDone) {
+        it.istidrakOpen = false;
+        if (it.single) it.checked = true;
+        else it.steps.forEach(s => { s.checked = true; });
+      } else {
+        if (it.single) it.checked = false;
+        else it.steps.forEach(s => { s.checked = false; });
+      }
+      renderHpReview();
     }
 
     function hpReviewOverrides() {
@@ -11349,27 +11838,62 @@ textarea:focus {
         const h = (state.habitsV2 || []).find(x => x.id === it.hid);
         const rec = ov[it.hid];
         const itLoss = (r.emergency || (rec && rec.full)) ? 0 : habitMissLoss(h || { stars: it.stars }, r.day, rec ? rec.d : 0, rec ? rec.t : 0);
+        const hasIst = !!it.istidrakTitle;
         const body = it.single
-          ? `<label class="substep-row-btn ${it.checked ? 'done-step' : ''}" style="cursor:pointer;"><input type="checkbox" ${it.checked ? 'checked' : ''} onchange="hpRevToggleSingle(${i})" style="width:19px;height:19px;" /><span style="flex:1; font-weight:700;">أنجزتُها بالكامل</span></label>`
+          ? `<label class="substep-row-btn ${it.checked ? 'done-step' : ''}" style="cursor:pointer;"><input type="checkbox" ${it.checked ? 'checked' : ''} onchange="hpRevToggleSingle(${i})" style="width:19px;height:19px;" /><span style="flex:1; font-weight:700;">${it.istidrakDone ? 'أُنجزت بالاستدراك 🔄' : 'أنجزتُها بالكامل'}</span></label>`
           : it.steps.map((s, j) => `<label class="substep-row-btn ${s.checked ? 'done-step' : ''}" style="cursor:pointer;"><input type="checkbox" ${s.checked ? 'checked' : ''} onchange="hpRevToggleStep(${i},${j})" style="width:19px;height:19px;" /><span style="flex:1; ${s.checked ? 'text-decoration:line-through;' : ''}">${hbEsc(s.text)}</span></label>`).join('');
         return `<div class="card" style="margin-bottom:10px; padding:12px; ${r.emergency ? 'opacity:0.45;' : ''}">
           <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:6px;">
-            <strong>${hbEsc(it.title)}</strong>
-            <span class="chip" style="font-size:0.72rem;">${star(it.stars)} • ${itLoss > 0 ? '−' + itLoss + ' HP' : 'بلا خصم'}</span>
-          </div>${body}</div>`;
+            <div style="display:flex; align-items:center; gap:8px; flex:1;">
+              ${hasIst ? `
+                <button type="button" class="istidrak-arrow-btn ${it.istidrakOpen ? 'open' : ''}" onclick="hpRevToggleIstidrakOpen(${i}, event)" title="${it.istidrakOpen ? 'إغلاق بطاقة الاستدراك' : 'استدراك العادة البديلة: ' + hbEsc(it.istidrakTitle)}">
+                  ${getIstidrakArrowSvg()}
+                </button>
+              ` : ''}
+              <div class="istidrak-orig-wrap ${it.istidrakOpen ? 'blurred' : ''}" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong>${hbEsc(it.title)}</strong>
+                ${it.istidrakDone ? `<span class="istidrak-stat-badge">🔄 مستدرَكة</span>` : ''}
+              </div>
+            </div>
+            <span class="chip istidrak-orig-wrap ${it.istidrakOpen ? 'blurred' : ''}" style="font-size:0.72rem;">${star(it.stars)} • ${itLoss > 0 ? '−' + itLoss + ' HP' : 'بلا خصم'}</span>
+          </div>
+          <div class="istidrak-orig-wrap ${it.istidrakOpen ? 'blurred' : ''}">${body}</div>
+          ${hasIst && it.istidrakOpen ? `
+            <div class="istidrak-branch-card" style="margin-right:0;" onclick="event.stopPropagation()">
+              <div style="flex:1; min-width:160px;">
+                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+                  <span class="istidrak-neon-pill">🔄 بديل الاستدراك</span>
+                </div>
+                <div style="font-weight:900; font-size:0.92rem; color:var(--text);">${hbEsc(it.istidrakTitle)}</div>
+              </div>
+              <button type="button" class="btn-istidrak-exec" onclick="hpRevCompleteIstidrak(${i}, event)">
+                ${it.istidrakDone ? '✅ تم الاستدراك (تراجع)' : '✨ إنجاز الاستدراك'}
+              </button>
+            </div>
+          ` : ''}
+        </div>`;
       }).join('');
 
       box.innerHTML = `
         <h3 style="margin-bottom:6px;">📋 مراجعة أمس (${r.day})</h3>
-        <p class="hint" style="margin-bottom:10px;">علّم ما أنجزتَه فعلاً أمس. ما لم تُعلّمه يُحتسب غير منجز ويُخصم من طاقتك بعد الضغط على «ابدأ يومي». كل خطوة تنجزها تقلل الخصم.</p>
+        <p class="hint" style="margin-bottom:10px;">علّم ما أنجزتَه فعلاً أمس أو استدرك ما فاتك بالبديل 🔄. ما لم تُعلّمه يُحتسب غير منجز ويُخصم من طاقتك بعد الضغط على «ابدأ يومي».</p>
         ${canEmg ? `<label class="substep-row-btn" style="cursor:pointer; margin-bottom:10px;"><input type="checkbox" ${r.emergency ? 'checked' : ''} onchange="hpRevToggleEmergency()" style="width:19px;height:19px;" /><span style="flex:1;">🆘 اعتبر أمس يوم طوارئ (${maxEmgForDay === 1 ? 'يوم واحد في الأسبوع' : 'يومان في الأسبوع — المستخدم: ' + usedEmgForDay.length + '/' + maxEmgForDay} — لا خصم ويُجمَّد المتتبع الدائري)</span></label>` : ''}
         ${itemsHtml}
         <div style="margin:10px 0; font-weight:800; text-align:center;">${res.total > 0 ? `سيُخصم من طاقتك: −${res.total} HP` : 'لا خصم من الطاقة ✅'}</div>
         <button type="button" class="btn btn-success" style="width:100%; padding:14px; font-weight:800;" onclick="confirmHpReview()">▶️ ابدأ يومي (Start My Day)</button>`;
     }
 
-    function hpRevToggleSingle(i) { _hpReview.items[i].checked = !_hpReview.items[i].checked; renderHpReview(); }
-    function hpRevToggleStep(i, j) { const s = _hpReview.items[i].steps[j]; s.checked = !s.checked; renderHpReview(); }
+    function hpRevToggleSingle(i) {
+      _hpReview.items[i].checked = !_hpReview.items[i].checked;
+      if (!_hpReview.items[i].checked) _hpReview.items[i].istidrakDone = false;
+      renderHpReview();
+    }
+    function hpRevToggleStep(i, j) {
+      const s = _hpReview.items[i].steps[j];
+      s.checked = !s.checked;
+      if (!s.checked) _hpReview.items[i].istidrakDone = false;
+      renderHpReview();
+    }
     function hpRevToggleEmergency() { _hpReview.emergency = !_hpReview.emergency; renderHpReview(); }
 
     function confirmHpReview() {
@@ -11387,12 +11911,22 @@ textarea:focus {
           if (!h) return;
           if (!h.history) h.history = {};
           if (it.single) {
-            if (it.checked) h.history[day] = true;
+            if (it.checked) {
+              h.history[day] = true;
+              if (it.istidrakDone && it.istidrakTitle) {
+                setIstidrakLogEntry('v2_' + it.hid, day, { title: it.istidrakTitle, habitTitle: h.title, tier: getHabitV2Tier(h), stars: h.stars || 4 });
+              }
+            }
           } else {
             const ids = it.steps.filter(s => s.checked).map(s => s.id);
             if (!h.stepLog) h.stepLog = {};
             h.stepLog[day] = { d: ids.length, t: it.steps.length, ids };
-            if (ids.length === it.steps.length && ids.length > 0) h.history[day] = true;
+            if (ids.length === it.steps.length && ids.length > 0) {
+              h.history[day] = true;
+              if (it.istidrakDone && it.istidrakTitle) {
+                setIstidrakLogEntry('v2_' + it.hid, day, { title: it.istidrakTitle, habitTitle: h.title, tier: getHabitV2Tier(h), stars: h.stars || 4 });
+              }
+            }
           }
         });
         const res = computeDayLosses(day);
@@ -11528,29 +12062,72 @@ textarea:focus {
         const todayStatus = (state.logs[sysToday] || {})[h.id];
         const yestStatus = (state.logs[yesterdayStr] || {})[h.id];
         const hStreak = calculateHabitStreak(h);
+        const hasIstidrak = !!(h.istidrakTitle && h.istidrakTitle.trim());
+        const drawerKey = 'circ_' + h.id;
+        const isIstOpen = hasIstidrak && !!window._istidrakOpenMap[drawerKey];
+        const todayIstRec = (todayStatus === 'green') ? isIstidrakCompleted('circ_' + h.id, sysToday) : null;
+        const yestIstRec = (yestStatus === 'green') ? isIstidrakCompleted('circ_' + h.id, yesterdayStr) : null;
+        const canYest = canEditYesterday && diffDays(h.createdAt, yesterdayStr) >= 0;
 
         const li = document.createElement('li');
         li.className = 'habit-item';
+        li.style.flexDirection = 'column';
+        li.style.alignItems = 'stretch';
         li.innerHTML = `
-          <div class="habit-name-wrap">
-            <span>${idx + 1}. ${h.name}</span>
-            <span class="mini-streak">🔥 ${hStreak}</span>
-          </div>
-          <div class="day-controls">
-            ${canEditYesterday && diffDays(h.createdAt, yesterdayStr) >= 0 ? `
-              <div style="display:flex; align-items:center; gap:4px; margin-left:8px;">
-                <span class="lbl">أمس:</span>
-                <button class="square-btn ${yestStatus === 'green' ? 'green' : ''}" onclick="setHabitDayStatus('${h.id}', '${yesterdayStr}', 'green')">✓</button>
-                <button class="square-btn ${yestStatus === 'red' ? 'red' : ''}" onclick="setHabitDayStatus('${h.id}', '${yesterdayStr}', 'red')">✗</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; width:100%;">
+            <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:150px;">
+              ${hasIstidrak ? `
+                <button type="button" class="istidrak-arrow-btn ${isIstOpen ? 'open' : ''}" onclick="toggleIstidrakDrawer('${drawerKey}', event)" title="${isIstOpen ? 'إغلاق بطاقة الاستدراك وإلغاء الضباب' : 'استدراك العادة البديلة: ' + hbEsc(h.istidrakTitle)}" aria-label="استدراك العادة">
+                  ${getIstidrakArrowSvg()}
+                </button>
+              ` : ''}
+              <div class="habit-name-wrap istidrak-orig-wrap ${isIstOpen ? 'blurred' : ''}" style="flex-wrap:wrap;">
+                <span>${idx + 1}. ${hbEsc(h.name)}</span>
+                <span class="mini-streak">🔥 ${hStreak}</span>
+                ${todayIstRec ? `<span class="istidrak-stat-badge">🔄 مستدرَكة اليوم</span>` : ''}
+                ${yestIstRec ? `<span class="istidrak-stat-badge">🔄 مستدرَكة أمس</span>` : ''}
               </div>
-            ` : ''}
-            <div style="display:flex; align-items:center; gap:4px;">
-              <span class="lbl" style="color:var(--text);">اليوم:</span>
-              <button class="square-btn ${todayStatus === 'green' ? 'green' : ''}" onclick="setHabitDayStatus('${h.id}', '${sysToday}', 'green')">✓</button>
-              <button class="square-btn ${todayStatus === 'red' ? 'red' : ''}" onclick="setHabitDayStatus('${h.id}', '${sysToday}', 'red')">✗</button>
             </div>
-            <button class="icon-btn" onclick="deleteHabit('${h.id}')">✕</button>
+            <div class="day-controls istidrak-orig-wrap ${isIstOpen ? 'blurred' : ''}">
+              ${canYest ? `
+                <div style="display:flex; align-items:center; gap:4px; margin-left:8px;">
+                  <span class="lbl">أمس:</span>
+                  <button class="square-btn ${yestStatus === 'green' ? 'green' : ''}" onclick="setHabitDayStatus('${h.id}', '${yesterdayStr}', 'green')">✓</button>
+                  <button class="square-btn ${yestStatus === 'red' ? 'red' : ''}" onclick="setHabitDayStatus('${h.id}', '${yesterdayStr}', 'red')">✗</button>
+                </div>
+              ` : ''}
+              <div style="display:flex; align-items:center; gap:4px;">
+                <span class="lbl" style="color:var(--text);">اليوم:</span>
+                <button class="square-btn ${todayStatus === 'green' ? 'green' : ''}" onclick="setHabitDayStatus('${h.id}', '${sysToday}', 'green')">✓</button>
+                <button class="square-btn ${todayStatus === 'red' ? 'red' : ''}" onclick="setHabitDayStatus('${h.id}', '${sysToday}', 'red')">✗</button>
+              </div>
+              <button class="icon-btn edit-btn" onclick="openEditCircularHabitModal('${h.id}')" title="تعديل العادة وبديل الاستدراك">✏️</button>
+              <button class="icon-btn" onclick="deleteHabit('${h.id}')" title="حذف العادة">✕</button>
+            </div>
           </div>
+          ${isIstOpen ? `
+            <div class="istidrak-branch-card" onclick="event.stopPropagation()">
+              <div style="flex:1; min-width:160px;">
+                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+                  <span class="istidrak-neon-pill">🔄 بديل الاستدراك</span>
+                  <span class="hint" style="font-size:0.74rem;">يُحتسب كيوم أخضر 🔄 في المتتبع الدائري</span>
+                </div>
+                <div style="font-weight:900; font-size:0.95rem; color:var(--text);">${hbEsc(h.istidrakTitle)}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                ${canYest && yestStatus !== 'green' ? `
+                  <button type="button" class="btn-istidrak-exec" style="background:linear-gradient(135deg, #0369a1, #1d4ed8);" onclick="completeCircularHabitViaIstidrak('${h.id}', '${yesterdayStr}', event)">
+                    🔄 استدراك أمس
+                  </button>
+                ` : ''}
+                ${todayStatus !== 'green' ? `
+                  <button type="button" class="btn-istidrak-exec" onclick="completeCircularHabitViaIstidrak('${h.id}', '${sysToday}', event)">
+                    🔄 استدراك اليوم
+                  </button>
+                ` : `<span class="istidrak-neon-pill">✅ مُنجز اليوم</span>`}
+              </div>
+            </div>
+          ` : ''}
         `;
         listEl.appendChild(li);
       });
@@ -12697,15 +13274,17 @@ textarea:focus {
       const starsSel = document.getElementById('newHabitV2StarsSelect');
       const recSel = document.getElementById('newHabitV2RecurrenceSelect');
       const subInp = document.getElementById('newHabitV2SubstepsInput');
+      const istInp = document.getElementById('newHabitV2IstidrakInput');
 
       const title = titleInp ? titleInp.value.trim() : '';
       if (!title) return showAppToast('الرجاء كتابة اسم العادة أولاً.');
 
       const subStepsRaw = (subInp && subInp.value.trim()) ? subInp.value.split(/[,،]+/) : [];
       const subSteps = subStepsRaw.map((s, idx) => ({ id: 'ss_' + Date.now() + '_' + idx, text: s.trim(), done: false })).filter(s => s.text);
+      const istidrakTitle = istInp ? istInp.value.trim() : '';
 
       const pickedTier = (tierSel && (tierSel.value === 'elevation' || tierSel.value === 'bonus' || tierSel.value === 'must')) ? tierSel.value : (state.habitsPriorityTab || 'must');
-      state.habitsV2.push({
+      const newHabitObj = {
         id: 'hv2_' + Date.now(),
         title,
         tier: pickedTier,
@@ -12715,10 +13294,13 @@ textarea:focus {
         done: false,
         lastDoneDate: null,
         createdAt: getSystemTodayYMD()
-      });
+      };
+      if (istidrakTitle) newHabitObj.istidrakTitle = istidrakTitle;
+      state.habitsV2.push(newHabitObj);
 
       titleInp.value = '';
       if (subInp) subInp.value = '';
+      if (istInp) istInp.value = '';
       toggleAddHabitV2Drawer();
       saveState();
       renderAll();
@@ -12768,6 +13350,7 @@ textarea:focus {
         h.lastDoneDate = null;
         if (h.history) delete h.history[sysToday];
         if (Array.isArray(h.subSteps)) h.subSteps.forEach(s => { s.done = false; });
+        removeIstidrakLogEntry('v2_' + h.id, sysToday);
         revertBonusHabitHpGain(h, sysToday);
         recordHabitStepLog(h, sysToday);
         saveState();
@@ -13888,82 +14471,111 @@ textarea:focus {
           const isFirst = idx === 0;
           const isLast = idx === activeUncompletedHabits.length - 1;
 
+          const hasIstidrak = !!(h.istidrakTitle && h.istidrakTitle.trim());
+          const istDrawerKey = 'v2_' + h.id;
+          const isIstOpen = hasIstidrak && !!window._istidrakOpenMap[istDrawerKey];
+
           return `
-            <div id="habit_v2_card_${h.id}" class="dopamine-task-card hb-card" draggable="true" data-hid="${h.id}" style="margin-bottom:12px;">
-              <span class="hb-drag-handle" title="اسحب لإعادة الترتيب" aria-label="اسحب لإعادة الترتيب">⠿</span>
-              <div style="flex:1; min-width:150px;">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-                  <span class="star-badge star-${h.stars}">${starIcons[h.stars] || '⭐'}</span>
-                  <span class="chip" style="font-size:0.72rem; padding:2px 8px;">${hbEsc(describeHabitSchedule(h))}</span>
-                  ${!dueToday ? '<span class="chip" style="font-size:0.72rem; padding:2px 8px; opacity:0.8;">⏸ ليست مستحقة اليوم</span>' : ''}
-                  ${hasSub ? `<span class="chip done" style="font-size:0.72rem; padding:2px 8px;">الخطوات: ${doneSubCount}/${subSteps.length}</span>` : ''}
-                </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                  <div style="font-weight:700; font-size:1rem; color:var(--text);">
-                    ${hbEsc(h.title)}
-                  </div>
-                  ${hasSub ? `
-                    <button type="button" class="curtain-toggle-btn ${hCurtainOpen ? 'open' : ''}" onclick="toggleTaskStepCurtain('${hCurtainKey}', event)" title="${hCurtainOpen ? 'إخفاء الخطوات الفرعية' : 'إسدال الخطوات الفرعية'}">
-                      <span>${hCurtainOpen ? 'إخفاء الخطوات' : `إسدال الخطوات (${doneSubCount}/${subSteps.length})`}</span>
-                      <span class="curtain-arrow">▼</span>
+            <div id="habit_v2_card_${h.id}" class="dopamine-task-card hb-card" draggable="true" data-hid="${h.id}" style="margin-bottom:12px; flex-direction:column; align-items:stretch;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; width:100%;">
+                <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:150px;">
+                  <span class="hb-drag-handle" title="اسحب لإعادة الترتيب" aria-label="اسحب لإعادة الترتيب">⠿</span>
+                  ${hasIstidrak ? `
+                    <button type="button" class="istidrak-arrow-btn ${isIstOpen ? 'open' : ''}" onclick="toggleIstidrakDrawer('${istDrawerKey}', event)" title="${isIstOpen ? 'إغلاق بطاقة الاستدراك وإلغاء الضباب' : 'استدراك العادة البديلة: ' + hbEsc(h.istidrakTitle)}" aria-label="استدراك العادة">
+                      ${getIstidrakArrowSvg()}
                     </button>
                   ` : ''}
-                </div>
-
-                ${hasSub ? `
-                  <div class="substep-curtain-box ${hCurtainOpen ? 'open' : ''}">
-                    <div class="substep-checklist-wrap" style="margin-top:6px;">
-                      ${subSteps.map(s => {
-                        const isStepFailed = s.failedDate === sysToday;
-                        const stepHpShare = getHabitSubStepHpShare(h, sysToday);
-                        if (isStepFailed) {
-                          return `
-                            <div class="substep-row-btn" style="background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.35); cursor:default;" onclick="event.stopPropagation();">
-                              <span style="color:var(--danger); font-weight:900;">✗</span>
-                              <span style="text-decoration:line-through; color:var(--danger); font-weight:700; flex:1; font-size:0.86rem;">
-                                ${hbEsc(s.text)} <small>(فاتتني اليوم${s.deductedHpToday > 0 ? ` −${s.deductedHpToday} HP` : ''})</small>
-                              </span>
-                              <button type="button" class="substep-mini-btn" onclick="undoHabitV2SubStepFailedToday('${h.id}', '${s.id}', event)" title="تراجع وإعادة الخطوة الفرعية">↺ تراجع</button>
-                              <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.3); padding:2px 6px;" onclick="deleteHabitV2SubStep('${h.id}', '${s.id}', event)" title="حذف هذه الخطوة الفرعية نهائياً">🗑</button>
-                            </div>
-                          `;
-                        }
-                        return `
-                          <div class="substep-row-btn ${s.done ? 'done-step' : ''}" onclick="toggleHabitV2SubStep('${h.id}', '${s.id}', event)">
-                            <input type="checkbox" ${s.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleHabitV2SubStep('${h.id}', '${s.id}', event)" style="width:19px; height:19px; cursor:pointer;" />
-                            <span style="${s.done ? 'text-decoration:line-through; font-weight:700;' : 'font-weight:600;'} flex:1;">${hbEsc(s.text)}</span>
-                            ${!s.done && !isBonus ? `
-                              <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.35);" onclick="markHabitV2SubStepFailedToday('${h.id}', '${s.id}', event)" title="تعليم هذه الخطوة فقط بأنها فاتتك اليوم وخصم نسبتها (−${stepHpShare} HP)">✗ فاتتني (−${stepHpShare} HP)</button>
-                            ` : ''}
-                            <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.3); padding:2px 6px;" onclick="deleteHabitV2SubStep('${h.id}', '${s.id}', event)" title="حذف هذه الخطوة الفرعية نهائياً">🗑</button>
-                          </div>
-                        `;
-                      }).join('')}
+                  <div class="istidrak-orig-wrap ${isIstOpen ? 'blurred' : ''}" style="flex:1; min-width:140px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                      <span class="star-badge star-${h.stars}">${starIcons[h.stars] || '⭐'}</span>
+                      <span class="chip" style="font-size:0.72rem; padding:2px 8px;">${hbEsc(describeHabitSchedule(h))}</span>
+                      ${!dueToday ? '<span class="chip" style="font-size:0.72rem; padding:2px 8px; opacity:0.8;">⏸ ليست مستحقة اليوم</span>' : ''}
+                      ${hasSub ? `<span class="chip done" style="font-size:0.72rem; padding:2px 8px;">الخطوات: ${doneSubCount}/${subSteps.length}</span>` : ''}
                     </div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                      <div style="font-weight:700; font-size:1rem; color:var(--text);">
+                        ${hbEsc(h.title)}
+                      </div>
+                      ${hasSub ? `
+                        <button type="button" class="curtain-toggle-btn ${hCurtainOpen ? 'open' : ''}" onclick="toggleTaskStepCurtain('${hCurtainKey}', event)" title="${hCurtainOpen ? 'إخفاء الخطوات الفرعية' : 'إسدال الخطوات الفرعية'}">
+                          <span>${hCurtainOpen ? 'إخفاء الخطوات' : `إسدال الخطوات (${doneSubCount}/${subSteps.length})`}</span>
+                          <span class="curtain-arrow">▼</span>
+                        </button>
+                      ` : ''}
+                    </div>
+
+                    ${hasSub ? `
+                      <div class="substep-curtain-box ${hCurtainOpen ? 'open' : ''}">
+                        <div class="substep-checklist-wrap" style="margin-top:6px;">
+                          ${subSteps.map(s => {
+                            const isStepFailed = s.failedDate === sysToday;
+                            const stepHpShare = getHabitSubStepHpShare(h, sysToday);
+                            if (isStepFailed) {
+                              return `
+                                <div class="substep-row-btn" style="background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.35); cursor:default;" onclick="event.stopPropagation();">
+                                  <span style="color:var(--danger); font-weight:900;">✗</span>
+                                  <span style="text-decoration:line-through; color:var(--danger); font-weight:700; flex:1; font-size:0.86rem;">
+                                    ${hbEsc(s.text)} <small>(فاتتني اليوم${s.deductedHpToday > 0 ? ` −${s.deductedHpToday} HP` : ''})</small>
+                                  </span>
+                                  <button type="button" class="substep-mini-btn" onclick="undoHabitV2SubStepFailedToday('${h.id}', '${s.id}', event)" title="تراجع وإعادة الخطوة الفرعية">↺ تراجع</button>
+                                  <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.3); padding:2px 6px;" onclick="deleteHabitV2SubStep('${h.id}', '${s.id}', event)" title="حذف هذه الخطوة الفرعية نهائياً">🗑</button>
+                                </div>
+                              `;
+                            }
+                            return `
+                              <div class="substep-row-btn ${s.done ? 'done-step' : ''}" onclick="toggleHabitV2SubStep('${h.id}', '${s.id}', event)">
+                                <input type="checkbox" ${s.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleHabitV2SubStep('${h.id}', '${s.id}', event)" style="width:19px; height:19px; cursor:pointer;" />
+                                <span style="${s.done ? 'text-decoration:line-through; font-weight:700;' : 'font-weight:600;'} flex:1;">${hbEsc(s.text)}</span>
+                                ${!s.done && !isBonus ? `
+                                  <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.35);" onclick="markHabitV2SubStepFailedToday('${h.id}', '${s.id}', event)" title="تعليم هذه الخطوة فقط بأنها فاتتك اليوم وخصم نسبتها (−${stepHpShare} HP)">✗ فاتتني (−${stepHpShare} HP)</button>
+                                ` : ''}
+                                <button type="button" class="substep-mini-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.3); padding:2px 6px;" onclick="deleteHabitV2SubStep('${h.id}', '${s.id}', event)" title="حذف هذه الخطوة الفرعية نهائياً">🗑</button>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
                   </div>
-                ` : ''}
+                </div>
+
+                <div class="hb-actions istidrak-orig-wrap ${isIstOpen ? 'blurred' : ''}">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                    ${!hasSub ? `
+                      <button type="button" class="btn btn-sm btn-success" onclick="toggleHabitV2('${h.id}')">
+                        إنجاز العادة ✓
+                      </button>
+                    ` : ''}
+                    ${!isBonus ? `
+                      <button type="button" class="btn btn-sm btn-danger" onclick="markHabitV2FailedToday('${h.id}')" title="تسجيل عدم إتمام العادة لليوم وخصم نقاطها من الـ HP وإخفاؤها حتى الغد">
+                        ✗ فاتتني اليوم
+                      </button>
+                    ` : ''}
+                  </div>
+                  <div class="hb-actions-row">
+                    <button type="button" class="hb-ico" onclick="moveHabitV2('${h.id}', -1)" ${isFirst ? 'disabled' : ''} title="تحريك للأعلى" aria-label="تحريك للأعلى">⬆️</button>
+                    <button type="button" class="hb-ico" onclick="moveHabitV2('${h.id}', 1)" ${isLast ? 'disabled' : ''} title="تحريك للأسفل" aria-label="تحريك للأسفل">⬇️</button>
+                    <button type="button" class="hb-ico" onclick="openEditHabitModal('${h.id}')" title="تعديل العادة" aria-label="تعديل العادة">✏️</button>
+                    <button type="button" class="hb-ico del" onclick="deleteHabitV2('${h.id}')" title="حذف العادة" aria-label="حذف العادة">✕</button>
+                  </div>
+                </div>
               </div>
 
-              <div class="hb-actions">
-                <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-                  ${!hasSub ? `
-                    <button type="button" class="btn btn-sm btn-success" onclick="toggleHabitV2('${h.id}')">
-                      إنجاز العادة ✓
-                    </button>
-                  ` : ''}
-                  ${!isBonus ? `
-                    <button type="button" class="btn btn-sm btn-danger" onclick="markHabitV2FailedToday('${h.id}')" title="تسجيل عدم إتمام العادة لليوم وخصم نقاطها من الـ HP وإخفاؤها حتى الغد">
-                      ✗ فاتتني اليوم
-                    </button>
-                  ` : ''}
+              ${isIstOpen ? `
+                <div class="istidrak-branch-card" onclick="event.stopPropagation()">
+                  <div style="flex:1; min-width:170px;">
+                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+                      <span class="istidrak-neon-pill">🔄 بديل الاستدراك</span>
+                      <span class="star-badge star-${h.stars}">${starIcons[h.stars] || '⭐'}</span>
+                      <span class="hint" style="font-size:0.74rem;">يُحتسب كامل أثر العادة الأصلية</span>
+                    </div>
+                    <div style="font-weight:900; font-size:0.96rem; color:var(--text);">${hbEsc(h.istidrakTitle)}</div>
+                  </div>
+                  <button type="button" class="btn-istidrak-exec" onclick="completeHabitV2ViaIstidrak('${h.id}', event)">
+                    ✨ إنجاز الاستدراك
+                  </button>
                 </div>
-                <div class="hb-actions-row">
-                  <button type="button" class="hb-ico" onclick="moveHabitV2('${h.id}', -1)" ${isFirst ? 'disabled' : ''} title="تحريك للأعلى" aria-label="تحريك للأعلى">⬆️</button>
-                  <button type="button" class="hb-ico" onclick="moveHabitV2('${h.id}', 1)" ${isLast ? 'disabled' : ''} title="تحريك للأسفل" aria-label="تحريك للأسفل">⬇️</button>
-                  <button type="button" class="hb-ico" onclick="openEditHabitModal('${h.id}')" title="تعديل العادة" aria-label="تعديل العادة">✏️</button>
-                  <button type="button" class="hb-ico del" onclick="deleteHabitV2('${h.id}')" title="حذف العادة" aria-label="حذف العادة">✕</button>
-                </div>
-              </div>
+              ` : ''}
             </div>
           `;
         }).join('');
@@ -13978,12 +14590,16 @@ textarea:focus {
               ✅ عادات أنجزتها اليوم وتبخرت (${completedTodayHabits.length}):
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${completedTodayHabits.map(ch => `
-                <span class="chip done" style="font-size:0.75rem; padding:4px 10px; display:inline-flex; align-items:center; gap:6px;">
-                  <span>${hbEsc(ch.title)}</span>
-                  <button type="button" style="border:none; background:none; cursor:pointer; color:#fff; font-weight:800;" onclick="toggleHabitV2('${ch.id}')" title="تراجع عن الإنجاز">↺</button>
-                </span>
-              `).join('')}
+              ${completedTodayHabits.map(ch => {
+                const istDone = isIstidrakCompleted('v2_' + ch.id, sysToday);
+                return `
+                  <span class="chip done" style="font-size:0.75rem; padding:4px 10px; display:inline-flex; align-items:center; gap:6px;">
+                    <span>${hbEsc(ch.title)}</span>
+                    ${istDone ? `<span style="background:rgba(14,165,233,0.35); border:1px solid #7dd3fc; padding:1px 6px; border-radius:999px; font-size:0.68rem;">🔄 مستدرَكة</span>` : ''}
+                    <button type="button" style="border:none; background:none; cursor:pointer; color:#fff; font-weight:800;" onclick="toggleHabitV2('${ch.id}')" title="تراجع عن الإنجاز">↺</button>
+                  </span>
+                `;
+              }).join('')}
             </div>
           </div>
         `;
@@ -16128,21 +16744,37 @@ textarea:focus {
 
           const st = analyzeHabitTrajectory(habit);
           const repSvg = buildCompactRepresentativeGraphSVG(st.dailyPercentages, st.colorHex, st.colorHex);
+          const istLogsObj = ensureIstidrakState();
+          const habitIstDays = Object.keys(istLogsObj)
+            .filter(d => (istLogsObj[d] && istLogsObj[d]['circ_' + habit.id] && (state.logs[d] || {})[habit.id] === 'green'))
+            .sort().reverse();
+          const istCountForHabit = habitIstDays.length;
 
           document.getElementById('singleHabitFullPageContent').innerHTML = `
             <div class="card" style="border-right: 5px solid ${st.colorHex};">
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
                 <div>
-                  <h2 style="font-size:1.35rem;">📌 ${habit.name}</h2>
-                  <p class="hint">تاريخ بدء حساب العادة: ${st.effectiveStart} (إجمالي ${st.totalSpan} يوم)</p>
+                  <h2 style="font-size:1.35rem;">📌 ${hbEsc(habit.name)}</h2>
+                  <p class="hint">تاريخ بدء حساب العادة: ${st.effectiveStart} (إجمالي ${st.totalSpan} يوم)${habit.istidrakTitle ? ` • 🔄 بديل الاستدراك: <strong>${hbEsc(habit.istidrakTitle)}</strong>` : ''}</p>
                 </div>
                 <span class="phase-badge ${st.phaseClass}">${st.phaseText}</span>
               </div>
 
               <p class="diag-note">
-                • <strong>التشخيص الدقيق يا صلاح:</strong> منذ بدء هذه العادة، أنجزتها في <strong>${st.greenCount} يوم</strong> مقابل <strong>${st.redCount} يوم</strong> ضائع.
+                • <strong>التشخيص الدقيق يا صلاح:</strong> منذ بدء هذه العادة، أنجزتها في <strong>${st.greenCount} يوم</strong>${istCountForHabit > 0 ? ` (<span class="istidrak-stat-badge">🔄 منها ${istCountForHabit} يوم مستدرَكة</span>)` : ''} مقابل <strong>${st.redCount} يوم</strong> ضائع.
                 الأداء تغير من <strong>${st.earlyRate}%</strong> في البداية إلى <strong>${st.recentRate}%</strong> في الفترة الأخيرة (صافي التغير: <strong>${st.diffChange >= 0 ? '+' + st.diffChange : st.diffChange}%</strong>، بمعامل تطور <strong>${st.multiplier}x ضعف</strong>).
               </p>
+              ${istCountForHabit > 0 ? `
+                <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+                  <div style="font-size:0.8rem; font-weight:800; color:#0284c7; margin-bottom:6px;">🔄 الأيام التي أُنجزت بالاستدراك (${istCountForHabit}):</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    ${habitIstDays.slice(0, 20).map(d => {
+                      const entry = istLogsObj[d]['circ_' + habit.id];
+                      return `<span class="istidrak-stat-badge">${d} • 🔄 مستدرَكة${entry && entry.title ? ' (' + hbEsc(entry.title) + ')' : ''}</span>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
             </div>
 
             <div class="card">
@@ -16193,10 +16825,30 @@ textarea:focus {
       const bestHabit = [...analyses].sort((a, b) => b.stats.overallRate - a.stats.overallRate)[0];
       const worstHabit = [...analyses].sort((a, b) => a.stats.overallRate - b.stats.overallRate)[0];
 
+      const allIstLogs = ensureIstidrakState();
+      const recentIstEntries = [];
+      Object.keys(allIstLogs).sort().reverse().forEach(dStr => {
+        const dayMap = allIstLogs[dStr] || {};
+        Object.keys(dayMap).forEach(k => {
+          const item = dayMap[k];
+          if (item) recentIstEntries.push(Object.assign({ date: dStr, key: k }, item));
+        });
+      });
+
       document.getElementById('smartDiagnosticSummary').innerHTML = `
         <p>• <strong>يا صلاح</strong>، منذ انطلاقك الرسمي في <strong>${state.startDate}</strong> وحتى اليوم (<strong>${sysToday}</strong>)، بلغ متوسط التزامك الكلي عبر جميع العادات <strong>${avgOverall}%</strong>.</p>
         ${bestHabit ? `<p>• العادة الأعلى التزاماً هي <strong>"${bestHabit.habit.name}"</strong> بنسبة <strong>${bestHabit.stats.overallRate}%</strong> (${bestHabit.stats.phaseText}).</p>` : ''}
         ${worstHabit && analyses.length > 1 ? `<p>• العادة التي تحتاج لانتباهك هي <strong>"${worstHabit.habit.name}"</strong> بنسبة <strong>${worstHabit.stats.overallRate}%</strong> (${worstHabit.stats.phaseText}).</p>` : ''}
+        ${recentIstEntries.length > 0 ? `
+          <div style="margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(14,165,233,0.08); border:1px solid rgba(56,189,248,0.35);">
+            <div style="font-weight:800; font-size:0.84rem; color:#0284c7; margin-bottom:6px;">🔄 سجل العادات المستدرَكة (${recentIstEntries.length} مرة):</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${recentIstEntries.slice(0, 12).map(e => `
+                <span class="istidrak-stat-badge">${e.date} • ${hbEsc(e.habitTitle || '')} ⬅ ${hbEsc(e.title || '')} (مستدرَكة)</span>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       `;
 
       const totalDays = Math.max(diffDays(state.startDate, sysToday) + 1, 1);
@@ -16381,6 +17033,7 @@ textarea:focus {
       const $ = id => document.getElementById(id);
 
       $('ehTitle').value = h.title || '';
+      if ($('ehIstidrakTitle')) $('ehIstidrakTitle').value = h.istidrakTitle || '';
       if ($('ehTier')) $('ehTier').value = getHabitV2Tier(h);
       $('ehStars').value = String(h.stars || 4);
       $('ehRecType').value = f.type;
@@ -16505,6 +17158,11 @@ textarea:focus {
       h.recurrence = type === 'daily' ? 'daily' : (type === 'weekly' ? 'weekly_custom' : 'monthly_custom');
 
       h.title = title;
+      if ($('ehIstidrakTitle')) {
+        const istVal = $('ehIstidrakTitle').value.trim();
+        if (istVal) h.istidrakTitle = istVal;
+        else delete h.istidrakTitle;
+      }
       if ($('ehTier')) h.tier = ($('ehTier').value === 'elevation' || $('ehTier').value === 'bonus') ? $('ehTier').value : 'must';
       h.stars = parseInt($('ehStars').value, 10) || 4;
       h.subSteps = _hbEdit.steps
@@ -17568,11 +18226,11 @@ textarea:focus {
       const today = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(today);
       const tasks = (state.studyTasks || []).filter(t => !t.done);
-      const habits = (state.habitsV2 || []).filter(h => !(h.done && h.lastDoneDate === today) && h.failedTodayDate !== today && h.lockedFailedDate !== today && isHabitV2DueOnDate(h, today));
+      const quotas = ensureWeeklyFixedQuotas();
       const allCats = getAllAvailableStudyCategories();
       const sig = JSON.stringify([
         tasks.map(t => [t.id, t.title, t.category, t.weekSunday, t.subSteps || []]),
-        habits.map(h => [h.id, h.title]),
+        quotas.map(q => [q.id, q.title, q.emoji || '']),
         allCats,
         state._preferredTimerSelection || ''
       ]);
@@ -17594,7 +18252,11 @@ textarea:focus {
       const next = tasks.filter(t => t.weekSunday > curSun);
       const past = tasks.filter(t => t.weekSunday < curSun);
 
-      let html = '<option value="">— اختر تصنيفاً كاملاً أو مهمة أو عادة —</option>';
+      let html = '<option value="">— اختر حصة أسبوعية أو مهمة أو تصنيفاً —</option>';
+      if (quotas.length) {
+        html += '<optgroup label="⏳ الحصص الأسبوعية الثابتة">' +
+          quotas.map(q => `<option value="quota:${hbEsc(q.id)}">${q.emoji || '⏳'} ${hbEsc(q.title)}</option>`).join('') + '</optgroup>';
+      }
       if (allCats.length) {
         html += '<optgroup label="📂 اختيار التصنيف (Category) بالكامل">' +
           allCats.map(cat => `<option value="cat:${hbEsc(cat)}">${getTaskCategoryEmoji(cat)} ${hbEsc(cat)} (التصنيف كامل)</option>`).join('') +
@@ -17603,15 +18265,6 @@ textarea:focus {
       html += groupTasks(cur, '📋 مهام هذا الأسبوع');
       html += groupTasks(next, '🚀 الأسبوع القادم');
       html += groupTasks(past, '🕓 أسابيع سابقة');
-      ensureWeeklyFixedQuotas();
-      if ((state.weeklyFixedQuotas || []).length) {
-        html += '<optgroup label="⏳ الحصص الأسبوعية الثابتة">' +
-          (state.weeklyFixedQuotas || []).map(q => `<option value="quota:${hbEsc(q.id)}">${q.emoji || '⏳'} ${hbEsc(q.title)}</option>`).join('') + '</optgroup>';
-      }
-      if (habits.length) {
-        html += '<optgroup label="🔄 عادات اليوم">' +
-          habits.map(h => `<option value="habit:${hbEsc(h.id)}">${hbEsc(h.title)}</option>`).join('') + '</optgroup>';
-      }
       sel.innerHTML = html;
 
       const preferred = state._preferredTimerSelection;
@@ -17631,7 +18284,7 @@ textarea:focus {
           if (firstTaskOrCat) sel.value = firstTaskOrCat.value;
         }
       }
-      const hasAny = tasks.length + habits.length + allCats.length > 0;
+      const hasAny = tasks.length + quotas.length + allCats.length > 0;
       if (_sandMode === null) _sandMode = hasAny ? 'task' : 'direct';
       if (_sandMode === 'task' && !hasAny) _sandMode = 'direct';
       updateSandModeButtons();
@@ -17846,8 +18499,9 @@ textarea:focus {
           if (!resolvedChapterId && matchedTask.chapterId) resolvedChapterId = matchedTask.chapterId;
         }
       }
-      state.studyTimeLogs.push({
-        id: 'stl_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+      const newLogId = 'stl_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const newLogEntry = {
+        id: newLogId,
         kind: s.kind || null,
         taskId: s.taskId || null,
         taskTypeId: resolvedTaskTypeId,
@@ -17855,12 +18509,15 @@ textarea:focus {
         stepId: s.stepId || null,
         stepDepth: typeof s.stepDepth === 'number' ? s.stepDepth : null,
         quotaId: s.quotaId || null,
+        quotaWeekSunday: (s && s.quotaWeekSunday) ? s.quotaWeekSunday : null,
         taskTitle: s.taskTitle,
         category: s.category,
         durationMinutes: rounded,
         timestamp: Date.now(),
         sourceMode: s.sourceMode || 'sand'
-      });
+      };
+      state.studyTimeLogs.push(newLogEntry);
+      state._lastStudyLogId = newLogId;
       state._lastGoldAward = awardGoldForAddedMinutes(rounded);
       ensureWeeklyFixedQuotas();
       const matchedQuota = (state.weeklyFixedQuotas || []).find(q => q && (
@@ -18547,11 +19204,11 @@ textarea:focus {
       const today = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(today);
       const tasks = (state.studyTasks || []).filter(t => !t.done);
-      const habits = (state.habitsV2 || []).filter(h => !(h.done && h.lastDoneDate === today) && h.failedTodayDate !== today && h.lockedFailedDate !== today && isHabitV2DueOnDate(h, today));
+      const quotas = ensureWeeklyFixedQuotas();
       const allCats = getAllAvailableStudyCategories();
       const sig = JSON.stringify([
         tasks.map(t => [t.id, t.title, t.category, t.weekSunday, t.subSteps || []]),
-        habits.map(h => [h.id, h.title]),
+        quotas.map(q => [q.id, q.title, q.emoji || '']),
         allCats,
         state._preferredTimerSelection || ''
       ]);
@@ -18573,7 +19230,11 @@ textarea:focus {
       const next = tasks.filter(t => t.weekSunday > curSun);
       const past = tasks.filter(t => t.weekSunday < curSun);
 
-      let html = '<option value="">— اختر تصنيفاً كاملاً أو مهمة أو عادة —</option>';
+      let html = '<option value="">— اختر حصة أسبوعية أو مهمة أو تصنيفاً —</option>';
+      if (quotas.length) {
+        html += '<optgroup label="⏳ الحصص الأسبوعية الثابتة">' +
+          quotas.map(q => `<option value="quota:${hbEsc(q.id)}">${q.emoji || '⏳'} ${hbEsc(q.title)}</option>`).join('') + '</optgroup>';
+      }
       if (allCats.length) {
         html += '<optgroup label="📂 اختيار التصنيف (Category) بالكامل">' +
           allCats.map(cat => `<option value="cat:${hbEsc(cat)}">${getTaskCategoryEmoji(cat)} ${hbEsc(cat)} (التصنيف كامل)</option>`).join('') +
@@ -18582,15 +19243,6 @@ textarea:focus {
       html += groupTasks(cur, '📋 مهام هذا الأسبوع');
       html += groupTasks(next, '🚀 الأسبوع القادم');
       html += groupTasks(past, '🕓 أسابيع سابقة');
-      ensureWeeklyFixedQuotas();
-      if ((state.weeklyFixedQuotas || []).length) {
-        html += '<optgroup label="⏳ الحصص الأسبوعية الثابتة">' +
-          (state.weeklyFixedQuotas || []).map(q => `<option value="quota:${hbEsc(q.id)}">${q.emoji || '⏳'} ${hbEsc(q.title)}</option>`).join('') + '</optgroup>';
-      }
-      if (habits.length) {
-        html += '<optgroup label="🔄 عادات اليوم">' +
-          habits.map(h => `<option value="habit:${hbEsc(h.id)}">${hbEsc(h.title)}</option>`).join('') + '</optgroup>';
-      }
       sel.innerHTML = html;
 
       const preferred = state._preferredTimerSelection;
@@ -18610,7 +19262,7 @@ textarea:focus {
           if (firstTaskOrCat) sel.value = firstTaskOrCat.value;
         }
       }
-      const hasAny = tasks.length + habits.length + allCats.length > 0;
+      const hasAny = tasks.length + quotas.length + allCats.length > 0;
       if (_goldMode === null) _goldMode = hasAny ? 'task' : 'direct';
       if (_goldMode === 'task' && !hasAny) _goldMode = 'direct';
       updateGoldModeButtons();
@@ -19477,6 +20129,7 @@ textarea:focus {
       renderStartTab(true);
       renderGoldTab(true);
       renderStudyAnalytics();
+      try { renderTab2(); } catch (e) {}
 
       let coinMsg = '';
       if (syncRes.coinsDelta > 0) coinMsg = ` (+${syncRes.coinsDelta} عملة ذهبية 🪙)`;
@@ -19795,6 +20448,15 @@ textarea:focus {
         if (!state.timeBlocking.deletedTaskIds || typeof state.timeBlocking.deletedTaskIds !== 'object') {
           state.timeBlocking.deletedTaskIds = {};
         }
+        if (!Array.isArray(state.timeBlocking.fixedQuotaRules)) {
+          state.timeBlocking.fixedQuotaRules = [];
+        }
+        if (!state.timeBlocking.fixedQuotaOverrides || typeof state.timeBlocking.fixedQuotaOverrides !== 'object') {
+          state.timeBlocking.fixedQuotaOverrides = {};
+        }
+        if (!state.timeBlocking.deletedRuleIds || typeof state.timeBlocking.deletedRuleIds !== 'object') {
+          state.timeBlocking.deletedRuleIds = {};
+        }
         if (!state.timeBlocking.popupAckLog || typeof state.timeBlocking.popupAckLog !== 'object') {
           state.timeBlocking.popupAckLog = { dailyShownDate: null, preShownMap: {}, dueShownMap: {} };
         }
@@ -20079,12 +20741,351 @@ textarea:focus {
     }
 
     // ---------- إدارة المهام داخل كل بلوك (بدون أي ارتباط بالجاكبوت أو العملات الذهبية أو عداد القراءة) ----------
+    function getTbProjectedFixedQuotaTasksForBlock(dateStr, blockId) {
+      ensureTimeBlockingState();
+      const rules = Array.isArray(state.timeBlocking.fixedQuotaRules) ? state.timeBlocking.fixedQuotaRules : [];
+      if (!rules.length) return [];
+      const dayOvs = (state.timeBlocking.fixedQuotaOverrides && state.timeBlocking.fixedQuotaOverrides[dateStr]) || {};
+      const quotas = ensureWeeklyFixedQuotas();
+      const projected = [];
+      rules.forEach(rule => {
+        if (!rule || !rule.id) return;
+        const ov = dayOvs[rule.id] || {};
+        if (ov.skipped === true) return;
+        const effBlockId = ov.blockId || rule.blockId;
+        if (effBlockId !== blockId) return;
+        const q = quotas.find(x => x && x.id === rule.quotaId);
+        const effEstMin = (ov.estMin != null && Number(ov.estMin) > 0) ? Number(ov.estMin) : (Number(rule.estMin) || 30);
+        const isOverriddenToday = !!(
+          (ov.blockId && ov.blockId !== rule.blockId) ||
+          (ov.estMin != null && Number(ov.estMin) > 0 && Number(ov.estMin) !== (Number(rule.estMin) || 30))
+        );
+        projected.push({
+          id: 'fqinst:' + rule.id,
+          isFixedQuota: true,
+          ruleId: rule.id,
+          quotaId: rule.quotaId,
+          quotaTitle: q ? q.title : (rule.quotaTitle || rule.title),
+          quotaEmoji: q ? (q.emoji || '⏳') : '⏳',
+          title: rule.title || (q ? q.title : 'حصة ثابتة'),
+          estMin: effEstMin,
+          isOverriddenToday,
+          priority: 'main',
+          done: !!ov.done,
+          doneAt: ov.doneAt || null,
+          studyLogId: ov.studyLogId || null,
+          goldEarned: ov.goldEarned || 0,
+          createdAt: rule.createdAt || 0,
+          updatedAt: Math.max(Number(rule.updatedAt) || 0, Number(ov.updatedAt) || 0)
+        });
+      });
+      return projected;
+    }
+
     function getTbTasksForBlock(dateStr, blockId) {
       ensureTimeBlockingState();
-      if (!state.timeBlocking.daysTasks[dateStr]) return [];
-      const dayMap = state.timeBlocking.daysTasks[dateStr];
-      if (!Array.isArray(dayMap[blockId])) return [];
-      return dayMap[blockId];
+      const dayMap = state.timeBlocking.daysTasks[dateStr] || {};
+      const regular = Array.isArray(dayMap[blockId]) ? dayMap[blockId] : [];
+      const fixedProjected = getTbProjectedFixedQuotaTasksForBlock(dateStr, blockId);
+      return fixedProjected.length ? fixedProjected.concat(regular) : regular;
+    }
+
+    function ensureTbFixedQuotaOverride(dateStr, ruleId) {
+      ensureTimeBlockingState();
+      if (!state.timeBlocking.fixedQuotaOverrides[dateStr]) state.timeBlocking.fixedQuotaOverrides[dateStr] = {};
+      if (!state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId]) state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId] = {};
+      return state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId];
+    }
+
+    function toggleTbFixedQuotaDone(dateStr, ruleId) {
+      ensureTimeBlockingState();
+      const rule = (state.timeBlocking.fixedQuotaRules || []).find(r => r && r.id === ruleId);
+      if (!rule) return;
+      const ov = ensureTbFixedQuotaOverride(dateStr, ruleId);
+      const q = (ensureWeeklyFixedQuotas() || []).find(x => x && x.id === rule.quotaId);
+      const effMin = (ov.estMin != null && Number(ov.estMin) > 0) ? Number(ov.estMin) : (Number(rule.estMin) || 30);
+      const nowTs = Date.now();
+
+      if (!ov.done) {
+        const targetWeekSun = getWeekSundayYMD(dateStr);
+        const logged = logStudyTime({
+          kind: 'quota',
+          taskId: 'quota:' + rule.quotaId,
+          quotaId: rule.quotaId,
+          quotaWeekSunday: targetWeekSun,
+          taskTitle: `${q ? (q.emoji || '⏳') : '🔁'} ${rule.title}`,
+          category: q ? q.title : rule.title,
+          sourceMode: 'tb_fixed_quota'
+        }, effMin);
+        const earnedCoins = (state._lastGoldAward && state._lastGoldAward.coinsEarned) || 0;
+        ov.done = true;
+        ov.doneAt = nowTs;
+        ov.updatedAt = nowTs;
+        ov.studyLogId = state._lastStudyLogId || null;
+        ov.goldEarned = earnedCoins;
+        saveState();
+        renderAll();
+        const coinNote = earnedCoins > 0 ? ` وربحت +${earnedCoins} 🪙` : '';
+        showAppToast(`✅ تم إنجاز الحصة الثابتة «${rule.title}» (${fmtMinutesAr(logged)} في الإحصائيات والحصة الأسبوعية${coinNote})`);
+      } else {
+        if (ov.studyLogId && Array.isArray(state.studyTimeLogs)) {
+          const idx = state.studyTimeLogs.findIndex(l => l && l.id === ov.studyLogId);
+          if (idx !== -1) {
+            const prevTotal = getTotalStudyMinutesAllLogs();
+            state.studyTimeLogs.splice(idx, 1);
+            const nextTotal = getTotalStudyMinutesAllLogs();
+            syncGoldWalletWithLogsDelta(prevTotal, nextTotal);
+          }
+        }
+        ov.done = false;
+        delete ov.doneAt;
+        delete ov.studyLogId;
+        delete ov.goldEarned;
+        ov.updatedAt = nowTs;
+        saveState();
+        renderAll();
+        showAppToast(`↺ تم إلغاء إنجاز «${rule.title}» واسترجاع الوقت والذهب المسجلين له.`);
+      }
+    }
+
+    let _tbFqModalCtx = null; // { ruleId: string|null, dateStr: string }
+    let _tbFqDeleteCtx = null; // { ruleId: string, dateStr: string }
+
+    function onTbFqQuotaSelectChange() {
+      const qSel = document.getElementById('tbFqQuotaSelect');
+      const titleInp = document.getElementById('tbFqTitleInput');
+      if (!qSel || !titleInp) return;
+      if (!_tbFqModalCtx || !_tbFqModalCtx.ruleId) {
+        const q = (ensureWeeklyFixedQuotas() || []).find(x => x && x.id === qSel.value);
+        if (q) titleInp.value = q.title || '';
+      }
+    }
+
+    function onTbFqScopeChange() {
+      const scopeDay = document.getElementById('tbFqScopeDay');
+      const globalFields = document.getElementById('tbFqGlobalFields');
+      const isDayOnly = !!(scopeDay && scopeDay.checked);
+      if (globalFields) {
+        globalFields.style.opacity = isDayOnly ? '0.52' : '1';
+        globalFields.style.pointerEvents = isDayOnly ? 'none' : 'auto';
+      }
+    }
+
+    function openTbFixedQuotaModal(ruleId, dateStr) {
+      ensureTimeBlockingState();
+      tbSortBlocksChronologically();
+      const quotas = ensureWeeklyFixedQuotas();
+      if (!quotas.length) {
+        showAppToast('⚠️ أضف حصة أسبوعية ثابتة أولاً من تبويب المهام الأسبوعية حتى تتمكن من ربطها هنا.');
+        return;
+      }
+      const blocks = state.timeBlocking.blocks || [];
+      if (!blocks.length) {
+        showAppToast('⚠️ أضف بلوكاً واحداً على الأقل أولاً.');
+        return;
+      }
+      const effDate = dateStr || state.timeBlocking.selectedDate || getSystemTodayYMD();
+      _tbFqModalCtx = { ruleId: ruleId || null, dateStr: effDate };
+
+      const qSel = document.getElementById('tbFqQuotaSelect');
+      const bSel = document.getElementById('tbFqBlockSelect');
+      const titleInp = document.getElementById('tbFqTitleInput');
+      const hInp = document.getElementById('tbFqHoursInput');
+      const mInp = document.getElementById('tbFqMinutesInput');
+      const scopeBox = document.getElementById('tbFqEditScopeBox');
+      const modalTitle = document.getElementById('tbFqModalTitle');
+      const scopeDayRadio = document.getElementById('tbFqScopeDay');
+      const scopeAllRadio = document.getElementById('tbFqScopeAll');
+      const scopeDayLbl = document.getElementById('tbFqScopeDayLabel');
+
+      if (qSel) {
+        qSel.innerHTML = quotas.map(q => `<option value="${hbEsc(q.id)}">${q.emoji || '⏳'} ${hbEsc(q.title)}</option>`).join('');
+      }
+      if (bSel) {
+        bSel.innerHTML = blocks.map(b => `<option value="${hbEsc(b.id)}">${hbEsc(b.name)} (${tbFormatTime12Ar(b.startTime)} - ${tbFormatTime12Ar(b.endTime)})</option>`).join('');
+      }
+
+      if (ruleId) {
+        const rule = (state.timeBlocking.fixedQuotaRules || []).find(r => r && r.id === ruleId);
+        if (!rule) return;
+        const ov = ((state.timeBlocking.fixedQuotaOverrides || {})[effDate] || {})[ruleId] || {};
+        const effBlock = ov.blockId || rule.blockId;
+        const effMin = (ov.estMin != null && Number(ov.estMin) > 0) ? Number(ov.estMin) : (Number(rule.estMin) || 30);
+        const dInfo = tbGetArabicDayAndDateInfo(effDate);
+        if (modalTitle) modalTitle.textContent = '✏️ تعديل مهمة الحصة الثابتة';
+        if (scopeBox) scopeBox.style.display = 'block';
+        if (scopeDayLbl) scopeDayLbl.textContent = `📅 تعديل يوم ${dInfo.dayName} (${effDate}) فقط`;
+        if (scopeDayRadio) scopeDayRadio.checked = true;
+        if (scopeAllRadio) scopeAllRadio.checked = false;
+        if (qSel) qSel.value = rule.quotaId;
+        if (titleInp) titleInp.value = rule.title || '';
+        if (bSel) bSel.value = effBlock;
+        if (hInp) hInp.value = String(Math.floor(effMin / 60));
+        if (mInp) mInp.value = String(effMin % 60);
+        onTbFqScopeChange();
+      } else {
+        if (modalTitle) modalTitle.textContent = '🔁 إضافة مهمة حصة أسبوعية ثابتة';
+        if (scopeBox) scopeBox.style.display = 'none';
+        const globalFields = document.getElementById('tbFqGlobalFields');
+        if (globalFields) { globalFields.style.opacity = '1'; globalFields.style.pointerEvents = 'auto'; }
+        if (qSel && quotas[0]) qSel.value = quotas[0].id;
+        if (titleInp && quotas[0]) titleInp.value = quotas[0].title || '';
+        const defaultB = (_tbManualFocusedBlockId && blocks.some(x => x.id === _tbManualFocusedBlockId)) ? _tbManualFocusedBlockId : blocks[0].id;
+        if (bSel) bSel.value = defaultB;
+        const defMin = (quotas[0] && Number(quotas[0].dailyAvgMinutes) > 0) ? Math.round(Number(quotas[0].dailyAvgMinutes)) : 30;
+        if (hInp) hInp.value = String(Math.floor(defMin / 60));
+        if (mInp) mInp.value = String(defMin % 60);
+      }
+
+      const modal = document.getElementById('tbFixedQuotaModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeTbFixedQuotaModal() {
+      _tbFqModalCtx = null;
+      const modal = document.getElementById('tbFixedQuotaModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function saveTbFixedQuotaModal() {
+      if (!_tbFqModalCtx) return;
+      ensureTimeBlockingState();
+      const qSel = document.getElementById('tbFqQuotaSelect');
+      const bSel = document.getElementById('tbFqBlockSelect');
+      const titleInp = document.getElementById('tbFqTitleInput');
+      const hInp = document.getElementById('tbFqHoursInput');
+      const mInp = document.getElementById('tbFqMinutesInput');
+
+      const quotaId = qSel ? qSel.value : '';
+      const blockId = bSel ? bSel.value : '';
+      const title = (titleInp ? titleInp.value : '').trim();
+      const totalMin = (Math.max(0, parseInt((hInp && hInp.value) || '0', 10) || 0) * 60) + Math.max(0, parseInt((mInp && mInp.value) || '0', 10) || 0);
+
+      if (!blockId) return showAppToast('الرجاء اختيار البلوك.');
+      if (totalMin <= 0) return showAppToast('الرجاء تحديد مدة زمنية أكبر من 0 دقيقة.');
+
+      const nowTs = Date.now();
+      const { ruleId, dateStr } = _tbFqModalCtx;
+
+      if (!ruleId) {
+        if (!quotaId) return showAppToast('الرجاء ربط المهمة بحصة أسبوعية ثابتة.');
+        const q = (ensureWeeklyFixedQuotas() || []).find(x => x && x.id === quotaId);
+        if (!q) return showAppToast('الحصة المختارة غير موجودة.');
+        const newRule = {
+          id: 'tbfq_' + nowTs + '_' + Math.floor(Math.random() * 10000),
+          quotaId: q.id,
+          quotaTitle: q.title,
+          title: title || q.title,
+          blockId,
+          estMin: totalMin,
+          priority: 'main',
+          createdAt: nowTs,
+          updatedAt: nowTs
+        };
+        state.timeBlocking.fixedQuotaRules.push(newRule);
+        saveState();
+        closeTbFixedQuotaModal();
+        renderTimeBlockingTab();
+        showAppToast(`🔁 تمت إضافة الحصة الثابتة «${newRule.title}» (${tbFormatDurationAr(totalMin)}) لتتكرر يومياً!`);
+        return;
+      }
+
+      const rule = (state.timeBlocking.fixedQuotaRules || []).find(r => r && r.id === ruleId);
+      if (!rule) return closeTbFixedQuotaModal();
+      const scopeDayRadio = document.getElementById('tbFqScopeDay');
+      const isDayOnly = !!(scopeDayRadio && scopeDayRadio.checked);
+
+      if (isDayOnly) {
+        const ov = ensureTbFixedQuotaOverride(dateStr, ruleId);
+        ov.blockId = blockId;
+        ov.estMin = totalMin;
+        ov.updatedAt = nowTs;
+        saveState();
+        closeTbFixedQuotaModal();
+        renderTimeBlockingTab();
+        showAppToast(`📅 تم تعديل «${rule.title}» ليوم ${dateStr} فقط (${tbFormatDurationAr(totalMin)}).`);
+      } else {
+        const q = (ensureWeeklyFixedQuotas() || []).find(x => x && x.id === quotaId);
+        if (q) {
+          rule.quotaId = q.id;
+          rule.quotaTitle = q.title;
+        }
+        rule.title = title || rule.title;
+        rule.blockId = blockId;
+        rule.estMin = totalMin;
+        rule.updatedAt = nowTs;
+        // إزالة تخصيص البلوك/المدة لليوم الحالي حتى يظهر التعديل العام فوراً
+        if (state.timeBlocking.fixedQuotaOverrides && state.timeBlocking.fixedQuotaOverrides[dateStr] && state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId]) {
+          delete state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId].blockId;
+          delete state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId].estMin;
+          state.timeBlocking.fixedQuotaOverrides[dateStr][ruleId].updatedAt = nowTs;
+        }
+        saveState();
+        closeTbFixedQuotaModal();
+        renderTimeBlockingTab();
+        showAppToast(`🔁 تم تحديث الحصة الثابتة «${rule.title}» لكل الأيام (${tbFormatDurationAr(totalMin)}).`);
+      }
+    }
+
+    function openTbFixedQuotaDeleteModal(ruleId, dateStr) {
+      ensureTimeBlockingState();
+      const rule = (state.timeBlocking.fixedQuotaRules || []).find(r => r && r.id === ruleId);
+      if (!rule) return;
+      const effDate = dateStr || state.timeBlocking.selectedDate || getSystemTodayYMD();
+      _tbFqDeleteCtx = { ruleId, dateStr: effDate };
+      const dInfo = tbGetArabicDayAndDateInfo(effDate);
+      const desc = document.getElementById('tbFqDeleteDesc');
+      if (desc) {
+        desc.textContent = `هل تريد تخطّي «${rule.title}» ليوم ${dInfo.dayName} (${effDate}) فقط، أم حذفها نهائياً من جدولك اليومي الثابت؟`;
+      }
+      const modal = document.getElementById('tbFixedQuotaDeleteModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeTbFixedQuotaDeleteModal() {
+      _tbFqDeleteCtx = null;
+      const modal = document.getElementById('tbFixedQuotaDeleteModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function confirmTbFixedQuotaSkipDay() {
+      if (!_tbFqDeleteCtx) return;
+      const { ruleId, dateStr } = _tbFqDeleteCtx;
+      const ov = ensureTbFixedQuotaOverride(dateStr, ruleId);
+      if (ov.done && ov.studyLogId && Array.isArray(state.studyTimeLogs)) {
+        const idx = state.studyTimeLogs.findIndex(l => l && l.id === ov.studyLogId);
+        if (idx !== -1) {
+          const prevTotal = getTotalStudyMinutesAllLogs();
+          state.studyTimeLogs.splice(idx, 1);
+          const nextTotal = getTotalStudyMinutesAllLogs();
+          syncGoldWalletWithLogsDelta(prevTotal, nextTotal);
+        }
+        ov.done = false;
+        delete ov.doneAt;
+        delete ov.studyLogId;
+        delete ov.goldEarned;
+      }
+      ov.skipped = true;
+      ov.updatedAt = Date.now();
+      saveState();
+      closeTbFixedQuotaDeleteModal();
+      renderAll();
+      showAppToast(`⏭️ تم تخطّي المهمة الثابتة ليوم ${dateStr} فقط.`);
+    }
+
+    function confirmTbFixedQuotaDeletePermanent() {
+      if (!_tbFqDeleteCtx) return;
+      const { ruleId } = _tbFqDeleteCtx;
+      ensureTimeBlockingState();
+      const idx = (state.timeBlocking.fixedQuotaRules || []).findIndex(r => r && r.id === ruleId);
+      if (idx !== -1) {
+        state.timeBlocking.fixedQuotaRules.splice(idx, 1);
+      }
+      state.timeBlocking.deletedRuleIds[ruleId] = Date.now();
+      saveState();
+      closeTbFixedQuotaDeleteModal();
+      renderTimeBlockingTab();
+      showAppToast('🗑️ تم حذف المهمة الثابتة نهائياً.');
     }
 
     function ensureTbTasksArray(dateStr, blockId) {
@@ -20672,24 +21673,36 @@ textarea:focus {
       const isAddOpen = _tbOpenAddFormBlockId === b.id;
 
       const renderTaskRow = (t) => {
-        const isOrchid = !!t.reminder;
+        const isFixedQ = !!t.isFixedQuota;
+        const isOrchid = !isFixedQ && !!t.reminder;
+        const toggleCall = isFixedQ
+          ? `toggleTbFixedQuotaDone('${dateStr}', '${t.ruleId}')`
+          : `toggleTbTaskDone('${dateStr}', '${b.id}', '${t.id}')`;
+        const editCall = isFixedQ
+          ? `openTbFixedQuotaModal('${t.ruleId}', '${dateStr}')`
+          : `openTbTaskEditModal('${dateStr}', '${b.id}', '${t.id}')`;
+        const delCall = isFixedQ
+          ? `openTbFixedQuotaDeleteModal('${t.ruleId}', '${dateStr}')`
+          : `deleteTbTask('${dateStr}', '${b.id}', '${t.id}')`;
         return `
-          <div class="tb-task-item ${t.done ? 'done-task' : ''} ${isOrchid ? 'orchid-reminder-task' : ''}">
-            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer;" onclick="toggleTbTaskDone('${dateStr}', '${b.id}', '${t.id}')">
-              <input type="checkbox" ${t.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleTbTaskDone('${dateStr}', '${b.id}', '${t.id}')" style="width:18px; height:18px; cursor:pointer; flex-shrink:0;" />
+          <div class="tb-task-item ${t.done ? 'done-task' : ''} ${isFixedQ ? 'fixed-quota-task' : (isOrchid ? 'orchid-reminder-task' : '')}">
+            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer;" onclick="${toggleCall}">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onclick="event.stopPropagation(); ${toggleCall}" style="width:18px; height:18px; cursor:pointer; flex-shrink:0;" />
               <div style="flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <span style="font-weight:800; font-size:0.93rem; ${t.done ? 'text-decoration:line-through; opacity:0.75;' : ''} word-break:break-word;">
-                  ${isOrchid ? '⏰ ' : ''}${hbEsc(t.title)}
+                <span style="font-weight:800; font-size:0.93rem; ${t.done ? 'text-decoration:line-through; opacity:0.78;' : ''} word-break:break-word;">
+                  ${isFixedQ ? '🔁 ' : (isOrchid ? '⏰ ' : '')}${hbEsc(t.title)}
                 </span>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  ${isFixedQ ? `<span class="tb-task-meta-pill tb-quota-link-pill">${t.quotaEmoji || '⏳'} ${hbEsc(t.quotaTitle || '')}</span>` : ''}
+                  ${isFixedQ && t.isOverriddenToday ? `<span class="tb-task-meta-pill" style="font-weight:900;">📅 معدّل لليوم</span>` : ''}
                   ${t.estMin ? `<span class="tb-task-meta-pill">⏱️ ${tbFormatDurationAr(t.estMin)}</span>` : ''}
                   ${isOrchid ? `<span class="tb-task-meta-pill" style="font-weight:900;">🔔 ${tbFormatTime12Ar(t.reminderTime || b.startTime)}</span>` : ''}
                 </div>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
-              <button type="button" class="icon-btn edit-btn" onclick="openTbTaskEditModal('${dateStr}', '${b.id}', '${t.id}')" title="تعديل المهمة">✎</button>
-              <button type="button" class="icon-btn" onclick="deleteTbTask('${dateStr}', '${b.id}', '${t.id}')" title="حذف المهمة">✕</button>
+              <button type="button" class="icon-btn edit-btn" onclick="${editCall}" title="${isFixedQ ? 'تعديل الحصة الثابتة (اليوم فقط أو ككل)' : 'تعديل المهمة'}">✎</button>
+              <button type="button" class="icon-btn" onclick="${delCall}" title="${isFixedQ ? 'تخطّي اليوم أو حذف نهائي' : 'حذف المهمة'}">✕</button>
             </div>
           </div>
         `;
@@ -23829,16 +24842,29 @@ textarea:focus {
       return (q && q.buffer15 !== false) ? Math.round(raw * 0.85) : raw;
     }
 
+    function doesStudyLogMatchQuota(l, q) {
+      if (!l || !q) return false;
+      if (l.quotaId && l.quotaId === q.id) return true;
+      if (l.taskId && l.taskId === ('quota:' + q.id)) return true;
+      const qTitle = (q.title || '').trim();
+      if (!qTitle) return false;
+      if (l.category && String(l.category).trim() === qTitle) return true;
+      if (l.kind === 'quota' && l.taskTitle && String(l.taskTitle).indexOf(qTitle) !== -1) return true;
+      return false;
+    }
+
     function getWeeklyQuotaLoggedMinutes(q, weekSundayYMD) {
       if (!q) return 0;
+      const targetWeekSun = weekSundayYMD || getWeekSundayYMD(getSystemTodayYMD());
       const logs = Array.isArray(state.studyTimeLogs) ? state.studyTimeLogs : [];
       return Math.round(logs.filter(l => {
-        if (!l) return false;
-        const ymd = formatDateYMD(new Date(l.timestamp));
-        if (getWeekSundayYMD(ymd) !== weekSundayYMD) return false;
-        if (l.quotaId === q.id || l.taskId === ('quota:' + q.id)) return true;
-        if (l.category && l.category.trim() === q.title.trim()) return true;
-        return false;
+        if (!l || l.timestamp == null) return false;
+        const dt = new Date(l.timestamp);
+        if (isNaN(dt.getTime())) return false;
+        const ymd = formatDateYMD(dt);
+        const effectiveWeekSun = l.quotaWeekSunday || getWeekSundayYMD(ymd);
+        if (effectiveWeekSun !== targetWeekSun) return false;
+        return doesStudyLogMatchQuota(l, q);
       }).reduce((acc, l) => acc + (Number(l.durationMinutes) || 0), 0));
     }
 
@@ -23847,12 +24873,12 @@ textarea:focus {
       const targetDay = dayYMD || getSystemTodayYMD();
       const logs = Array.isArray(state.studyTimeLogs) ? state.studyTimeLogs : [];
       return Math.round(logs.filter(l => {
-        if (!l) return false;
-        const ymd = formatDateYMD(new Date(l.timestamp));
+        if (!l || l.timestamp == null) return false;
+        const dt = new Date(l.timestamp);
+        if (isNaN(dt.getTime())) return false;
+        const ymd = formatDateYMD(dt);
         if (ymd !== targetDay) return false;
-        if (l.quotaId === q.id || l.taskId === ('quota:' + q.id)) return true;
-        if (l.category && l.category.trim() === q.title.trim()) return true;
-        return false;
+        return doesStudyLogMatchQuota(l, q);
       }).reduce((acc, l) => acc + (Number(l.durationMinutes) || 0), 0));
     }
 
@@ -23909,10 +24935,15 @@ textarea:focus {
       const m = Number(addMinutes) || 0;
       if (m <= 0) return showAppToast('الرجاء إدخال عدد دقائق صحيح أكبر من صفر.');
 
+      const curWeekSun = getWeekSundayYMD(getSystemTodayYMD());
+      const targetSun = (typeof getActiveTasksTargetSunday === 'function') ? getActiveTasksTargetSunday() : curWeekSun;
+      const isNextWeek = targetSun > curWeekSun;
+
       const logged = logStudyTime({
         kind: 'quota',
         taskId: 'quota:' + q.id,
         quotaId: q.id,
+        quotaWeekSunday: targetSun,
         taskTitle: `${q.emoji || '⏳'} ${q.title}`,
         category: q.title,
         sourceMode: 'quota_quick'
@@ -23921,7 +24952,8 @@ textarea:focus {
       saveState();
       renderAll();
       const coinsEarned = (state._lastGoldAward && state._lastGoldAward.coinsEarned) ? ` (+${state._lastGoldAward.coinsEarned} عملة ذهبية 🪙!)` : '';
-      showAppToast(`✅ تم تسجيل ${fmtMinutesAr(logged)} في رصيد «${q.title}» لهذا الأسبوع${coinsEarned}`);
+      const weekLabel = isNextWeek ? 'للأسبوع القادم (بداية استباقية 🚀)' : 'لهذا الأسبوع';
+      showAppToast(`✅ تم تسجيل ${fmtMinutesAr(logged)} في رصيد «${q.title}» ${weekLabel}${coinsEarned}`);
     }
 
     function logManualWeeklyQuotaInput(quotaId) {
@@ -23941,9 +24973,12 @@ textarea:focus {
       if (!q || !Array.isArray(state.studyTimeLogs)) return;
       for (let i = state.studyTimeLogs.length - 1; i >= 0; i--) {
         const l = state.studyTimeLogs[i];
-        if (!l) continue;
-        const ymd = formatDateYMD(new Date(l.timestamp));
-        if (getWeekSundayYMD(ymd) === weekSundayYMD && (l.quotaId === q.id || l.taskId === ('quota:' + q.id) || l.category === q.title)) {
+        if (!l || l.timestamp == null) continue;
+        const dt = new Date(l.timestamp);
+        if (isNaN(dt.getTime())) continue;
+        const ymd = formatDateYMD(dt);
+        const effectiveWeekSun = l.quotaWeekSunday || getWeekSundayYMD(ymd);
+        if (effectiveWeekSun === weekSundayYMD && doesStudyLogMatchQuota(l, q)) {
           const prevTotal = getTotalStudyMinutesAllLogs();
           const removedMin = l.durationMinutes;
           state.studyTimeLogs.splice(i, 1);
@@ -25376,12 +26411,15 @@ textarea:focus {
       if (quotasBox) {
         const quotas = ensureWeeklyFixedQuotas();
         const sysTodayForQ = getSystemTodayYMD();
+        const curWeekSunForQ = getWeekSundayYMD(sysTodayForQ);
+        const displayWeekSunForQ = targetSun || curWeekSunForQ;
+        const isViewingNextWeekForQ = displayWeekSunForQ > curWeekSunForQ;
         quotasBox.innerHTML = `
           <div class="quota-card-box" style="padding:16px 18px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <div>
-                <h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--green-ink);">⏳ الحصص الأسبوعية الثابتة</h3>
-                <p class="hint" style="margin:3px 0 0; font-size:0.78rem;">رصيد تراكمي خلال الأسبوع مع هامش أمان 15% وبنفس وزن المهام الأسبوعية في الجاكبوت (محطة يومية 🎰 + تتويج أسبوعي 100% 🏆).</p>
+                <h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--green-ink);">⏳ الحصص الأسبوعية الثابتة ${isViewingNextWeekForQ ? '<span class="chip" style="font-size:0.72rem; background:rgba(99,102,241,0.16); color:var(--accent-ink); border-color:var(--accent); margin-inline-start:6px;">🚀 رصيد الأسبوع القادم</span>' : ''}</h3>
+                <p class="hint" style="margin:3px 0 0; font-size:0.78rem;">${isViewingNextWeekForQ ? 'الإضافة اليدوية هنا تُحسب استباقياً لرصيد الأسبوع القادم وتُسجَّل في إحصائيات اليوم الفعلي (أما عدّاد الذهب وفقط ابدأ فيُحسبان للأسبوع الحالي).' : 'رصيد تراكمي خلال الأسبوع مع هامش أمان 15% وبنفس وزن المهام الأسبوعية في الجاكبوت (محطة يومية 🎰 + تتويج أسبوعي 100% 🏆).'}</p>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openWeeklyQuotasModal()">✏️ تعديل / إضافة حصة</button>
             </div>
@@ -25391,7 +26429,7 @@ textarea:focus {
             ` : quotas.map(q => {
               const rawM = getWeeklyQuotaRawMinutes(q);
               const netM = getWeeklyQuotaNetTargetMinutes(q);
-              const doneM = getWeeklyQuotaLoggedMinutes(q, targetSun);
+              const doneM = getWeeklyQuotaLoggedMinutes(q, displayWeekSunForQ);
               const todayDoneM = getWeeklyQuotaDailyLoggedMinutes(q, sysTodayForQ);
               const dailyTargetM = Math.max(1, Number(q.dailyAvgMinutes) || 30);
               const dailyMet = todayDoneM >= dailyTargetM;
@@ -25432,7 +26470,7 @@ textarea:focus {
                         <button type="button" class="btn btn-primary btn-sm" style="padding:4px 9px; font-size:0.74rem;" onclick="logManualWeeklyQuotaInput('${hbEsc(q.id)}')">+ د</button>
                       </div>
 
-                      ${doneM > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.74rem; color:var(--muted);" onclick="undoLastWeeklyQuotaLog('${hbEsc(q.id)}', '${targetSun}')" title="تراجع عن آخر دفعة">↺</button>` : ''}
+                      ${doneM > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.74rem; color:var(--muted);" onclick="undoLastWeeklyQuotaLog('${hbEsc(q.id)}', '${displayWeekSunForQ}')" title="تراجع عن آخر دفعة">↺</button>` : ''}
                     </div>
                   </div>
                   <div class="thermometer-track" style="height:9px; margin:0;">
@@ -26115,6 +27153,7 @@ textarea:focus {
 
     function buildAdvisorStudioHtmlContent() {
       const cfg = ensurePlanningAnalyticsConfig();
+      const isCartPlanMode = cfg.advisorPlanningMode === 'cart';
       const sysToday = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(sysToday);
       const targetSun = getActiveTasksTargetSunday();
@@ -26685,7 +27724,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   // ---------- المفاتيح التي تتم مزامنتها (الباقي خاص بكل جهاز: واجهة، مؤقتات، تنبيهات...) ----------
   const SHARED_KEYS = [
-    'startDate', 'habits', 'logs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
+    'startDate', 'habits', 'logs', 'istidrakLogs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
     'fastingPenalties', 'specialGrandReward', 'treeAndShield', 'weeklyHabitHp',
     'weeklyHabitHpResetSunday', 'lastHpAuditDate', 'hpWeekHistory', 'emergencyDays',
     'disciplineStage', 'disciplineStageAck', 'monthlyJackpot', 'studyTasks', 'habitsV2',
@@ -26836,7 +27875,10 @@ ${plan.leftoverSurplusMin >= 15 ? `
     snap.timeBlocking = {
       blocks: clone(arr(tb.blocks)),
       daysTasks: clone(isObj(tb.daysTasks) ? tb.daysTasks : {}),
-      deletedTaskIds: clone(isObj(tb.deletedTaskIds) ? tb.deletedTaskIds : {})
+      deletedTaskIds: clone(isObj(tb.deletedTaskIds) ? tb.deletedTaskIds : {}),
+      fixedQuotaRules: clone(arr(tb.fixedQuotaRules)),
+      fixedQuotaOverrides: clone(isObj(tb.fixedQuotaOverrides) ? tb.fixedQuotaOverrides : {}),
+      deletedRuleIds: clone(isObj(tb.deletedRuleIds) ? tb.deletedRuleIds : {})
     };
     return snap;
   }
@@ -27166,7 +28208,10 @@ ${plan.leftoverSurplusMin >= 15 ? `
       if (lj.microRolls || rj.microRolls) o.microRolls = mergeMap(lj.microRolls, rj.microRolls, null, false, preferMax, ctx);
       if (lj.chargedTasks || rj.chargedTasks) o.chargedTasks = mergeMap(lj.chargedTasks, rj.chargedTasks, null, false, function (a, c) { return typeof a === 'number' && typeof c === 'number' ? Math.max(a, c) : (ctx.newer === 'R' ? c : a); }, ctx);
       if (lj.droughtStreak !== undefined || rj.droughtStreak !== undefined) {
-        o.droughtStreak = Math.min(Number(lj.droughtStreak) || 0, Number(rj.droughtStreak) || 0);
+        const lD = Number(lj.droughtStreak) || 0;
+        const rD = Number(rj.droughtStreak) || 0;
+        // إذا فاز أحد الجهازين بجائزة جديدة نعتمد الأقل (تصفير الجفاف)، وإلا نعتمد الأعلى حتى لا يضيع رصيد حماية الجفاف عند المزامنة مع جهاز خامل
+        o.droughtStreak = (onlyL.length > 0 || onlyR.length > 0) ? Math.min(lD, rD) : Math.max(lD, rD);
       }
       o.totalAllowanceHours = (ctx.newer === 'R' ? rj : lj).totalAllowanceHours;
       M.monthlyJackpot = o;
@@ -27303,13 +28348,99 @@ ${plan.leftoverSurplusMin >= 15 ? `
         });
       });
 
-      M.timeBlocking = { blocks: blocks, daysTasks: daysTasks, deletedTaskIds: mergedDeleted };
+      // دمج قواعد المهام الثابتة المربوطة بالحصص الأسبوعية (Latest-Wins + Tombstones)
+      const mergedDelRules = {};
+      const lDelR = isObj(lt.deletedRuleIds) ? lt.deletedRuleIds : {};
+      const rDelR = isObj(rt.deletedRuleIds) ? rt.deletedRuleIds : {};
+      Object.keys(lDelR).concat(Object.keys(rDelR)).forEach(function (rid) {
+        const ts = Math.max(Number(lDelR[rid]) || 0, Number(rDelR[rid]) || 0);
+        if (ts > 0 && (nowMs - ts) < maxAgeMs) mergedDelRules[rid] = ts;
+      });
+      const lRules = arr(lt.fixedQuotaRules), rRules = arr(rt.fixedQuotaRules);
+      const lRuleMap = {}, rRuleMap = {};
+      lRules.forEach(function (x) { if (x && x.id) lRuleMap[x.id] = x; });
+      rRules.forEach(function (x) { if (x && x.id) rRuleMap[x.id] = x; });
+      const mergedRules = [];
+      Array.from(new Set(Object.keys(lRuleMap).concat(Object.keys(rRuleMap)))).forEach(function (rid) {
+        const lr = lRuleMap[rid], rr = rRuleMap[rid];
+        const delTs = mergedDelRules[rid] || 0;
+        const lTs = lr ? (Number(lr.updatedAt) || Number(lr.createdAt) || tL || 0) : 0;
+        const rTs = rr ? (Number(rr.updatedAt) || Number(rr.createdAt) || tR || 0) : 0;
+        if (delTs && delTs >= Math.max(lTs, rTs)) return;
+        const win = (lr && rr) ? (rTs > lTs ? rr : lr) : (lr || rr);
+        if (win) mergedRules.push(clone(win));
+      });
+      mergedRules.sort(function (a, b) { return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0); });
+
+      // دمج تخصيصات الأيام الفردية (Latest-Wins لكل يوم ولكل قاعدة)
+      const mergedOvs = {};
+      const lOvs = isObj(lt.fixedQuotaOverrides) ? lt.fixedQuotaOverrides : {};
+      const rOvs = isObj(rt.fixedQuotaOverrides) ? rt.fixedQuotaOverrides : {};
+      Array.from(new Set(Object.keys(lOvs).concat(Object.keys(rOvs)))).forEach(function (d) {
+        const ld = isObj(lOvs[d]) ? lOvs[d] : {};
+        const rd = isObj(rOvs[d]) ? rOvs[d] : {};
+        const outD = {};
+        Array.from(new Set(Object.keys(ld).concat(Object.keys(rd)))).forEach(function (rid) {
+          const lo = ld[rid], ro = rd[rid];
+          if (lo && ro) {
+            const lTs = Number(lo.updatedAt) || Number(lo.doneAt) || tL || 0;
+            const rTs = Number(ro.updatedAt) || Number(ro.doneAt) || tR || 0;
+            outD[rid] = clone(rTs > lTs ? ro : lo);
+          } else if (lo || ro) {
+            outD[rid] = clone(lo || ro);
+          }
+        });
+        if (Object.keys(outD).length) mergedOvs[d] = outD;
+      });
+
+      M.timeBlocking = {
+        blocks: blocks,
+        daysTasks: daysTasks,
+        deletedTaskIds: mergedDeleted,
+        fixedQuotaRules: mergedRules,
+        fixedQuotaOverrides: mergedOvs,
+        deletedRuleIds: mergedDelRules
+      };
     })();
 
     // دمج باقي المفاتيح المشتركة الحديثة حتى لا يضيع أي حقل أثناء المزامنة بالاتجاهين
     M.fulfilledWishes = mergeList(L.fulfilledWishes, R.fulfilledWishes, g(B, 'fulfilledWishes'), hb, ctx);
     M.disciplineDays = mergeMap(L.disciplineDays, R.disciplineDays, g(B, 'disciplineDays'), hb, preferTrue, ctx);
-    M.disciplineChallenges = mergeList(L.disciplineChallenges, R.disciplineChallenges, g(B, 'disciplineChallenges'), hb, ctx);
+    M.istidrakLogs = (function () {
+      const out = {};
+      const lIst = isObj(L.istidrakLogs) ? L.istidrakLogs : {};
+      const rIst = isObj(R.istidrakLogs) ? R.istidrakLogs : {};
+      const bIst = isObj(g(B, 'istidrakLogs')) ? g(B, 'istidrakLogs') : {};
+      unionSet(Object.keys(lIst), Object.keys(rIst)).forEach(function (d) {
+        const mergedDay = mergeMap(lIst[d], rIst[d], bIst[d], hb, null, ctx);
+        if (Object.keys(mergedDay).length) out[d] = mergedDay;
+      });
+      return out;
+    })();
+    M.disciplineChallenges = (function () {
+      const lDc = isObj(L.disciplineChallenges) ? L.disciplineChallenges : {};
+      const rDc = isObj(R.disciplineChallenges) ? R.disciplineChallenges : {};
+      const mergedCompleted = Object.assign({}, isObj(rDc.completedIds) ? rDc.completedIds : {}, isObj(lDc.completedIds) ? lDc.completedIds : {});
+      let minIdxFromDone = 0;
+      if (typeof DISCIPLINE_CHALLENGES !== 'undefined' && Array.isArray(DISCIPLINE_CHALLENGES)) {
+        DISCIPLINE_CHALLENGES.forEach(function (ch, idx) {
+          if (mergedCompleted[ch.id]) {
+            minIdxFromDone = Math.max(minIdxFromDone, Math.min(idx + 1, DISCIPLINE_CHALLENGES.length - 1));
+          }
+        });
+      }
+      const highestUnlocked = Math.max(Number(lDc.highestUnlockedIndex) || 0, Number(rDc.highestUnlockedIndex) || 0, minIdxFromDone);
+      const newerActive = ctx.newer === 'R' ? (Number(rDc.activeIndex) || 0) : (Number(lDc.activeIndex) || 0);
+      const activeIdx = Math.max(highestUnlocked, newerActive);
+      return {
+        completedIds: mergedCompleted,
+        highestUnlockedIndex: highestUnlocked,
+        activeIndex: activeIdx,
+        failedCount: Math.max(Number(lDc.failedCount) || 0, Number(rDc.failedCount) || 0),
+        lastFailedDate: maxStr(lDc.lastFailedDate, rDc.lastFailedDate) || null,
+        lastObservedStreak: ctx.newer === 'R' ? (Number(rDc.lastObservedStreak) || 0) : (Number(lDc.lastObservedStreak) || 0)
+      };
+    })();
     M.tbObligations = mergeList(L.tbObligations, R.tbObligations, g(B, 'tbObligations'), hb, ctx);
     M.exceptionalStartDone = !!(L.exceptionalStartDone || R.exceptionalStartDone);
     M.freshStartCount = Math.max(Number(L.freshStartCount) || 0, Number(R.freshStartCount) || 0);
@@ -27336,6 +28467,9 @@ ${plan.leftoverSurplusMin >= 15 ? `
       tb.blocks = clone(snap.timeBlocking.blocks);
       tb.daysTasks = clone(snap.timeBlocking.daysTasks);
       tb.deletedTaskIds = clone(isObj(snap.timeBlocking.deletedTaskIds) ? snap.timeBlocking.deletedTaskIds : {});
+      tb.fixedQuotaRules = clone(arr(snap.timeBlocking.fixedQuotaRules));
+      tb.fixedQuotaOverrides = clone(isObj(snap.timeBlocking.fixedQuotaOverrides) ? snap.timeBlocking.fixedQuotaOverrides : {});
+      tb.deletedRuleIds = clone(isObj(snap.timeBlocking.deletedRuleIds) ? snap.timeBlocking.deletedRuleIds : {});
     }
     ns.timeBlocking = tb;
     return ns;
@@ -28481,6 +29615,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       state.studyTasks = [];
 
       state.logs = {};
+      state.istidrakLogs = {};
       state.checkinDays = {};
       state.weeklyData = {};
       state.emergencyDays = {};
@@ -28750,8 +29885,19 @@ ${plan.leftoverSurplusMin >= 15 ? `
       { id: 'dc_365', days: 365, emoji: '🏅', title: 'تحدي العام الكامل',     desc: '365 يوماً متتالياً — أسطورة الانضباط.' }
     ];
 
+    function computeMinUnlockedFromCompletedChallenges(completedIds) {
+      if (!completedIds || typeof completedIds !== 'object') return 0;
+      let minIdx = 0;
+      DISCIPLINE_CHALLENGES.forEach((ch, idx) => {
+        if (completedIds[ch.id]) {
+          minIdx = Math.max(minIdx, Math.min(idx + 1, DISCIPLINE_CHALLENGES.length - 1));
+        }
+      });
+      return minIdx;
+    }
+
     function ensureDisciplineChallengesState() {
-      if (!state.disciplineChallenges || typeof state.disciplineChallenges !== 'object') {
+      if (!state.disciplineChallenges || typeof state.disciplineChallenges !== 'object' || Array.isArray(state.disciplineChallenges)) {
         if (state.rulesData && Array.isArray(state.rulesData.unifiedRules)) {
           state.rulesData.unifiedRules.forEach(ur => { if (ur) { ur.currentStrikeCount = 0; ur.strikeLog = []; } });
         }
@@ -28765,10 +29911,15 @@ ${plan.leftoverSurplusMin >= 15 ? `
         };
       }
       const dc = state.disciplineChallenges;
-      if (!dc.completedIds || typeof dc.completedIds !== 'object') dc.completedIds = {};
-      if (typeof dc.highestUnlockedIndex !== 'number' || dc.highestUnlockedIndex < 0) dc.highestUnlockedIndex = 0;
+      if (!dc.completedIds || typeof dc.completedIds !== 'object' || Array.isArray(dc.completedIds)) dc.completedIds = {};
+      const minUnlockedFromDone = computeMinUnlockedFromCompletedChallenges(dc.completedIds);
+      if (typeof dc.highestUnlockedIndex !== 'number' || dc.highestUnlockedIndex < minUnlockedFromDone) {
+        dc.highestUnlockedIndex = minUnlockedFromDone;
+      }
       if (dc.highestUnlockedIndex >= DISCIPLINE_CHALLENGES.length) dc.highestUnlockedIndex = DISCIPLINE_CHALLENGES.length - 1;
-      if (typeof dc.activeIndex !== 'number' || dc.activeIndex < 0) dc.activeIndex = dc.highestUnlockedIndex;
+      if (typeof dc.activeIndex !== 'number' || dc.activeIndex < dc.highestUnlockedIndex) {
+        dc.activeIndex = dc.highestUnlockedIndex;
+      }
       if (dc.activeIndex >= DISCIPLINE_CHALLENGES.length) dc.activeIndex = DISCIPLINE_CHALLENGES.length - 1;
       if (typeof dc.lastObservedStreak !== 'number') dc.lastObservedStreak = 0;
       return dc;
