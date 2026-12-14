@@ -2215,6 +2215,7 @@
       padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
       overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
+    .hb-modal-overlay.open { display: flex !important; }
     .hb-modal-box {
       background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px;
       padding: 20px 18px; width: 100%; max-width: 520px; margin: auto; box-shadow: var(--shadow-md);
@@ -20938,13 +20939,21 @@ textarea:focus {
       }
 
       const modal = document.getElementById('tbFixedQuotaModal');
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
     }
 
     function closeTbFixedQuotaModal() {
       _tbFqModalCtx = null;
       const modal = document.getElementById('tbFixedQuotaModal');
-      if (modal) modal.classList.remove('open');
+      if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+      }
+      document.body.style.overflow = '';
     }
 
     function saveTbFixedQuotaModal() {
@@ -21039,13 +21048,21 @@ textarea:focus {
         desc.textContent = `هل تريد تخطّي «${rule.title}» ليوم ${dInfo.dayName} (${effDate}) فقط، أم حذفها نهائياً من جدولك اليومي الثابت؟`;
       }
       const modal = document.getElementById('tbFixedQuotaDeleteModal');
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
     }
 
     function closeTbFixedQuotaDeleteModal() {
       _tbFqDeleteCtx = null;
       const modal = document.getElementById('tbFixedQuotaDeleteModal');
-      if (modal) modal.classList.remove('open');
+      if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+      }
+      document.body.style.overflow = '';
     }
 
     function confirmTbFixedQuotaSkipDay() {
