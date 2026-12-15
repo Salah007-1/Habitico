@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habitico_tb_widget_label">Habitico • بلوك الوقت</string>
+    <string name="habitico_tb_widget_desc">يعرض التايم بلوك الحالي ومهامه مع إمكانية الإنجاز المباشر من الشاشة الرئيسية</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetTaskRowRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:layoutDirection="rtl"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_widget_task_row"
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp"
+    android:paddingStart="6dp"
+    android:paddingEnd="9dp">
+
+    <!-- Color-coded vertical accent strip -->
+    <TextView
+        android:id="@+id/taskAccentBar"
+        android:layout_width="3dp"
+        android:layout_height="22dp"
+        android:background="#F59E0B"
+        android:layout_marginEnd="7dp" />
+
+    <!-- Interactive Checkbox -->
+    <ImageView
+        android:id="@+id/taskCheckIcon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:src="@drawable/ic_tb_check_must_off"
+        android:contentDescription="Check"
+        android:layout_marginEnd="8dp" />
+
+    <!-- Task Title -->
+    <TextView
+        android:id="@+id/taskTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="عنوان المهمة"
+        android:textColor="#FEFCE8"
+        android:textSize="12.5sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <!-- Compact Meta Badge (Duration / Reminder Time / Fixed Quota / Nice) -->
+    <TextView
+        android:id="@+id/taskMetaBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:text="⏱ 30 د"
+        android:textColor="#FCD34D"
+        android:textSize="10.5sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+</LinearLayout>
