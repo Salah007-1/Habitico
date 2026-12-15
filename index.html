@@ -30423,16 +30423,29 @@ ${plan.leftoverSurplusMin >= 15 ? `
 (function() {
   const CFG_KEY = '__habitico_fb_cfg';
   const BACKUPS_KEY = '__habitico_fb_backups';
+  const BASE_SNAP_KEY = '__habitico_fb_last_base';
+  const STORAGE_K = 'habitico_production_v1';
   const MAX_BACKUPS = 6; // يحفظ آخر 6 نسخ احتياطية على الأقل
+  const MIN_PASSIVE_PULL_COOLDOWN_MS = 6000;
   const origSetItem = localStorage.setItem.bind(localStorage);
   const origRemoveItem = localStorage.removeItem.bind(localStorage);
   const origClear = localStorage.clear.bind(localStorage);
 
   let isApplyingRemote = false;
-  let lastSyncedDigest = '';
+  let lastSyncedSharedSig = '';
+  let autoSyncInFlight = false;
+  let autoSyncQueued = false;
+  let autoSyncDebounceTimer = null;
+  let lastAutoBackupTs = 0;
+  let lastSyncCompletedAt = 0;
 
   function isInternalKey(k) {
-    return !k || k.startsWith('__habitico_fb_') || k.startsWith('__habitico_ota_');
+    return !k
+      || k.startsWith('__habitico_fb_')
+      || k.startsWith('__habitico_ota_')
+      || k === 'habitico_pre_sync_backup_v1'
+      || k === 'habitico_notif_cfg_v1'
+      || k.startsWith('habitico_notif_');
   }
 
   function toast(msg) {
@@ -30444,11 +30457,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const out = {};
     Object.keys(dataObj || {}).sort().forEach(k => {
       const raw = dataObj[k];
-      if (k === 'habitico_production_v1' && typeof raw === 'string') {
+      if (k === STORAGE_K && typeof raw === 'string') {
         try {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
+            if (window.HabiticoSyncEngine && typeof window.HabiticoSyncEngine.sharedSnapshot === 'function') {
+              out[k] = window.HabiticoSyncEngine.stable(window.HabiticoSyncEngine.sharedSnapshot(parsed));
+              return;
+            }
             delete parsed.highestTimestamp;
+            delete parsed.sync;
             out[k] = JSON.stringify(parsed);
             return;
           }
@@ -30457,6 +30475,29 @@ ${plan.leftoverSurplusMin >= 15 ? `
       out[k] = raw;
     });
     return JSON.stringify(out);
+  }
+
+  function getSharedStateSignature(stateOrRaw) {
+    try {
+      const E = window.HabiticoSyncEngine;
+      let parsed = null;
+      if (stateOrRaw && typeof stateOrRaw === 'object') {
+        parsed = stateOrRaw;
+      } else {
+        const raw = typeof stateOrRaw === 'string' ? stateOrRaw : localStorage.getItem(STORAGE_K);
+        if (raw) parsed = JSON.parse(raw);
+      }
+      if (!parsed || typeof parsed !== 'object') return '';
+      if (E && typeof E.sharedSnapshot === 'function' && typeof E.stable === 'function') {
+        return E.stable(E.sharedSnapshot(parsed));
+      }
+      const copy = Object.assign({}, parsed);
+      delete copy.highestTimestamp;
+      delete copy.sync;
+      return JSON.stringify(copy);
+    } catch (e) {
+      return '';
+    }
   }
 
   function getCfg() {
@@ -30469,16 +30510,30 @@ ${plan.leftoverSurplusMin >= 15 ? `
       secret: '',
       deviceId: 'dev_' + Math.random().toString(36).slice(2, 10),
       lastTs: 0,
+      lastRemoteUpdatedAt: 0,
       dirty: false
     };
   }
 
+  function notifyNativeWidgetSyncConfig(cfg) {
+    try {
+      if (window.HabiticoNativeWidget && typeof window.HabiticoNativeWidget.saveSyncConfig === 'function') {
+        window.HabiticoNativeWidget.saveSyncConfig(
+          (cfg && cfg.url) ? String(cfg.url) : '',
+          (cfg && cfg.secret) ? String(cfg.secret) : '',
+          (cfg && cfg.deviceId) ? String(cfg.deviceId) : ''
+        );
+      }
+    } catch (e) {}
+  }
+
   function saveCfg(cfg) {
     try { origSetItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    notifyNativeWidgetSyncConfig(cfg);
   }
 
   function getEndpoint(cfg) {
-    if (!cfg.url || !cfg.secret) return null;
+    if (!cfg || !cfg.url || !cfg.secret) return null;
     const base = cfg.url.trim().replace(/\/+$/, '');
     const cleanRoom = cfg.secret.trim().replace(/[.#$\[\]\/]/g, '_');
     const room = encodeURIComponent(cleanRoom);
@@ -30500,7 +30555,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   function summarizeSnapshot(dataObj) {
     try {
-      const raw = dataObj && dataObj['habitico_production_v1'];
+      const raw = dataObj && dataObj[STORAGE_K];
       if (typeof raw === 'string') {
         const p = JSON.parse(raw);
         const tCount = Array.isArray(p.studyTasks) ? p.studyTasks.length : 0;
@@ -30528,7 +30583,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
         origSetItem(BACKUPS_KEY, JSON.stringify(list));
         return true;
       } catch (e) {
-        // لو امتلأت مساحة localStorage نحذف أقدم نسخة فقط ونعيد المحاولة
         list.pop();
       }
     }
@@ -30540,7 +30594,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
     if (Object.keys(currentData).length === 0) return null;
     const digest = normalizeForDiff(currentData);
     const list = getBackupsList();
-    // تجنب تكرار نسختين متطابقتين تماماً وراء بعض
     if (list.length > 0 && list[0].digest === digest) {
       list[0].ts = Date.now();
       list[0].reason = reasonLabel || list[0].reason;
@@ -30589,12 +30642,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
     `).join('');
   }
 
-  const BASE_SNAP_KEY = '__habitico_fb_last_base';
-  let autoSyncInFlight = false;
-  let autoSyncQueued = false;
-  let autoSyncDebounceTimer = null;
-  let lastAutoBackupTs = 0;
-
   function loadSyncBase() {
     try {
       const raw = localStorage.getItem(BASE_SNAP_KEY);
@@ -30615,7 +30662,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const badge = document.getElementById('fbUnsyncedTopBadge');
     const fab = document.getElementById('fbSyncFab');
 
-    // صمت تام إذا لم يكن المستخدم قد أضاف رابط Firebase والغرفة السرية
     if (badge) {
       if (hasEndpoint && cfg.dirty) badge.classList.add('visible');
       else badge.classList.remove('visible');
@@ -30654,12 +30700,15 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }, Math.max(400, delayMs || 2200));
   }
 
+  // لا يتم تفعيل المزامنة إلا عند تغيّر فعلي في البيانات المشتركة فقط (وليس التنقل أو تغيير اليوم أو عرض التبويبات)
   function markLocalChangesPending() {
     if (isApplyingRemote) return;
+    const currentSharedSig = getSharedStateSignature();
+    if (!currentSharedSig) return;
+    if (lastSyncedSharedSig && currentSharedSig === lastSyncedSharedSig) return;
+
     const cfg = getCfg();
     const hasEndpoint = !!getEndpoint(cfg);
-    const currentDigest = normalizeForDiff(getAllAppData());
-    if (lastSyncedDigest && currentDigest === lastSyncedDigest) return;
     if (hasEndpoint) {
       cfg.dirty = true;
       cfg.localDirtyAt = Date.now();
@@ -30677,11 +30726,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   localStorage.setItem = function(k, v) {
     origSetItem(k, v);
-    if (!isInternalKey(k)) markLocalChangesPending();
+    if (k === STORAGE_K) markLocalChangesPending();
   };
   localStorage.removeItem = function(k) {
     origRemoveItem(k);
-    if (!isInternalKey(k)) markLocalChangesPending();
+    if (k === STORAGE_K) markLocalChangesPending();
   };
   localStorage.clear = function() {
     const cfg = getCfg();
@@ -30705,19 +30754,22 @@ ${plan.leftoverSurplusMin >= 15 ? `
           state[k] = mergedStateObj[k];
         });
       }
+      try {
+        const editing = (typeof isUserActivelyEditingInput === 'function') && isUserActivelyEditingInput();
+        if (!editing && typeof renderAll === 'function') {
+          renderAll();
+        }
+        if (typeof renderFoxHubChangeJourney === 'function') renderFoxHubChangeJourney();
+        if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
+        if (typeof window.__habiticoPushWidgetOnly === 'function') window.__habiticoPushWidgetOnly();
+      } catch (e) {
+        console.error('Live sync re-render error:', e);
+      }
+      // تحديث البصمة المشتركة قبل فك الحماية حتى لا تتسبب أي كتابة جانبية أثناء renderAll في حلقة مزامنة
+      const postSig = getSharedStateSignature();
+      if (postSig) lastSyncedSharedSig = postSig;
     } finally {
       isApplyingRemote = false;
-    }
-
-    try {
-      const editing = (typeof isUserActivelyEditingInput === 'function') && isUserActivelyEditingInput();
-      if (!editing && typeof renderAll === 'function') {
-        renderAll();
-      }
-      if (typeof renderFoxHubChangeJourney === 'function') renderFoxHubChangeJourney();
-      if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
-    } catch (e) {
-      console.error('Live sync re-render error:', e);
     }
   }
 
@@ -30741,8 +30793,19 @@ ${plan.leftoverSurplusMin >= 15 ? `
       return { status: 'offline' };
     }
 
+    // فترة تهدئة للجلب الصامت عند الرجوع للتطبيق إذا لم يكن هناك تعديل محلي معلق
+    const nowStart = Date.now();
+    const isPassiveCheck = (reason === 'visibility_resume' || reason === 'auto_trigger');
+    if (silent && isPassiveCheck && !cfg.dirty && lastSyncCompletedAt > 0 && (nowStart - lastSyncCompletedAt) < MIN_PASSIVE_PULL_COOLDOWN_MS) {
+      return { status: 'cooldown_skipped' };
+    }
+
     if (autoSyncInFlight || isApplyingRemote) {
-      autoSyncQueued = true;
+      // نضع في الطابور فقط إذا كان هناك تعديل محلي حقيقي لم يُرفع بعد
+      const curSig = getSharedStateSignature();
+      if (curSig && curSig !== lastSyncedSharedSig) {
+        autoSyncQueued = true;
+      }
       return { status: 'queued' };
     }
 
@@ -30770,9 +30833,9 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }
 
       const currentPayload = getAllAppData();
-      const STORAGE_K = 'habitico_production_v1';
       const E = window.HabiticoSyncEngine;
 
+      // السحابة فارغة تماماً -> رفع أولي
       if (!remotePayload || typeof remotePayload !== 'object' || Object.keys(remotePayload).length === 0) {
         const now = Date.now();
         const putRes = await fetch(endpoint, {
@@ -30785,31 +30848,17 @@ ${plan.leftoverSurplusMin >= 15 ? `
             if (E && currentPayload[STORAGE_K]) saveSyncBase(E.sharedSnapshot(JSON.parse(currentPayload[STORAGE_K])));
           } catch (e) {}
           cfg.lastTs = now;
+          cfg.lastRemoteUpdatedAt = now;
           cfg.dirty = false;
           saveCfg(cfg);
-          lastSyncedDigest = normalizeForDiff(currentPayload);
+          lastSyncedSharedSig = getSharedStateSignature();
+          lastSyncCompletedAt = Date.now();
           updateSyncIndicatorsUI();
           if (!silent) toast('✅ تمت المزامنة بنجاح وحُفظت نسختك في السحابة!');
           return { status: 'pushed_initial' };
         }
         updateSyncIndicatorsUI();
         return { status: 'put_error' };
-      }
-
-      const currentDigest = normalizeForDiff(currentPayload);
-      const remoteDigest = normalizeForDiff(remotePayload);
-
-      if (currentDigest === remoteDigest) {
-        try {
-          if (E && currentPayload[STORAGE_K]) saveSyncBase(E.sharedSnapshot(JSON.parse(currentPayload[STORAGE_K])));
-        } catch (e) {}
-        cfg.lastTs = Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || Date.now());
-        cfg.dirty = false;
-        saveCfg(cfg);
-        lastSyncedDigest = currentDigest;
-        updateSyncIndicatorsUI();
-        if (!silent) toast('✅ بياناتك متزامنة ومطابقة تماماً للسحابة!');
-        return { status: 'identical' };
       }
 
       let localStateObj = null;
@@ -30820,29 +30869,71 @@ ${plan.leftoverSurplusMin >= 15 ? `
       let finalPayload = Object.assign({}, remotePayload, currentPayload);
       let finalStateObj = localStateObj;
       let localChanged = false;
-      let cloudNeedsPush = true;
+      let cloudNeedsPush = false;
       let mergedSharedSnap = null;
 
       if (E && localStateObj && remoteStateObj) {
         const L = E.sharedSnapshot(localStateObj);
         const R = E.sharedSnapshot(remoteStateObj);
         const B = loadSyncBase();
-        const tL = Number(cfg.localDirtyAt) || Number(cfg.lastTs) || Date.now();
-        const tR = Number(remote.updatedAt) || 0;
-        const todayYmd = (typeof getSystemTodayYMD === 'function') ? getSystemTodayYMD() : new Date().toISOString().slice(0, 10);
+        const localSig = E.stable(L);
+        const remoteSig = E.stable(R);
+        const baseSig = B ? E.stable(B) : '';
 
-        const M = E.mergeSnapshots(L, R, B, tL, tR, { today: todayYmd });
-        mergedSharedSnap = M;
-        finalStateObj = E.applySnapshot(localStateObj, M);
-        finalPayload[STORAGE_K] = JSON.stringify(finalStateObj);
+        // الحالة 1: البيانات المشتركة متطابقة تماماً مع السحابة -> لا دمج ولا رفع ولا تحديث للشاشة
+        if (localSig === remoteSig) {
+          saveSyncBase(L);
+          cfg.lastTs = Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || Date.now());
+          cfg.lastRemoteUpdatedAt = Number(remote.updatedAt) || cfg.lastRemoteUpdatedAt || 0;
+          cfg.dirty = false;
+          saveCfg(cfg);
+          lastSyncedSharedSig = localSig;
+          lastSyncCompletedAt = Date.now();
+          updateSyncIndicatorsUI();
+          if (!silent) toast('✅ بياناتك متزامنة ومطابقة تماماً للسحابة!');
+          return { status: 'identical' };
+        }
 
-        localChanged = (E.stable(M) !== E.stable(L));
-        cloudNeedsPush = (E.stable(M) !== E.stable(R));
+        // الحالة 2: السحابة لم تتغير منذ آخر نسخة نزلناها (نفس الـ base) بينما هذا الجهاز عدّل محلياً -> رفع مباشر بدون دمج ولا تنبيه دمج
+        if (baseSig && remoteSig === baseSig && localSig !== baseSig) {
+          mergedSharedSnap = L;
+          finalStateObj = localStateObj;
+          finalPayload = Object.assign({}, currentPayload);
+          localChanged = false;
+          cloudNeedsPush = true;
+        } else {
+          // الحالة 3: الجهاز الآخر رفع نسخة أحدث في السحابة -> دمج ذكي ثلاثي لإكمال الناقص بدون استبدال أعمى
+          const tL = Number(cfg.localDirtyAt) || Number(cfg.lastTs) || Date.now();
+          const tR = Number(remote.updatedAt) || 0;
+          const todayYmd = (typeof getSystemTodayYMD === 'function') ? getSystemTodayYMD() : new Date().toISOString().slice(0, 10);
+
+          const M = E.mergeSnapshots(L, R, B, tL, tR, { today: todayYmd });
+          mergedSharedSnap = M;
+          finalStateObj = E.applySnapshot(localStateObj, M);
+          finalPayload[STORAGE_K] = JSON.stringify(finalStateObj);
+
+          const mergedSig = E.stable(M);
+          localChanged = (mergedSig !== localSig);
+          cloudNeedsPush = (mergedSig !== remoteSig);
+        }
       } else if (remoteStateObj && !localStateObj) {
         finalStateObj = remoteStateObj;
         finalPayload = Object.assign({}, remotePayload);
         localChanged = true;
         cloudNeedsPush = false;
+      } else {
+        const currentDigest = normalizeForDiff(currentPayload);
+        const remoteDigest = normalizeForDiff(remotePayload);
+        if (currentDigest === remoteDigest) {
+          cfg.dirty = false;
+          saveCfg(cfg);
+          lastSyncedSharedSig = getSharedStateSignature();
+          lastSyncCompletedAt = Date.now();
+          updateSyncIndicatorsUI();
+          if (!silent) toast('✅ بياناتك متزامنة ومطابقة تماماً للسحابة!');
+          return { status: 'identical' };
+        }
+        cloudNeedsPush = true;
       }
 
       if (localChanged) {
@@ -30876,9 +30967,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
       else if (E && finalStateObj) saveSyncBase(E.sharedSnapshot(finalStateObj));
 
       cfg.lastTs = cloudNeedsPush ? syncNow : Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || syncNow);
+      cfg.lastRemoteUpdatedAt = cloudNeedsPush ? syncNow : (Number(remote.updatedAt) || cfg.lastRemoteUpdatedAt || 0);
       cfg.dirty = false;
       saveCfg(cfg);
-      lastSyncedDigest = normalizeForDiff(getAllAppData());
+      lastSyncedSharedSig = mergedSharedSnap && E ? E.stable(mergedSharedSnap) : getSharedStateSignature();
+      lastSyncCompletedAt = Date.now();
       updateSyncIndicatorsUI();
       renderFbBackupHistoryList();
 
@@ -30897,7 +30990,10 @@ ${plan.leftoverSurplusMin >= 15 ? `
       autoSyncInFlight = false;
       if (autoSyncQueued) {
         autoSyncQueued = false;
-        setTimeout(() => { syncWithCloudSmart('queued_followup', { silent: true }); }, 700);
+        const afterSig = getSharedStateSignature();
+        if (afterSig && afterSig !== lastSyncedSharedSig) {
+          setTimeout(() => { syncWithCloudSmart('queued_followup', { silent: true }); }, 900);
+        }
       }
     }
   }
@@ -30948,13 +31044,14 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }
 
       const currentPayload = getAllAppData();
-      const remoteDigest = normalizeForDiff(remotePayload);
-      const currentDigest = normalizeForDiff(currentPayload);
-      if (remoteDigest === currentDigest) {
+      const remoteSig = getSharedStateSignature(remotePayload[STORAGE_K]);
+      const currentSig = getSharedStateSignature(currentPayload[STORAGE_K]);
+      if (remoteSig && currentSig && remoteSig === currentSig) {
         cfg.lastTs = remote.updatedAt || Date.now();
+        cfg.lastRemoteUpdatedAt = remote.updatedAt || cfg.lastRemoteUpdatedAt || 0;
         cfg.dirty = false;
         saveCfg(cfg);
-        lastSyncedDigest = currentDigest;
+        lastSyncedSharedSig = currentSig;
         updateSyncIndicatorsUI();
         toast('✅ بياناتك مطابقة تماماً لأحدث نسخة في السحابة!');
         return { status: 'identical' };
@@ -30971,17 +31068,18 @@ ${plan.leftoverSurplusMin >= 15 ? `
           if (!isInternalKey(k)) origSetItem(k, remotePayload[k]);
         });
         const E = window.HabiticoSyncEngine;
-        if (E && remotePayload['habitico_production_v1']) {
-          try { saveSyncBase(E.sharedSnapshot(JSON.parse(remotePayload['habitico_production_v1']))); } catch (e) {}
+        if (E && remotePayload[STORAGE_K]) {
+          try { saveSyncBase(E.sharedSnapshot(JSON.parse(remotePayload[STORAGE_K]))); } catch (e) {}
         }
         cfg.lastTs = remote.updatedAt || Date.now();
+        cfg.lastRemoteUpdatedAt = remote.updatedAt || cfg.lastRemoteUpdatedAt || 0;
         cfg.dirty = false;
         saveCfg(cfg);
+        lastSyncedSharedSig = getSharedStateSignature();
       } finally {
         isApplyingRemote = false;
       }
 
-      lastSyncedDigest = remoteDigest;
       updateSyncIndicatorsUI();
       toast('✅ تم جلب النسخة من السحابة بنجاح (وحفظ نسختك السابقة في السجل)!');
       setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
@@ -31109,22 +31207,28 @@ ${plan.leftoverSurplusMin >= 15 ? `
   }
 
   window.addEventListener('online', () => {
-    setTimeout(() => { syncWithCloudSmart('online', { silent: true }); }, 600);
+    setTimeout(() => { syncWithCloudSmart('online', { silent: true }); }, 900);
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      setTimeout(() => { syncWithCloudSmart('visibility_resume', { silent: true }); }, 500);
+      setTimeout(() => { syncWithCloudSmart('visibility_resume', { silent: true }); }, 600);
     }
   });
-  window.addEventListener('focus', () => {
-    setTimeout(() => { syncWithCloudSmart('window_focus', { silent: true }); }, 700);
-  });
+  // تمت إزالة مستمع window.focus لأنه يطلق مزامنة متكررة مع كل نقرة أو رسالة في Android WebView
+
+  window.__habiticoGetFbSyncConfig = function() {
+    const c = getCfg();
+    return { url: c.url || '', secret: c.secret || '', deviceId: c.deviceId || '' };
+  };
 
   window.__hbSyncTest = {
     getCfg, getBackupsList, recordBackupSnapshot,
     pushToFirebaseManual, pullFromFirebaseManual,
     autoPullFromCloudIfClean, syncWithCloudSmart,
-    loadSyncBase, saveSyncBase
+    loadSyncBase, saveSyncBase,
+    getSharedStateSignature,
+    getLastSyncedSharedSig: () => lastSyncedSharedSig,
+    resetCooldownForTest: () => { lastSyncCompletedAt = 0; }
   };
 
   // Register Service Worker for instant live updates + persistent offline storage (works in both browser & Capacitor server.url)
@@ -31136,7 +31240,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
     });
   }
 
-  lastSyncedDigest = normalizeForDiff(getAllAppData());
+  lastSyncedSharedSig = getSharedStateSignature();
+  notifyNativeWidgetSyncConfig(getCfg());
   updateSyncIndicatorsUI();
   setTimeout(() => { autoPullFromCloudIfClean(); }, 1200);
 })();
