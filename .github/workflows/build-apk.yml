@@ -7,6 +7,7 @@ on:
       - 'icon.png'
       - 'capacitor.config.json'
       - 'package.json'
+      - 'android-widget/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
@@ -60,12 +61,26 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Android permissions (Notifications & Exact Alarms)
+      - name: Install Native Time Blocking Widget & JS Bridge
         run: |
           python3 - << 'PY'
-          manifest_path = 'android/app/src/main/AndroidManifest.xml'
+          import os, shutil
+
+          src_root = 'android-widget'
+          dst_main = 'android/app/src/main'
+
+          if os.path.isdir(src_root):
+              for sub in ('java', 'res'):
+                  s = os.path.join(src_root, sub)
+                  d = os.path.join(dst_main, sub)
+                  if os.path.isdir(s):
+                      shutil.copytree(s, d, dirs_exist_ok=True)
+              print("✅ Copied android-widget java & res files into android/app/src/main/")
+
+          manifest_path = os.path.join(dst_main, 'AndroidManifest.xml')
           with open(manifest_path, 'r', encoding='utf-8') as f:
               xml = f.read()
+
           perms = [
               'android.permission.INTERNET',
               'android.permission.POST_NOTIFICATIONS',
@@ -75,11 +90,41 @@ jobs:
               'android.permission.WAKE_LOCK',
               'android.permission.VIBRATE'
           ]
-          inject = [f'    <uses-permission android:name="{p}" />' for p in perms if p not in xml]
-          if inject:
-              xml = xml.replace('<application', '\n'.join(inject) + '\n\n    <application', 1)
+          inject_perms = [f'    <uses-permission android:name="{p}" />' for p in perms if p not in xml]
+          if inject_perms:
+              xml = xml.replace('<application', '\n'.join(inject_perms) + '\n\n    <application', 1)
+
+          widget_components = '''
+            <receiver
+                android:name=".widget.TimeBlockWidgetProvider"
+                android:label="@string/habitico_tb_widget_label"
+                android:exported="true">
+                <intent-filter>
+                    <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                    <action android:name="com.salah.habitico.widget.ACTION_TOGGLE_TASK" />
+                    <action android:name="com.salah.habitico.widget.ACTION_REFRESH" />
+                    <action android:name="com.salah.habitico.widget.ACTION_BLOCK_TICK" />
+                    <action android:name="android.intent.action.BOOT_COMPLETED" />
+                    <action android:name="android.intent.action.TIME_SET" />
+                    <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                    <action android:name="android.intent.action.DATE_CHANGED" />
+                </intent-filter>
+                <meta-data
+                    android:name="android.appwidget.provider"
+                    android:resource="@xml/habitico_tb_widget_info" />
+            </receiver>
+
+            <service
+                android:name=".widget.TimeBlockWidgetService"
+                android:permission="android.permission.BIND_REMOTEVIEWS"
+                android:exported="false" />
+          '''
+          if 'TimeBlockWidgetProvider' not in xml:
+              xml = xml.replace('</application>', widget_components + '\n    </application>', 1)
+
           with open(manifest_path, 'w', encoding='utf-8') as f:
               f.write(xml)
+          print("✅ Registered TimeBlockWidgetProvider & TimeBlockWidgetService in AndroidManifest.xml")
           PY
 
       - name: Apply Properly Scaled Adaptive Fox Icon & White Vector Notification Icon
