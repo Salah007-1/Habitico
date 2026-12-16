@@ -5076,6 +5076,89 @@
       opacity: 1;
       color: #ef4444;
     }
+    /* سحب الأمنية لليسار لإظهار أسهم إعادة الترتيب على اليمين بدون تشويش الشكل الأساسي */
+    .wish-swipe-shell {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    .wish-reorder-tray {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin 0.24s ease;
+    }
+    .wish-swipe-shell.reorder-open .wish-reorder-tray {
+      width: 112px;
+      opacity: 1;
+      pointer-events: auto;
+      margin-left: 8px;
+    }
+    .wish-reorder-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1.3px solid rgba(16, 185, 129, 0.42);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(243, 213, 141, 0.16));
+      color: var(--text, #0c1122);
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, opacity 0.16s ease;
+    }
+    .wish-reorder-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+    .wish-reorder-btn:hover:not(:disabled) {
+      background: linear-gradient(145deg, #10b981, #059669);
+      color: #ffffff;
+    }
+    .wish-reorder-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+    .wish-reorder-close {
+      width: 30px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1.2px solid var(--border, #cbd5e1);
+      background: var(--surface, #ffffff);
+      color: var(--muted, #64748b);
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .wish-swipe-shell > .wish-item-row {
+      flex: 1;
+      min-width: 0;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .wish-swipe-shell.reorder-open > .wish-item-row {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.12);
+    }
+    .wishes-reorder-hint {
+      font-size: 0.74rem;
+      color: var(--muted, #64748b);
+      text-align: center;
+      margin-top: 8px;
+      opacity: 0.78;
+    }
     /* حركة التبخر الراقية عند تحقق الأمنية */
     .wish-item-row.wish-evaporating {
       pointer-events: none;
@@ -33146,40 +33229,153 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }
   };
 
+  let _activeReorderWishId = null;
+
   window.deleteWishItemSilently = function(wishId) {
     const list = getFulfilledWishesList();
     const idx = list.findIndex(w => w && w.id === wishId);
     if (idx !== -1) {
       list.splice(idx, 1);
+      if (_activeReorderWishId === wishId) _activeReorderWishId = null;
       if (typeof saveState === 'function') saveState();
       window.renderFulfilledWishesTab();
     }
   };
 
+  window.moveFulfilledWish = function(wishId, delta) {
+    const list = getFulfilledWishesList();
+    const idx = list.findIndex(w => w && w.id === wishId);
+    if (idx === -1) return;
+    const targetIdx = idx + delta;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const item = list.splice(idx, 1)[0];
+    list.splice(targetIdx, 0, item);
+    _activeReorderWishId = wishId;
+    if (typeof saveState === 'function') saveState();
+    window.renderFulfilledWishesTab();
+  };
+
+  window.closeWishReorderTray = function(wishId) {
+    if (!wishId || _activeReorderWishId === wishId) {
+      _activeReorderWishId = null;
+      document.querySelectorAll('.wish-swipe-shell.reorder-open').forEach(el => el.classList.remove('reorder-open'));
+    }
+  };
+
+  function bindWishSwipeHandlers(container) {
+    if (!container || container.dataset.swipeBound === '1') return;
+    container.dataset.swipeBound = '1';
+
+    let startX = 0, startY = 0, activeShell = null, activeRow = null, tracking = false, movedHoriz = false;
+
+    container.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest('button, input, textarea')) return;
+      const shell = e.target ? e.target.closest('.wish-swipe-shell') : null;
+      if (!shell) return;
+      const row = shell.querySelector('.wish-item-row');
+      if (!row) return;
+      activeShell = shell;
+      activeRow = row;
+      startX = e.clientX;
+      startY = e.clientY;
+      tracking = true;
+      movedHoriz = false;
+    }, { passive: true });
+
+    container.addEventListener('pointermove', (e) => {
+      if (!tracking || !activeRow) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!movedHoriz) {
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+          tracking = false;
+          activeRow.style.transform = '';
+          activeShell = null;
+          activeRow = null;
+          return;
+        }
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          movedHoriz = true;
+        }
+      }
+      if (movedHoriz) {
+        const clamped = Math.max(-72, Math.min(48, dx));
+        activeRow.style.transition = 'none';
+        activeRow.style.transform = `translateX(${clamped}px)`;
+      }
+    }, { passive: true });
+
+    const finishSwipe = (e) => {
+      if (!tracking || !activeShell || !activeRow) return;
+      const dx = (e && typeof e.clientX === 'number') ? (e.clientX - startX) : 0;
+      const wishId = activeShell.getAttribute('data-wish-id');
+      activeRow.style.transition = '';
+      activeRow.style.transform = '';
+
+      if (movedHoriz) {
+        if (dx <= -34) {
+          // سحب لليسار -> فتح أسهم إعادة الترتيب على اليمين لهذه الأمنية فقط
+          _activeReorderWishId = wishId;
+          container.querySelectorAll('.wish-swipe-shell.reorder-open').forEach(el => {
+            if (el !== activeShell) el.classList.remove('reorder-open');
+          });
+          activeShell.classList.add('reorder-open');
+        } else if (dx >= 28 && activeShell.classList.contains('reorder-open')) {
+          // سحب لليمين -> إغلاق أسهم إعادة الترتيب وإرجاع الأمنية لوضعها الطبيعي
+          _activeReorderWishId = null;
+          activeShell.classList.remove('reorder-open');
+        }
+      }
+      tracking = false;
+      movedHoriz = false;
+      activeShell = null;
+      activeRow = null;
+    };
+
+    container.addEventListener('pointerup', finishSwipe, { passive: true });
+    container.addEventListener('pointercancel', finishSwipe, { passive: true });
+  }
+
   window.renderFulfilledWishesTab = function() {
     updateFoxWishesBadge();
     const container = document.getElementById('wishesItemsList');
     if (!container) return;
+    bindWishSwipeHandlers(container);
     const list = getFulfilledWishesList();
     if (!list.length) {
+      _activeReorderWishId = null;
       container.innerHTML = '<div class="wishes-empty-state">اضغط على علامة <strong>(+)</strong> بالأعلى لإضافة أمنية تدعو الله بها وتنتظر تحقيقها يقيناً.</div>';
       return;
     }
+    if (_activeReorderWishId && !list.some(w => w && w.id === _activeReorderWishId)) {
+      _activeReorderWishId = null;
+    }
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    container.innerHTML = list.map((item, idx) => `
-      <div class="wish-item-row" data-wish-id="${esc(item.id)}">
-        <span class="wish-item-num">${idx + 1}</span>
-        <div class="wish-item-text">${esc(item.text)}</div>
-        <div class="wish-item-actions">
-          <button type="button" class="wish-check-btn" onclick="fulfillWishItem('${esc(item.id)}', this)" title="تحققت بفضل الله" aria-label="تحققت الأمنية">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-          </button>
-          <button type="button" class="wish-del-mini" onclick="deleteWishItemSilently('${esc(item.id)}')" title="حذف">✕</button>
+    const lastIdx = list.length - 1;
+    container.innerHTML = list.map((item, idx) => {
+      const isOpen = (_activeReorderWishId === item.id);
+      return `
+      <div class="wish-swipe-shell${isOpen ? ' reorder-open' : ''}" data-wish-id="${esc(item.id)}">
+        <div class="wish-reorder-tray" aria-label="إعادة ترتيب الأمنية">
+          <button type="button" class="wish-reorder-btn" onclick="moveFulfilledWish('${esc(item.id)}', -1)" ${idx === 0 ? 'disabled' : ''} title="رفع للأعلى" aria-label="رفع للأعلى">▲</button>
+          <button type="button" class="wish-reorder-btn" onclick="moveFulfilledWish('${esc(item.id)}', 1)" ${idx === lastIdx ? 'disabled' : ''} title="إنزال للأسفل" aria-label="إنزال للأسفل">▼</button>
+          <button type="button" class="wish-reorder-close" onclick="closeWishReorderTray('${esc(item.id)}')" title="تم" aria-label="إغلاق الترتيب">↩</button>
+        </div>
+        <div class="wish-item-row" data-wish-id="${esc(item.id)}">
+          <span class="wish-item-num">${idx + 1}</span>
+          <div class="wish-item-text">${esc(item.text)}</div>
+          <div class="wish-item-actions">
+            <button type="button" class="wish-check-btn" onclick="fulfillWishItem('${esc(item.id)}', this)" title="تحققت بفضل الله" aria-label="تحققت الأمنية">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="wish-del-mini" onclick="deleteWishItemSilently('${esc(item.id)}')" title="حذف">✕</button>
+          </div>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('') + (list.length > 1 ? '<div class="wishes-reorder-hint">💡 اسحب أي أمنية لليسار لإظهار أسهم إعادة الترتيب، واسحبها لليمين لإخفائها</div>' : '');
   };
 
   setTimeout(() => { try { updateFoxWishesBadge(); } catch(e) {} }, 250);

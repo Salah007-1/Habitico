@@ -59,16 +59,27 @@ public class TimeBlockWidgetProvider extends AppWidgetProvider {
             String taskId = intent.getStringExtra(EXTRA_TASK_ID);
             boolean isFq = intent.getBooleanExtra(EXTRA_IS_FIXED_QUOTA, false);
             String ruleId = intent.getStringExtra(EXTRA_RULE_ID);
-            HabiticoWidgetStore.toggleTaskLocallyAndQueue(context, dateStr, blockId, taskId, isFq, ruleId);
+            boolean toggled = HabiticoWidgetStore.toggleTaskLocallyAndQueue(context, dateStr, blockId, taskId, isFq, ruleId);
             updateAllWidgets(context);
-        } else if (ACTION_REFRESH.equals(action)
-                || ACTION_BLOCK_TICK.equals(action)
+            if (toggled) {
+                PendingResult pr = goAsync();
+                HabiticoWidgetCloudSync.syncAsync(context, true, pr);
+            }
+        } else if (ACTION_REFRESH.equals(action)) {
+            updateAllWidgets(context);
+            scheduleNextTick(context);
+            PendingResult pr = goAsync();
+            HabiticoWidgetCloudSync.syncAsync(context, false, pr);
+        } else if (ACTION_BLOCK_TICK.equals(action)
                 || Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_TIME_CHANGED.equals(action)
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
                 || Intent.ACTION_DATE_CHANGED.equals(action)) {
             updateAllWidgets(context);
             scheduleNextTick(context);
+            if (HabiticoWidgetStore.hasPendingCloudActions(context)) {
+                WidgetSyncJobService.scheduleRetry(context);
+            }
         }
     }
 
@@ -102,7 +113,7 @@ public class TimeBlockWidgetProvider extends AppWidgetProvider {
             String startStr = HabiticoWidgetStore.formatTime12Ar(resolved.block.optString("startTime", ""));
             String endStr = HabiticoWidgetStore.formatTime12Ar(resolved.block.optString("endTime", ""));
             String rangeStr = (!startStr.isEmpty() && !endStr.isEmpty()) ? (startStr + " – " + endStr) : "";
-            String remStr = HabiticoWidgetStore.formatRemainingAr(resolved.remainingMinutes, resolved.isLive);
+            String remStr = HabiticoWidgetStore.formatRemainingAr(resolved.remainingMinutes, resolved.isLive, resolved.isTomorrow);
 
             rv.setTextViewText(R.id.widgetBlockTitle, icon + " " + name);
             rv.setTextViewText(R.id.widgetTimeRange, rangeStr);
@@ -114,7 +125,9 @@ public class TimeBlockWidgetProvider extends AppWidgetProvider {
 
             if (resolved.totalCount == 0) {
                 rv.setViewVisibility(R.id.widgetEmptyState, View.VISIBLE);
-                rv.setTextViewText(R.id.widgetEmptyState, "لا توجد مهام مضافة في هذا البلوك بعد — اضغط لفتح التايم بلوكنج");
+                rv.setTextViewText(R.id.widgetEmptyState, resolved.isTomorrow
+                        ? "لا توجد مهام مضافة لأول بلوك غداً بعد — اضغط لفتح التايم بلوكنج"
+                        : "لا توجد مهام مضافة في هذا البلوك بعد — اضغط لفتح التايم بلوكنج");
             } else {
                 rv.setViewVisibility(R.id.widgetEmptyState, View.GONE);
             }
@@ -149,7 +162,7 @@ public class TimeBlockWidgetProvider extends AppWidgetProvider {
         rv.setOnClickPendingIntent(R.id.widgetHeaderRow, openPi);
         rv.setOnClickPendingIntent(R.id.widgetEmptyState, openPi);
 
-        // Refresh button click -> refresh remaining time & live block immediately
+        // Refresh button click -> pull latest from Firebase cloud & refresh live block immediately
         Intent refreshIntent = new Intent(context, TimeBlockWidgetProvider.class);
         refreshIntent.setAction(ACTION_REFRESH);
         PendingIntent refreshPi = PendingIntent.getBroadcast(context, 3001 + appWidgetId, refreshIntent, immFlags);
@@ -175,7 +188,6 @@ public class TimeBlockWidgetProvider extends AppWidgetProvider {
             }
             PendingIntent pi = PendingIntent.getBroadcast(context, 4099, tickIntent, flags);
 
-            // Refresh every 5 minutes (or sooner if current block ends sooner) so remaining time stays accurate
             long fiveMinFromNow = System.currentTimeMillis() + 5 * 60_000L;
             long targetTime = fiveMinFromNow;
             HabiticoWidgetStore.ResolvedBlock resolved = HabiticoWidgetStore.resolveCurrentBlock(context);
