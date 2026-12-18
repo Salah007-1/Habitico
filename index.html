@@ -4769,6 +4769,8 @@
     body.fox-popups-open #foxHubMizanBtn,
     body.fox-popups-open #foxHubChangeJourneyBox,
     body.fox-popups-open #foxHubWishesBtn,
+    body.fox-popups-open #foxHubDisciplineChallengeBtn,
+    body.fox-popups-open #foxHubHopeChallengeBtn,
     body.fox-popups-open #fbSyncFab,
     body.fox-popups-open #fbUnsyncedTopBadge {
       opacity: 0 !important;
@@ -4820,6 +4822,122 @@
       color: #fef3c7;
       font-size: 0.68rem;
       font-weight: 900;
+    }
+
+    /* مرآة الزاوية السفلية اليمنى: تحدي الانضباط النشط + تحدي الأمل النشط */
+    #foxHubDisciplineChallengeBtn,
+    #foxHubHopeChallengeBtn {
+      position: fixed;
+      right: 14px;
+      z-index: 36;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 142px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+    }
+    #foxHubDisciplineChallengeBtn {
+      bottom: 56px;
+      padding: 8px 14px;
+      font-size: 0.77rem;
+      border: 1.2px solid rgba(251, 191, 36, 0.52);
+      background: linear-gradient(135deg, rgba(42, 22, 68, 0.92) 0%, rgba(110, 48, 16, 0.88) 100%);
+      color: #fef9ec;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.22), 0 8px 22px rgba(4, 2, 16, 0.48), 0 0 16px rgba(251, 191, 36, 0.16);
+    }
+    #foxHubDisciplineChallengeBtn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.30), 0 10px 26px rgba(4, 2, 16, 0.55), 0 0 22px rgba(251, 191, 36, 0.26);
+    }
+    #foxHubHopeChallengeBtn {
+      bottom: 14px;
+      padding: 7px 14px;
+      font-size: 0.77rem;
+      border: 1.2px solid rgba(52, 211, 153, 0.48);
+      background: linear-gradient(135deg, rgba(18, 20, 52, 0.90) 0%, rgba(8, 72, 56, 0.88) 100%);
+      color: #ecfdf5;
+      box-shadow: inset 0 1px 0 rgba(209, 250, 229, 0.18), 0 6px 18px rgba(4, 2, 16, 0.44), 0 0 14px rgba(52, 211, 153, 0.14);
+    }
+    #foxHubHopeChallengeBtn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(52, 211, 153, 0.86);
+      box-shadow: inset 0 1px 0 rgba(209, 250, 229, 0.28), 0 10px 24px rgba(4, 2, 16, 0.54), 0 0 20px rgba(52, 211, 153, 0.24);
+    }
+    .fox-ch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .fox-ch-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+    }
+    #foxHubDisciplineChallengeBtn .fox-ch-pill {
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      color: #fef3c7;
+    }
+    #foxHubHopeChallengeBtn .fox-ch-pill {
+      background: rgba(52, 211, 153, 0.20);
+      border: 1px solid rgba(52, 211, 153, 0.46);
+      color: #d1fae5;
+    }
+    .fox-ch-bar-track {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .fox-ch-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    #foxHubDisciplineChallengeBtn .fox-ch-bar-fill {
+      background: linear-gradient(90deg, #f59e0b, #fde68a);
+    }
+    #foxHubHopeChallengeBtn .fox-ch-bar-fill {
+      background: linear-gradient(90deg, #10b981, #6ee7b7);
+    }
+    @media (max-width: 480px) {
+      #foxHubWishesBtn,
+      #foxHubDisciplineChallengeBtn,
+      #foxHubHopeChallengeBtn {
+        min-width: 118px;
+        padding-left: 11px;
+        padding-right: 11px;
+        font-size: 0.72rem;
+      }
+      #foxHubDisciplineChallengeBtn { right: 10px; bottom: 54px; }
+      #foxHubHopeChallengeBtn { right: 10px; bottom: 12px; }
+      #foxHubWishesBtn { left: 10px; bottom: 54px; }
+      #fbSyncFab { left: 10px; bottom: 12px; }
     }
 
     /* تاب الأمنيات المحققة (#tabWishes) */
@@ -30843,6 +30961,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
           renderAll();
         }
         if (typeof renderFoxHubChangeJourney === 'function') renderFoxHubChangeJourney();
+        if (typeof renderFoxHubActiveChallenges === 'function') renderFoxHubActiveChallenges();
         if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
         if (typeof window.__habiticoPushWidgetOnly === 'function') window.__habiticoPushWidgetOnly();
       } catch (e) {
@@ -32576,6 +32695,18 @@ ${plan.leftoverSurplusMin >= 15 ? `
     <span>✨ الأمنيات المحققة</span>
     <span id="foxWishesCountPill" class="fox-wishes-count-pill" style="display:none;">0</span>
   </button>
+
+  <button type="button" id="foxHubDisciplineChallengeBtn" onclick="openDisciplineChallengeFromHub()" title="التحدي النشط حالياً في الانضباط">
+    <span class="fox-ch-label"><span id="foxDiscChEmoji">🔥</span><span>الانضباط</span></span>
+    <span id="foxDiscChPill" class="fox-ch-pill">0 / 1</span>
+    <span class="fox-ch-bar-track"><span id="foxDiscChBar" class="fox-ch-bar-fill"></span></span>
+  </button>
+
+  <button type="button" id="foxHubHopeChallengeBtn" onclick="openHopeChallengeFromHub()" title="التحدي النشط حالياً في عداد الأمل">
+    <span class="fox-ch-label"><span id="foxHopeChEmoji">🌱</span><span>الأمل</span></span>
+    <span id="foxHopeChPill" class="fox-ch-pill">0 / 1</span>
+    <span class="fox-ch-bar-track"><span id="foxHopeChBar" class="fox-ch-bar-fill"></span></span>
+  </button>
 </div>
 <div id="wishPromiseToast" role="status" aria-live="polite">✨ إنَّ الله لا يُخلِفُ وَعدَه</div>
 
@@ -33378,7 +33509,94 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }).join('') + (list.length > 1 ? '<div class="wishes-reorder-hint">💡 اسحب أي أمنية لليسار لإظهار أسهم إعادة الترتيب، واسحبها لليمين لإخفائها</div>' : '');
   };
 
-  setTimeout(() => { try { updateFoxWishesBadge(); } catch(e) {} }, 250);
+  // ==================== مرآة تحديات الانضباط والأمل في الزاوية السفلية اليمنى ====================
+  window.openDisciplineChallengeFromHub = function() {
+    if (typeof launchFoxLeaf === 'function') {
+      launchFoxLeaf({
+        tabId: 'tab4',
+        subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('challenges'); }
+      }, ['root', 'branch_tab4']);
+    } else if (typeof switchTab === 'function') {
+      switchTab('tab4');
+      if (typeof switchStatsSubView === 'function') switchStatsSubView('challenges');
+    }
+  };
+
+  window.openHopeChallengeFromHub = function() {
+    if (typeof launchFoxLeaf === 'function') {
+      launchFoxLeaf({
+        tabId: 'tabHope',
+        subAction: () => { if (typeof switchHopeSubView === 'function') switchHopeSubView('battles'); }
+      }, ['root', 'branch_hope']);
+    } else if (typeof switchTab === 'function') {
+      switchTab('tabHope');
+      if (typeof switchHopeSubView === 'function') switchHopeSubView('battles');
+    }
+  };
+
+  window.renderFoxHubActiveChallenges = function() {
+    // 1) تحدي الانضباط النشط (قراءة صافية بدون saveState حتى لا تؤثر على المزامنة)
+    try {
+      const discBtn = document.getElementById('foxHubDisciplineChallengeBtn');
+      const discEmoji = document.getElementById('foxDiscChEmoji');
+      const discPill = document.getElementById('foxDiscChPill');
+      const discBar = document.getElementById('foxDiscChBar');
+      if (discPill && typeof DISCIPLINE_CHALLENGES !== 'undefined' && Array.isArray(DISCIPLINE_CHALLENGES) && DISCIPLINE_CHALLENGES.length) {
+        const curStreak = (typeof calculateOverallStreak === 'function') ? Math.max(0, Number(calculateOverallStreak()) || 0) : 0;
+        const dc = (typeof state === 'object' && state && state.disciplineChallenges) ? state.disciplineChallenges : {};
+        const completed = (dc.completedIds && typeof dc.completedIds === 'object') ? dc.completedIds : {};
+        let idx = Math.max(Number(dc.activeIndex) || 0, Number(dc.highestUnlockedIndex) || 0);
+        DISCIPLINE_CHALLENGES.forEach((c, i) => {
+          if (completed[c.id]) idx = Math.max(idx, Math.min(i + 1, DISCIPLINE_CHALLENGES.length - 1));
+        });
+        while (idx + 1 < DISCIPLINE_CHALLENGES.length && curStreak >= DISCIPLINE_CHALLENGES[idx].days) {
+          idx += 1;
+        }
+        const ch = DISCIPLINE_CHALLENGES[Math.min(idx, DISCIPLINE_CHALLENGES.length - 1)];
+        const shownCur = Math.min(curStreak, ch.days);
+        const pct = ch.days > 0 ? Math.min(100, Math.round((shownCur / ch.days) * 100)) : 0;
+        if (discEmoji) discEmoji.textContent = ch.emoji || '🔥';
+        discPill.textContent = `${shownCur} / ${ch.days}`;
+        if (discBar) discBar.style.width = pct + '%';
+        if (discBtn) discBtn.title = `تحدي الانضباط النشط: ${ch.title} (${shownCur} من ${ch.days} يوم)`;
+      }
+    } catch (e) {}
+
+    // 2) تحدي عداد الأمل النشط (قراءة صافية بدون saveState)
+    try {
+      const hopeBtn = document.getElementById('foxHubHopeChallengeBtn');
+      const hopeEmoji = document.getElementById('foxHopeChEmoji');
+      const hopePill = document.getElementById('foxHopeChPill');
+      const hopeBar = document.getElementById('foxHopeChBar');
+      if (hopePill && typeof HOPE_BATTLES_LIST !== 'undefined' && Array.isArray(HOPE_BATTLES_LIST) && HOPE_BATTLES_LIST.length) {
+        const hc = (typeof state === 'object' && state && state.hopeCounter && typeof state.hopeCounter === 'object') ? state.hopeCounter : null;
+        if (!hc || hc.setupConfirmed !== true || !hc.startTimestamp) {
+          if (hopeEmoji) hopeEmoji.textContent = '🌱';
+          hopePill.textContent = '0 / 1';
+          if (hopeBar) hopeBar.style.width = '0%';
+          if (hopeBtn) hopeBtn.title = 'اضغط لتفعيل عداد الأمل وبدء التحدي الأول';
+        } else {
+          const anchorTs = (hc.lastSlipTimestamp && hc.lastSlipTimestamp > hc.startTimestamp)
+            ? hc.lastSlipTimestamp
+            : hc.startTimestamp;
+          const streakDays = Math.max(0, Math.floor(Math.max(0, Date.now() - anchorTs) / 86400000));
+          const activeBattle = HOPE_BATTLES_LIST.find(b => b.id === (hc.activeBattleId || 'hb_1')) || HOPE_BATTLES_LIST[0];
+          const progDays = Math.min(activeBattle.days, streakDays);
+          const pct = activeBattle.days > 0 ? Math.min(100, Math.round((progDays / activeBattle.days) * 100)) : 0;
+          const isCompletedWaiting = (hc.battleStatus === 'completed' || streakDays >= activeBattle.days);
+          if (hopeEmoji) hopeEmoji.textContent = activeBattle.emoji || '🌱';
+          hopePill.textContent = isCompletedWaiting ? `✓ ${progDays} / ${activeBattle.days}` : `${progDays} / ${activeBattle.days}`;
+          if (hopeBar) hopeBar.style.width = pct + '%';
+          if (hopeBtn) hopeBtn.title = `تحدي الأمل النشط: ${activeBattle.title} (${progDays} من ${activeBattle.days} يوم)`;
+        }
+      }
+    } catch (e) {}
+  };
+
+  setTimeout(() => {
+    try { updateFoxWishesBadge(); } catch(e) {}
+    try { window.renderFoxHubActiveChallenges(); } catch(e) {}
+  }, 250);
 
   window.syncFoxHubCornerVisibility = function() {
     const niyyahOv = document.getElementById('dailyNiyyahPopupOverlay');
@@ -33404,6 +33622,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       const r = _origRenderAll.apply(this, arguments);
       syncHubBadges();
       renderFoxHubChangeJourney();
+      if (typeof renderFoxHubActiveChallenges === 'function') renderFoxHubActiveChallenges();
       syncFoxHubCornerVisibility();
       return r;
     };
