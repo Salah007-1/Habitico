@@ -24526,6 +24526,8 @@ textarea:focus {
       const sysToday = getSystemTodayYMD();
       const applyTodayCutoff = !!(opts && opts.applyTodayCutoff && ymdStr === sysToday);
       const todayMode = (opts && opts.todayBlockMode === 'remaining_current') ? 'remaining_current' : 'next_block';
+      const excludedIds = (opts && Array.isArray(opts.excludedBlockIds)) ? opts.excludedBlockIds : [];
+      const excludedSet = excludedIds.length > 0 ? new Set(excludedIds.map(String)) : null;
       const nowObj = new Date();
       const nowMin = nowObj.getHours() * 60 + nowObj.getMinutes();
 
@@ -24537,12 +24539,18 @@ textarea:focus {
       let currentBlockName = null;
       let currentBlockRemainNet75 = 0;
       let upcomingBlocksCount = 0;
+      let excludedBlocksMatched = 0;
 
       blocks.forEach(b => {
         const bDur = tbCalcBlockDurationMin(b.startTime, b.endTime);
         const fullOv = Math.min(bDur, tbGetBlockObligationOverlapInfo(ymdStr, b).overlapMinutes);
         const fullAfterOb = Math.max(0, bDur - fullOv);
         fullDayNet75Minutes += Math.round(fullAfterOb * 0.75);
+
+        if (excludedSet && excludedSet.has(String(b.id))) {
+          excludedBlocksMatched++;
+          return;
+        }
 
         if (!applyTodayCutoff) {
           const b75 = Math.round(fullAfterOb * 0.75);
@@ -24595,9 +24603,10 @@ textarea:focus {
 
       const netMinutes = Math.max(0, rawMinutes - obligationOverlapMinutes);
       const net85Minutes = Math.round(netMinutes * 0.85);
-      const todayRemainingRatio = (applyTodayCutoff && fullDayNet75Minutes > 0)
+      const hasPartialFilter = applyTodayCutoff || excludedBlocksMatched > 0;
+      const todayRemainingRatio = (hasPartialFilter && fullDayNet75Minutes > 0)
         ? Math.max(0, Math.min(1, net75Minutes / fullDayNet75Minutes))
-        : 1;
+        : (excludedBlocksMatched > 0 && blocks.length > 0 && excludedBlocksMatched >= blocks.length ? 0 : 1);
 
       return {
         ymd: ymdStr,
@@ -24614,6 +24623,8 @@ textarea:focus {
         currentBlockName,
         currentBlockRemainNet75,
         upcomingBlocksCount,
+        excludedBlocksCount: excludedBlocksMatched,
+        totalBlocksCount: blocks.length,
         activeObligations: getActiveTbObligationsForDate(ymdStr)
       };
     }
@@ -24625,6 +24636,9 @@ textarea:focus {
       const applyTodayCutoff = !!(opts && opts.applyTodayCutoff);
       const todayBlockMode = (opts && opts.todayBlockMode === 'remaining_current') ? 'remaining_current' : 'next_block';
       const offSet = new Set(Array.isArray(excludedDayOffsets) ? excludedDayOffsets.map(Number) : []);
+      const offBlocksByDay = (opts && opts.excludedBlocksByDayIdx && typeof opts.excludedBlocksByDayIdx === 'object')
+        ? opts.excludedBlocksByDayIdx
+        : {};
       let rawWeekMin = 0;
       let obWeekMin = 0;
       let netWeekMin = 0;
@@ -24637,12 +24651,25 @@ textarea:focus {
       for (let d = startDay; diffDays(d, satYMD) >= 0; d = addDays(d, 1)) {
         const dayIdx = diffDays(weekSundayYMD, d);
         const isPastDay = applyTodayCutoff && d < sysToday;
+        const isFullOff = offSet.has(dayIdx);
+        const dayExcludedIds = (!isFullOff && Array.isArray(offBlocksByDay[dayIdx])) ? offBlocksByDay[dayIdx] : [];
+        const dayOpts = (applyTodayCutoff || dayExcludedIds.length > 0)
+          ? { applyTodayCutoff, todayBlockMode, excludedBlockIds: dayExcludedIds }
+          : null;
         const info = isPastDay
-          ? { ymd: d, rawMinutes: 0, obligationOverlapMinutes: 0, netMinutes: 0, buffer25Minutes: 0, net75Minutes: 0, net85Minutes: 0, fullDayNet75Minutes: 0, applyTodayCutoff: true, todayBlockMode, todayRemainingRatio: 0, currentBlockName: null, currentBlockRemainNet75: 0, upcomingBlocksCount: 0, activeObligations: [] }
-          : tbGetDayAvailabilityBreakdown(d, applyTodayCutoff ? { applyTodayCutoff: true, todayBlockMode } : null);
+          ? { ymd: d, rawMinutes: 0, obligationOverlapMinutes: 0, netMinutes: 0, buffer25Minutes: 0, net75Minutes: 0, net85Minutes: 0, fullDayNet75Minutes: 0, applyTodayCutoff: true, todayBlockMode, todayRemainingRatio: 0, currentBlockName: null, currentBlockRemainNet75: 0, upcomingBlocksCount: 0, excludedBlocksCount: 0, totalBlocksCount: 0, activeObligations: [] }
+          : tbGetDayAvailabilityBreakdown(d, dayOpts);
         if (d === sysToday) todayInfo = info;
-        const isOff = offSet.has(dayIdx);
-        const enriched = Object.assign({}, info, { dayIdx, isOff, isPastDay });
+        const isPartialOff = !isFullOff && dayExcludedIds.length > 0 && info.excludedBlocksCount > 0;
+        const isAllBlocksOff = isPartialOff && info.totalBlocksCount > 0 && info.excludedBlocksCount >= info.totalBlocksCount;
+        const isOff = isFullOff || isAllBlocksOff;
+        const enriched = Object.assign({}, info, {
+          dayIdx,
+          isOff,
+          isPartialOff: isPartialOff && !isAllBlocksOff,
+          offBlockIds: dayExcludedIds,
+          isPastDay
+        });
         allDayBreakdowns.push(enriched);
         if (!isOff && !isPastDay) {
           rawWeekMin += info.rawMinutes;
@@ -24650,7 +24677,7 @@ textarea:focus {
           netWeekMin += info.netMinutes;
           buffer25WeekMin += info.buffer25Minutes;
           netWeek75Min += info.net75Minutes;
-          effectiveManualDaysWeight += (d === sysToday && applyTodayCutoff) ? info.todayRemainingRatio : 1;
+          effectiveManualDaysWeight += ((d === sysToday && applyTodayCutoff) || isPartialOff) ? info.todayRemainingRatio : 1;
           dayBreakdowns.push(enriched);
         }
       }
@@ -24663,6 +24690,7 @@ textarea:focus {
         todayInfo,
         totalRangeDaysCount: allDayBreakdowns.length,
         offDaysInWindowCount: allDayBreakdowns.filter(x => x.isOff).length,
+        partialOffDaysInWindowCount: allDayBreakdowns.filter(x => x.isPartialOff).length,
         rawWeekMinutes: rawWeekMin,
         obligationOverlapMinutes: obWeekMin,
         netWeekMinutes: netWeekMin,
@@ -25448,6 +25476,10 @@ textarea:focus {
       if (!Number.isFinite(Number(cfg.advisorReservePct))) cfg.advisorReservePct = 0;  // يوم الاحتياط (%)
       if (!cfg.advisorCategoryMeta || typeof cfg.advisorCategoryMeta !== 'object') cfg.advisorCategoryMeta = {};
       if (!cfg.advisorOffDaysByWeek || typeof cfg.advisorOffDaysByWeek !== 'object') cfg.advisorOffDaysByWeek = {};
+      if (!cfg.advisorOffBlocksByWeek || typeof cfg.advisorOffBlocksByWeek !== 'object') cfg.advisorOffBlocksByWeek = {};
+      if (!cfg.advisorOffCustomizedWeeks || typeof cfg.advisorOffCustomizedWeeks !== 'object') cfg.advisorOffCustomizedWeeks = {};
+      if (!Array.isArray(cfg.advisorDefaultOffDays)) cfg.advisorDefaultOffDays = [];
+      if (!cfg.advisorDefaultOffBlocks || typeof cfg.advisorDefaultOffBlocks !== 'object') cfg.advisorDefaultOffBlocks = {};
       if (!cfg.advisorPlanStartByWeek || typeof cfg.advisorPlanStartByWeek !== 'object') cfg.advisorPlanStartByWeek = {};
       return cfg;
     }
@@ -25996,41 +26028,385 @@ textarea:focus {
       return Math.max(0, catAllocatedMin - offPlanMin);
     }
 
+    function hasAdvisorDefaultOffPattern() {
+      const cfg = ensurePlanningAnalyticsConfig();
+      const hasDefDays = Array.isArray(cfg.advisorDefaultOffDays) && cfg.advisorDefaultOffDays.length > 0;
+      const hasDefBlocks = cfg.advisorDefaultOffBlocks && Object.keys(cfg.advisorDefaultOffBlocks).some(k => Array.isArray(cfg.advisorDefaultOffBlocks[k]) && cfg.advisorDefaultOffBlocks[k].length > 0);
+      return hasDefDays || hasDefBlocks;
+    }
+
+    function isWeekCustomizedForOff(weekSundayYMD) {
+      const cfg = ensurePlanningAnalyticsConfig();
+      return !!(
+        (cfg.advisorOffCustomizedWeeks && cfg.advisorOffCustomizedWeeks[weekSundayYMD]) ||
+        (cfg.advisorOffDaysByWeek && Object.prototype.hasOwnProperty.call(cfg.advisorOffDaysByWeek, weekSundayYMD)) ||
+        (cfg.advisorOffBlocksByWeek && Object.prototype.hasOwnProperty.call(cfg.advisorOffBlocksByWeek, weekSundayYMD))
+      );
+    }
+
+    function materializeWeekOffFromDefaultIfNeeded(weekSundayYMD) {
+      const cfg = ensurePlanningAnalyticsConfig();
+      if (isWeekCustomizedForOff(weekSundayYMD)) return;
+      cfg.advisorOffCustomizedWeeks[weekSundayYMD] = true;
+      if (Array.isArray(cfg.advisorDefaultOffDays) && cfg.advisorDefaultOffDays.length > 0) {
+        cfg.advisorOffDaysByWeek[weekSundayYMD] = [...cfg.advisorDefaultOffDays];
+      }
+      if (cfg.advisorDefaultOffBlocks && Object.keys(cfg.advisorDefaultOffBlocks).length > 0) {
+        const cloned = {};
+        Object.keys(cfg.advisorDefaultOffBlocks).forEach(k => {
+          const arr = cfg.advisorDefaultOffBlocks[k];
+          if (Array.isArray(arr) && arr.length > 0) cloned[k] = [...arr];
+        });
+        if (Object.keys(cloned).length > 0) cfg.advisorOffBlocksByWeek[weekSundayYMD] = cloned;
+      }
+    }
+
     function getAdvisorOffDaysForWeek(weekSundayYMD) {
       const cfg = ensurePlanningAnalyticsConfig();
-      const list = cfg.advisorOffDaysByWeek && Array.isArray(cfg.advisorOffDaysByWeek[weekSundayYMD])
-        ? cfg.advisorOffDaysByWeek[weekSundayYMD]
-        : [];
-      return [...new Set(list.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
+      const customized = isWeekCustomizedForOff(weekSundayYMD);
+      const raw = customized
+        ? (cfg.advisorOffDaysByWeek && Array.isArray(cfg.advisorOffDaysByWeek[weekSundayYMD]) ? cfg.advisorOffDaysByWeek[weekSundayYMD] : [])
+        : (Array.isArray(cfg.advisorDefaultOffDays) ? cfg.advisorDefaultOffDays : []);
+      return [...new Set(raw.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
+    }
+
+    function getAdvisorOffBlocksForWeek(weekSundayYMD) {
+      const cfg = ensurePlanningAnalyticsConfig();
+      const customized = isWeekCustomizedForOff(weekSundayYMD);
+      const src = customized
+        ? (cfg.advisorOffBlocksByWeek && cfg.advisorOffBlocksByWeek[weekSundayYMD])
+        : cfg.advisorDefaultOffBlocks;
+      const out = {};
+      if (src && typeof src === 'object') {
+        Object.keys(src).forEach(k => {
+          const dIdx = Number(k);
+          if (!Number.isInteger(dIdx) || dIdx < 0 || dIdx > 6) return;
+          const arr = Array.isArray(src[k]) ? [...new Set(src[k].map(String).filter(Boolean))] : [];
+          if (arr.length > 0) out[dIdx] = arr;
+        });
+      }
+      return out;
+    }
+
+    function refreshAllAdvisorOffViews() {
+      if (typeof renderWeeklyPlanAdvisorModalBody === 'function') renderWeeklyPlanAdvisorModalBody();
+      if (typeof renderAdvisorStudioPage === 'function') renderAdvisorStudioPage();
+      if (typeof renderStudyTasksView === 'function') renderStudyTasksView();
     }
 
     function toggleAdvisorOffDayForWeek(weekSundayYMD, dayIdx) {
       const cfg = ensurePlanningAnalyticsConfig();
       const idx = Number(dayIdx);
       if (!Number.isInteger(idx) || idx < 0 || idx > 6) return;
-      const cur = getAdvisorOffDaysForWeek(weekSundayYMD);
-      const pos = cur.indexOf(idx);
-      if (pos >= 0) cur.splice(pos, 1);
-      else cur.push(idx);
-      cur.sort((a, b) => a - b);
-      if (cur.length === 0) delete cfg.advisorOffDaysByWeek[weekSundayYMD];
-      else cfg.advisorOffDaysByWeek[weekSundayYMD] = cur;
+      materializeWeekOffFromDefaultIfNeeded(weekSundayYMD);
+      cfg.advisorOffCustomizedWeeks[weekSundayYMD] = true;
+
+      const curDays = getAdvisorOffDaysForWeek(weekSundayYMD);
+      const curBlocks = getAdvisorOffBlocksForWeek(weekSundayYMD);
+      const hasPartial = Array.isArray(curBlocks[idx]) && curBlocks[idx].length > 0;
+
+      if (hasPartial) {
+        // لو اليوم كان نص Off، الضغطة السريعة ترجّعه يوم عمل كامل
+        delete curBlocks[idx];
+      } else {
+        const pos = curDays.indexOf(idx);
+        if (pos >= 0) curDays.splice(pos, 1);
+        else curDays.push(idx);
+        curDays.sort((a, b) => a - b);
+      }
+
+      if (curDays.length === 0) delete cfg.advisorOffDaysByWeek[weekSundayYMD];
+      else cfg.advisorOffDaysByWeek[weekSundayYMD] = curDays;
+
+      if (Object.keys(curBlocks).length === 0) delete cfg.advisorOffBlocksByWeek[weekSundayYMD];
+      else cfg.advisorOffBlocksByWeek[weekSundayYMD] = curBlocks;
+
       saveState();
-      renderWeeklyPlanAdvisorModalBody();
-      renderAdvisorStudioPage();
-      renderStudyTasksView();
+      refreshAllAdvisorOffViews();
+    }
+
+    function setAdvisorOffBlocksForDay(weekSundayYMD, dayIdx, blockIds) {
+      const cfg = ensurePlanningAnalyticsConfig();
+      const idx = Number(dayIdx);
+      if (!Number.isInteger(idx) || idx < 0 || idx > 6) return;
+      materializeWeekOffFromDefaultIfNeeded(weekSundayYMD);
+      cfg.advisorOffCustomizedWeeks[weekSundayYMD] = true;
+
+      ensureTimeBlockingState();
+      const totalBlocks = (state.timeBlocking.blocks || []).length;
+      const cleanIds = [...new Set((blockIds || []).map(String).filter(Boolean))];
+
+      const curDays = getAdvisorOffDaysForWeek(weekSundayYMD);
+      const curBlocks = getAdvisorOffBlocksForWeek(weekSundayYMD);
+
+      if (totalBlocks > 0 && cleanIds.length >= totalBlocks) {
+        // كل بلوكات اليوم محددة كـ Off -> يتحول ليوم Off كامل
+        if (!curDays.includes(idx)) curDays.push(idx);
+        curDays.sort((a, b) => a - b);
+        delete curBlocks[idx];
+      } else if (cleanIds.length === 0) {
+        const p = curDays.indexOf(idx);
+        if (p >= 0) curDays.splice(p, 1);
+        delete curBlocks[idx];
+      } else {
+        const p = curDays.indexOf(idx);
+        if (p >= 0) curDays.splice(p, 1);
+        curBlocks[idx] = cleanIds;
+      }
+
+      if (curDays.length === 0) delete cfg.advisorOffDaysByWeek[weekSundayYMD];
+      else cfg.advisorOffDaysByWeek[weekSundayYMD] = curDays;
+
+      if (Object.keys(curBlocks).length === 0) delete cfg.advisorOffBlocksByWeek[weekSundayYMD];
+      else cfg.advisorOffBlocksByWeek[weekSundayYMD] = curBlocks;
+
+      saveState();
+      refreshAllAdvisorOffViews();
+    }
+
+    function saveWeekOffPatternAsDefault(weekSundayYMD) {
+      const cfg = ensurePlanningAnalyticsConfig();
+      const curDays = getAdvisorOffDaysForWeek(weekSundayYMD);
+      const curBlocks = getAdvisorOffBlocksForWeek(weekSundayYMD);
+      cfg.advisorDefaultOffDays = [...curDays];
+      const defBlocks = {};
+      Object.keys(curBlocks).forEach(k => {
+        if (Array.isArray(curBlocks[k]) && curBlocks[k].length > 0) defBlocks[k] = [...curBlocks[k]];
+      });
+      cfg.advisorDefaultOffBlocks = defBlocks;
+      saveState();
+      refreshAllAdvisorOffViews();
+      if (curDays.length === 0 && Object.keys(defBlocks).length === 0) {
+        showAppToast('✅ تم مسح النمط الافتراضي لأيام الراحة.');
+      } else {
+        showAppToast('⭐ تم اعتماد نمط أيام وبلوكات الـ Off كافتراضي لكل أسبوع جديد تلقائياً!');
+      }
+    }
+
+    function clearAdvisorDefaultOffPattern() {
+      const cfg = ensurePlanningAnalyticsConfig();
+      cfg.advisorDefaultOffDays = [];
+      cfg.advisorDefaultOffBlocks = {};
+      saveState();
+      refreshAllAdvisorOffViews();
+      showAppToast('✅ تم مسح النمط الافتراضي لأيام الراحة.');
     }
 
     function clearAdvisorOffDaysForWeek(weekSundayYMD) {
       const cfg = ensurePlanningAnalyticsConfig();
-      if (cfg.advisorOffDaysByWeek && cfg.advisorOffDaysByWeek[weekSundayYMD]) {
-        delete cfg.advisorOffDaysByWeek[weekSundayYMD];
-        saveState();
-        renderWeeklyPlanAdvisorModalBody();
-        renderAdvisorStudioPage();
-        renderStudyTasksView();
-        showAppToast('✅ تم إلغاء أيام الراحة (Off) وإرجاع جميع أيام الأسبوع لخطة المذاكرة.');
+      cfg.advisorOffCustomizedWeeks[weekSundayYMD] = true;
+      delete cfg.advisorOffDaysByWeek[weekSundayYMD];
+      delete cfg.advisorOffBlocksByWeek[weekSundayYMD];
+      saveState();
+      refreshAllAdvisorOffViews();
+      showAppToast('✅ تم إلغاء أيام وبلوكات الراحة (Off) لهذا الأسبوع وإرجاع كل الأيام للخطة.');
+    }
+
+    // ==================== ضغطة مطوّلة + نافذة اختيار بلوكات الـ Off (نص يوم Off) ====================
+    let _advOffLongPressTimer = null;
+    let _advOffLongPressFired = false;
+    let _advOffPointerStartX = 0;
+    let _advOffPointerStartY = 0;
+    let _advOffModalCtx = null;
+
+    window.advOffDayPointerDown = function(ev, weekSun, dayIdx) {
+      if (_advOffLongPressTimer) clearTimeout(_advOffLongPressTimer);
+      _advOffLongPressFired = false;
+      _advOffPointerStartX = ev && typeof ev.clientX === 'number' ? ev.clientX : 0;
+      _advOffPointerStartY = ev && typeof ev.clientY === 'number' ? ev.clientY : 0;
+      _advOffLongPressTimer = setTimeout(() => {
+        _advOffLongPressTimer = null;
+        _advOffLongPressFired = true;
+        try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(22); } catch (e) {}
+        openAdvisorOffBlocksModal(weekSun, dayIdx);
+      }, 420);
+    };
+
+    window.advOffDayPointerMove = function(ev) {
+      if (!_advOffLongPressTimer || !ev) return;
+      const dx = Math.abs((ev.clientX || 0) - _advOffPointerStartX);
+      const dy = Math.abs((ev.clientY || 0) - _advOffPointerStartY);
+      if (dx > 12 || dy > 12) {
+        clearTimeout(_advOffLongPressTimer);
+        _advOffLongPressTimer = null;
       }
+    };
+
+    window.advOffDayPointerUp = function() {
+      if (_advOffLongPressTimer) {
+        clearTimeout(_advOffLongPressTimer);
+        _advOffLongPressTimer = null;
+      }
+    };
+
+    window.advOffDayClick = function(ev, weekSun, dayIdx) {
+      if (_advOffLongPressFired) {
+        _advOffLongPressFired = false;
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      toggleAdvisorOffDayForWeek(weekSun, dayIdx);
+    };
+
+    window.advOffDayContextMenu = function(ev, weekSun, dayIdx) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      advOffDayPointerUp();
+      openAdvisorOffBlocksModal(weekSun, dayIdx);
+      return false;
+    };
+
+    function ensureAdvisorOffBlocksModalEl() {
+      let el = document.getElementById('advisorOffBlocksModal');
+      if (el) return el;
+      el = document.createElement('div');
+      el.id = 'advisorOffBlocksModal';
+      el.className = 'hb-modal-overlay';
+      el.style.cssText = 'display:none; position:fixed; inset:0; z-index:9920; background:rgba(6,9,20,0.68); backdrop-filter:blur(7px); align-items:center; justify-content:center; padding:16px;';
+      el.addEventListener('click', (e) => {
+        if (e.target === el) closeAdvisorOffBlocksModal();
+      });
+      el.innerHTML = `<div id="advisorOffBlocksModalCard" class="card" style="width:100%; max-width:460px; max-height:86vh; overflow-y:auto; padding:18px; border-radius:20px; box-shadow:0 18px 48px rgba(0,0,0,0.35);"></div>`;
+      document.body.appendChild(el);
+      return el;
+    }
+
+    window.openAdvisorOffBlocksModal = function(weekSun, dayIdx) {
+      ensureTimeBlockingState();
+      if (typeof tbSortBlocksChronologically === 'function') tbSortBlocksChronologically();
+      const blocks = state.timeBlocking.blocks || [];
+      if (!blocks.length) {
+        showAppToast('⚠️ أضف بلوكات وقت في تبويب Time Blocking أولاً لتتمكن من تحديد بلوكات الـ Off.');
+        return;
+      }
+      const dIdx = Number(dayIdx);
+      const curDays = getAdvisorOffDaysForWeek(weekSun);
+      const curBlocksMap = getAdvisorOffBlocksForWeek(weekSun);
+      const isFullOff = curDays.includes(dIdx);
+      const selectedOffIds = isFullOff
+        ? blocks.map(b => String(b.id))
+        : (Array.isArray(curBlocksMap[dIdx]) ? [...curBlocksMap[dIdx]] : []);
+
+      _advOffModalCtx = {
+        weekSun,
+        dayIdx: dIdx,
+        selectedOffSet: new Set(selectedOffIds)
+      };
+      const modal = ensureAdvisorOffBlocksModalEl();
+      renderAdvisorOffBlocksModalBody();
+      modal.style.display = 'flex';
+    };
+
+    window.closeAdvisorOffBlocksModal = function() {
+      const el = document.getElementById('advisorOffBlocksModal');
+      if (el) el.style.display = 'none';
+      _advOffModalCtx = null;
+    };
+
+    window.toggleAdvOffModalBlock = function(blockId) {
+      if (!_advOffModalCtx) return;
+      const key = String(blockId);
+      if (_advOffModalCtx.selectedOffSet.has(key)) _advOffModalCtx.selectedOffSet.delete(key);
+      else _advOffModalCtx.selectedOffSet.add(key);
+      renderAdvisorOffBlocksModalBody();
+    };
+
+    window.advOffModalSelectAll = function(makeOff) {
+      if (!_advOffModalCtx) return;
+      const blocks = (state.timeBlocking && state.timeBlocking.blocks) ? state.timeBlocking.blocks : [];
+      if (makeOff) _advOffModalCtx.selectedOffSet = new Set(blocks.map(b => String(b.id)));
+      else _advOffModalCtx.selectedOffSet = new Set();
+      renderAdvisorOffBlocksModalBody();
+    };
+
+    window.saveAdvisorOffBlocksModal = function(alsoSetDefault) {
+      if (!_advOffModalCtx) return;
+      const { weekSun, dayIdx, selectedOffSet } = _advOffModalCtx;
+      setAdvisorOffBlocksForDay(weekSun, dayIdx, Array.from(selectedOffSet));
+      if (alsoSetDefault) {
+        saveWeekOffPatternAsDefault(weekSun);
+      } else {
+        const dayNamesAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const count = selectedOffSet.size;
+        const total = (state.timeBlocking && state.timeBlocking.blocks) ? state.timeBlocking.blocks.length : 0;
+        if (count === 0) showAppToast(`✅ تم جعل يوم ${dayNamesAr[dayIdx]} يوم عمل كامل.`);
+        else if (total > 0 && count >= total) showAppToast(`🏖️ تم جعل يوم ${dayNamesAr[dayIdx]} يوم راحة (Off) كامل.`);
+        else showAppToast(`◐ تم تحديد ${count} من ${total} بلوكات كراحة (Off) ليوم ${dayNamesAr[dayIdx]}.`);
+      }
+      closeAdvisorOffBlocksModal();
+    };
+
+    function renderAdvisorOffBlocksModalBody() {
+      const card = document.getElementById('advisorOffBlocksModalCard');
+      if (!card || !_advOffModalCtx) return;
+      const { weekSun, dayIdx, selectedOffSet } = _advOffModalCtx;
+      const dayNamesAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const themeIcons = { fajr: '🌅', dhuhr: '☀️', asr: '🌿', maghrib: '🌇', isha: '🌌', rose: '🌸' };
+      const blocks = (state.timeBlocking && state.timeBlocking.blocks) ? state.timeBlocking.blocks : [];
+      const targetYmd = addDays(weekSun, dayIdx);
+
+      let activeNet75 = 0;
+      let offNet75 = 0;
+
+      const rowsHtml = blocks.map(b => {
+        const isOff = selectedOffSet.has(String(b.id));
+        const bDur = tbCalcBlockDurationMin(b.startTime, b.endTime);
+        const ov = Math.min(bDur, tbGetBlockObligationOverlapInfo(targetYmd, b).overlapMinutes);
+        const net75 = Math.round(Math.max(0, bDur - ov) * 0.75);
+        if (isOff) offNet75 += net75;
+        else activeNet75 += net75;
+
+        const rangeTxt = (typeof tbFormatTime12Ar === 'function')
+          ? `${tbFormatTime12Ar(b.startTime)} – ${tbFormatTime12Ar(b.endTime)}`
+          : `${b.startTime} – ${b.endTime}`;
+        const icon = themeIcons[b.theme] || '⏱️';
+
+        return `
+          <button type="button" onclick="toggleAdvOffModalBlock('${hbEsc(b.id)}')"
+            style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:13px; cursor:pointer; font-family:inherit; text-align:start; transition:all 0.15s ease; border:1.5px solid ${isOff ? '#f59e0b' : 'var(--border)'}; background:${isOff ? 'rgba(245,158,11,0.13)' : 'var(--surface-2)'};">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <span style="font-size:1.15rem; flex-shrink:0;">${icon}</span>
+              <div style="min-width:0;">
+                <div style="font-size:0.86rem; font-weight:900; color:var(--text); ${isOff ? 'text-decoration:line-through; opacity:0.82;' : ''}">${hbEsc(b.name || 'بلوك')}</div>
+                <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">${rangeTxt} • صافي ${fmtMinutesAr(net75)}</div>
+              </div>
+            </div>
+            <span style="flex-shrink:0; font-size:0.73rem; font-weight:900; padding:3px 9px; border-radius:999px; background:${isOff ? 'rgba(245,158,11,0.22)' : 'rgba(16,185,129,0.14)'}; color:${isOff ? 'var(--amber-ink)' : 'var(--green-ink)'}; border:1px solid ${isOff ? 'rgba(245,158,11,0.45)' : 'rgba(16,185,129,0.35)'};">
+              ${isOff ? '☕ Off' : '✅ عمل'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const hasDef = hasAdvisorDefaultOffPattern();
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0; font-size:1.02rem; font-weight:900;">◐ بلوكات الراحة (Off) — يوم ${dayNamesAr[dayIdx]}</h3>
+            <div class="hint" style="font-size:0.76rem; margin-top:2px;">اضغط على البلوكات التي تريد استبعادها من حساب المستشار في هذا اليوم (${targetYmd}).</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;" onclick="closeAdvisorOffBlocksModal()">✕</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:8px 11px; margin-bottom:10px; font-size:0.76rem; font-weight:800;">
+          <span style="color:var(--green-ink);">✅ متاح للمذاكرة: <strong>${fmtMinutesAr(activeNet75)}</strong></span>
+          <span style="color:var(--amber-ink);">☕ مستبعد (Off): <strong>${fmtMinutesAr(offNet75)}</strong></span>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem; flex:1;" onclick="advOffModalSelectAll(true)">🏖️ تحديد اليوم كامل Off</button>
+          <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem; flex:1;" onclick="advOffModalSelectAll(false)">✅ إرجاع كل البلوكات للعمل</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:14px;">
+          ${rowsHtml}
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <button type="button" class="btn btn-primary" style="width:100%; font-weight:900;" onclick="saveAdvisorOffBlocksModal(false)">✅ حفظ لهذا الأسبوع فقط</button>
+          <button type="button" class="btn btn-outline" style="width:100%; font-weight:800; border-color:rgba(245,158,11,0.55); color:var(--amber-ink);" onclick="saveAdvisorOffBlocksModal(true)">⭐ حفظ + اعتماد نمط الأسبوع كافتراضي دائماً</button>
+          ${hasDef ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%; font-size:0.73rem; color:var(--muted);" onclick="clearAdvisorDefaultOffPattern(); closeAdvisorOffBlocksModal();">🗑️ مسح النمط الافتراضي المحفوظ</button>` : ''}
+        </div>
+      `;
     }
 
     function setAdvisorTodayBlockMode(mode) {
@@ -26046,6 +26422,7 @@ textarea:focus {
       const cfg = ensurePlanningAnalyticsConfig();
       const quotas = ensureWeeklyFixedQuotas();
       const offDays = getAdvisorOffDaysForWeek(weekSundayYMD);
+      const offBlocksMap = getAdvisorOffBlocksForWeek(weekSundayYMD);
       const sysToday = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(sysToday);
       const isCurrentWeek = (weekSundayYMD === curSun);
@@ -26053,7 +26430,8 @@ textarea:focus {
 
       const tbWeek = tbGetWeekAvailabilityBreakdown(weekSundayYMD, fromDateYMD, offDays, {
         applyTodayCutoff: isCurrentWeek,
-        todayBlockMode
+        todayBlockMode,
+        excludedBlocksByDayIdx: offBlocksMap
       });
 
       const isManual = cfg.advisorHoursSource === 'manual';
@@ -26095,6 +26473,9 @@ textarea:focus {
         reserveMin,
         plannableForTasksMin,
         offDays,
+        offBlocksMap,
+        hasDefaultOffPattern: hasAdvisorDefaultOffPattern(),
+        isUsingDefaultOffPattern: !isWeekCustomizedForOff(weekSundayYMD) && hasAdvisorDefaultOffPattern(),
         tbWeek,
         todayBlockMode,
         isManual,
@@ -26413,22 +26794,31 @@ textarea:focus {
       // 0. تنويه صغير وبسيط لأيام الراحة (Off) المحددة في هذا الأسبوع مع إمكانية الإلغاء أو التعديل السريع
       if (offNoticeBox) {
         const offDaysArr = budget.offDays || [];
+        const offBlocksMap = budget.offBlocksMap || {};
+        const partialDayIdxs = Object.keys(offBlocksMap).map(Number).filter(d => !offDaysArr.includes(d) && Array.isArray(offBlocksMap[d]) && offBlocksMap[d].length > 0).sort((a, b) => a - b);
         const dayNamesArShort = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-        if (offDaysArr.length > 0) {
-          const chipsHtml = offDaysArr.map(dIdx => `
-            <span style="display:inline-flex; align-items:center; gap:5px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:2px 9px; font-size:0.75rem; font-weight:800; color:var(--text);">
-              <span>${dayNamesArShort[dIdx]}</span>
+        const totalOffEntries = offDaysArr.length + partialDayIdxs.length;
+        if (totalOffEntries > 0) {
+          const fullChips = offDaysArr.map(dIdx => `
+            <span style="display:inline-flex; align-items:center; gap:5px; background:var(--surface); border:1px solid rgba(245,158,11,0.45); border-radius:999px; padding:2px 9px; font-size:0.75rem; font-weight:800; color:var(--text);">
+              <span>🏖️ ${dayNamesArShort[dIdx]}</span>
               <button type="button" onclick="toggleAdvisorOffDayForWeek('${targetSun}', ${dIdx})" title="إلغاء الـ Off ليوم ${dayNamesArShort[dIdx]} وإرجاعه للخطة" style="border:none; background:none; color:var(--muted); cursor:pointer; font-size:0.78rem; padding:0 2px; line-height:1;">✕</button>
+            </span>
+          `).join('');
+          const partialChips = partialDayIdxs.map(dIdx => `
+            <span style="display:inline-flex; align-items:center; gap:5px; background:linear-gradient(135deg, rgba(245,158,11,0.14), rgba(16,185,129,0.08)); border:1px dashed #f59e0b; border-radius:999px; padding:2px 9px; font-size:0.75rem; font-weight:800; color:var(--amber-ink);">
+              <button type="button" onclick="openAdvisorOffBlocksModal('${targetSun}', ${dIdx})" title="تعديل بلوكات الـ Off ليوم ${dayNamesArShort[dIdx]}" style="border:none; background:none; color:inherit; font-weight:800; font-family:inherit; cursor:pointer; padding:0;">◐ ${dayNamesArShort[dIdx]} (${offBlocksMap[dIdx].length} بلوك Off)</button>
+              <button type="button" onclick="toggleAdvisorOffDayForWeek('${targetSun}', ${dIdx})" title="إلغاء الـ Off الجزئي ليوم ${dayNamesArShort[dIdx]}" style="border:none; background:none; color:var(--muted); cursor:pointer; font-size:0.78rem; padding:0 2px; line-height:1;">✕</button>
             </span>
           `).join('');
           offNoticeBox.innerHTML = `
             <div style="background:var(--surface-2); border:1px dashed var(--border); border-radius:12px; padding:8px 12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.78rem; color:var(--muted);">
-                <span>🏖️ أيام راحة (Off) هذا الأسبوع:</span>
-                ${chipsHtml}
+                <span>🏖️ راحة (Off) هذا الأسبوع:</span>
+                ${fullChips}${partialChips}
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                ${offDaysArr.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="clearAdvisorOffDaysForWeek('${targetSun}')">↺ إلغاء الكل</button>` : ''}
+                ${totalOffEntries > 1 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="clearAdvisorOffDaysForWeek('${targetSun}')">↺ إلغاء الكل</button>` : ''}
                 <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="switchTasksInnerSubPage('advisor')">🧭 تعديل في المستشار</button>
               </div>
             </div>
@@ -26462,6 +26852,7 @@ textarea:focus {
         const obDeductMin = Math.round(Number(budget.tbWeek && (budget.tbWeek.totalObligationsDeductedMinutes || budget.tbWeek.totalObligationsOverlapMinutes || budget.tbWeek.obligationsDeductedMin)) || 0);
         const dayNamesShort = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
         const offDaysList = budget.offDays || [];
+        const offBlocksMapCtrl = budget.offBlocksMap || {};
 
         const controlsBarHtml = `
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px dashed var(--border);">
@@ -26472,12 +26863,31 @@ textarea:focus {
                 <button type="button" class="btn btn-sm ${planStartForThermo === addDays(sysTodayForCtrl, 1) ? 'btn-primary' : 'btn-outline'}" style="padding:2px 9px; font-size:0.72rem;" onclick="setAdvisorPlanStartDayOffset('tomorrow', '${targetSun}')">من يوم بكرا</button>
               </div>
             ` : `<span style="font-size:0.74rem; font-weight:800; color:var(--muted);">📅 حساب الأسبوع القادم كاملاً (من الأحد)</span>`}
-            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <span style="font-size:0.73rem; font-weight:800; color:var(--muted);">🏖️ يوم Off:</span>
-              ${dayNamesShort.map((dn, idx) => {
-                const isOff = offDaysList.includes(idx);
-                return `<button type="button" onclick="toggleAdvisorOffDayForWeek('${targetSun}', ${idx})" style="border:1px solid ${isOff ? '#f59e0b' : 'var(--border)'}; background:${isOff ? 'rgba(245,158,11,0.18)' : 'var(--surface)'}; color:${isOff ? 'var(--amber-ink)' : 'var(--muted)'}; border-radius:999px; padding:2px 7px; font-size:0.7rem; font-weight:800; cursor:pointer;">${dn}</button>`;
-              }).join('')}
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                <span style="font-size:0.73rem; font-weight:800; color:var(--muted);">🏖️ Off:</span>
+                ${dayNamesShort.map((dn, idx) => {
+                  const isOff = offDaysList.includes(idx);
+                  const partialCnt = (!isOff && Array.isArray(offBlocksMapCtrl[idx])) ? offBlocksMapCtrl[idx].length : 0;
+                  const isPartial = partialCnt > 0;
+                  const bdr = isOff ? '1.2px solid #f59e0b' : (isPartial ? '1.2px dashed #f59e0b' : '1px solid var(--border)');
+                  const bg = isOff ? 'rgba(245,158,11,0.20)' : (isPartial ? 'linear-gradient(90deg, rgba(245,158,11,0.20) 50%, var(--surface) 50%)' : 'var(--surface)');
+                  const clr = (isOff || isPartial) ? 'var(--amber-ink)' : 'var(--muted)';
+                  const tip = isPartial
+                    ? `${dn}: نص يوم Off (${partialCnt} بلوك مستبعد) — ضغطة مطوّلة لتعديل البلوكات`
+                    : `ضغطة سريعة = يوم Off كامل • ضغطة مطوّلة = اختيار بلوكات محددة (نص يوم Off)`;
+                  return `<button type="button"
+                    onpointerdown="advOffDayPointerDown(event, '${targetSun}', ${idx})"
+                    onpointermove="advOffDayPointerMove(event)"
+                    onpointerup="advOffDayPointerUp()"
+                    onpointercancel="advOffDayPointerUp()"
+                    onclick="advOffDayClick(event, '${targetSun}', ${idx})"
+                    oncontextmenu="return advOffDayContextMenu(event, '${targetSun}', ${idx})"
+                    title="${tip}"
+                    style="user-select:none; -webkit-user-select:none; border:${bdr}; background:${bg}; color:${clr}; border-radius:999px; padding:2px 7px; font-size:0.7rem; font-weight:800; cursor:pointer;">${isPartial ? dn + ' ◐' : dn}</button>`;
+                }).join('')}
+              </div>
+              <div style="font-size:0.66rem; color:var(--muted); opacity:0.82;">💡 ضغطة مطوّلة على أي يوم لاختيار بلوكات محددة (نص يوم Off)</div>
             </div>
           </div>
         `;
@@ -27544,18 +27954,40 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }).join('');
 
       const offDaysInWeek = budget.offDays || [];
+      const offBlocksInWeek = budget.offBlocksMap || {};
+      const hasAnyOffInWeek = offDaysInWeek.length > 0 || Object.keys(offBlocksInWeek).length > 0;
       const activeDaysPickerHtml = (budget.tbWeek.allDayBreakdowns || []).map(dInfo => {
         const dIdx = dInfo.dayIdx;
         const isOff = dInfo.isOff;
+        const isPartial = !isOff && !!dInfo.isPartialOff;
+        const partialRatio = (typeof dInfo.todayRemainingRatio === 'number') ? dInfo.todayRemainingRatio : 1;
         const dayHrsTxt = cfg.advisorHoursSource === 'manual'
-          ? fmtMinutesAr(Math.round((Number(cfg.advisorManualDailyHours) || 6) * 60 * (cfg.advisorBuffer15 !== false ? 0.85 : 1)))
+          ? fmtMinutesAr(Math.round((Number(cfg.advisorManualDailyHours) || 6) * 60 * partialRatio))
           : fmtMinutesAr(dInfo.net75Minutes);
+        const bdr = isOff ? '1.5px solid var(--border)' : (isPartial ? '1.5px dashed #f59e0b' : '1.5px solid var(--green)');
+        const bg = isOff
+          ? 'var(--surface)'
+          : (isPartial ? 'linear-gradient(135deg, rgba(245,158,11,0.16) 0%, rgba(16,185,129,0.10) 100%)' : 'rgba(16,185,129,0.10)');
+        const clr = isOff ? 'var(--muted)' : (isPartial ? 'var(--amber-ink)' : 'var(--green-ink)');
+        const iconTxt = isOff ? '🏖️ ' : (isPartial ? '◐ ' : '✅ ');
+        const subTxt = isOff
+          ? 'Off'
+          : (isPartial ? `${dayHrsTxt} • نص Off` : dayHrsTxt);
+        const tipTxt = isPartial
+          ? `نص يوم Off (${dInfo.excludedBlocksCount}/${dInfo.totalBlocksCount} بلوك مستبعد) — ضغطة مطوّلة لتعديل البلوكات أو ضغطة سريعة لإلغائه`
+          : (isOff ? 'اضغط لإرجاع هذا اليوم أو اضغط مطوّلاً لاختيار بلوكات محددة' : 'ضغطة سريعة = يوم Off كامل • ضغطة مطوّلة = اختيار بلوكات محددة (نص يوم Off)');
         return `
-          <button type="button" onclick="toggleAdvisorOffDayForWeek('${targetSun}', ${dIdx})"
-            style="display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:6px 10px; border-radius:11px; cursor:pointer; font-family:inherit; transition:all 0.15s ease; border:1.5px solid ${isOff ? 'var(--border)' : 'var(--green)'}; background:${isOff ? 'var(--surface)' : 'rgba(16,185,129,0.10)'}; color:${isOff ? 'var(--muted)' : 'var(--green-ink)'}; opacity:${isOff ? '0.78' : '1'};"
-            title="${isOff ? 'اضغط لإرجاع هذا اليوم لخطة المذاكرة' : 'اضغط لاستبعاد هذا اليوم كإجازة (Off)'}">
-            <span style="font-size:0.77rem; font-weight:900; ${isOff ? 'text-decoration:line-through;' : ''}">${isOff ? '🏖️ ' : '✅ '}${dayNamesAr[dIdx]}</span>
-            <span style="font-size:0.68rem; font-weight:800;">${isOff ? 'Off' : dayHrsTxt}</span>
+          <button type="button"
+            onpointerdown="advOffDayPointerDown(event, '${targetSun}', ${dIdx})"
+            onpointermove="advOffDayPointerMove(event)"
+            onpointerup="advOffDayPointerUp()"
+            onpointercancel="advOffDayPointerUp()"
+            onclick="advOffDayClick(event, '${targetSun}', ${dIdx})"
+            oncontextmenu="return advOffDayContextMenu(event, '${targetSun}', ${dIdx})"
+            style="user-select:none; -webkit-user-select:none; display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:6px 10px; border-radius:11px; cursor:pointer; font-family:inherit; transition:all 0.15s ease; border:${bdr}; background:${bg}; color:${clr}; opacity:${isOff ? '0.78' : '1'};"
+            title="${tipTxt}">
+            <span style="font-size:0.77rem; font-weight:900; ${isOff ? 'text-decoration:line-through;' : ''}">${iconTxt}${dayNamesAr[dIdx]}</span>
+            <span style="font-size:0.68rem; font-weight:800;">${subTxt}</span>
           </button>
         `;
       }).join('');
@@ -27615,12 +28047,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
               <div style="padding-top:8px; border-top:1px dotted var(--border);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                  <span style="font-weight:900; font-size:0.82rem; color:var(--text);">📆 أيام المذاكرة في هذه الخطة (<strong>${budget.tbWeek.daysCount}</strong> من ${budget.tbWeek.totalRangeDaysCount} أيام — اضغط على أي يوم لجعله <strong>Off 🏖️</strong>):</span>
-                  ${offDaysInWeek.length > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.71rem;" onclick="clearAdvisorOffDaysForWeek('${targetSun}')">↺ إرجاع كل الأيام</button>` : ''}
+                  <span style="font-weight:900; font-size:0.82rem; color:var(--text);">📆 أيام المذاكرة في هذه الخطة (<strong>${budget.tbWeek.daysCount}</strong> من ${budget.tbWeek.totalRangeDaysCount} أيام${budget.isUsingDefaultOffPattern ? ' • <span style="color:var(--amber-ink);">⭐ نمط افتراضي</span>' : ''}):</span>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    ${hasAnyOffInWeek ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.71rem; border-color:rgba(245,158,11,0.55); color:var(--amber-ink);" onclick="saveWeekOffPatternAsDefault('${targetSun}')" title="اعتماد أيام وبلوكات الـ Off الحالية كافتراضي لكل أسبوع جديد">⭐ اعتماد كافتراضي</button>` : ''}
+                    ${hasAnyOffInWeek ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.71rem;" onclick="clearAdvisorOffDaysForWeek('${targetSun}')">↺ إرجاع كل الأيام</button>` : ''}
+                  </div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:6px;">
                   ${activeDaysPickerHtml}
                 </div>
+                <div class="hint" style="font-size:0.71rem; margin-top:5px;">💡 <strong>ضغطة سريعة</strong> = يوم Off كامل 🏖️ &nbsp;•&nbsp; <strong>ضغطة مطوّلة</strong> = اختيار بلوكات محددة (نص يوم Off ◐)</div>
                 ${budget.tbWeek.daysCount === 0 ? `<div class="hint" style="color:var(--red-ink); font-size:0.74rem; margin-top:6px; font-weight:800;">⚠️ كل الأيام المتبقية محددة كـ Off حالياً (0 ساعة متاحة) — اضغط على يوم واحد على الأقل لتفعيل التخطيط.</div>` : ''}
               </div>
             </div>
