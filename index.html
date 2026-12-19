@@ -22494,6 +22494,7 @@ textarea:focus {
       hc.completedBattles = {};
       hc.unlockedBadges = {};
       hc.activeBattleId = 'hb_1';
+      hc.updatedAt = Date.now();
       hc.battleStatus = 'active';
       hc.failedBattleId = null;
       hc.linkedCircularHabitId = cSel ? (cSel.value || null) : null;
@@ -22543,6 +22544,7 @@ textarea:focus {
       hc.activeBattleId = battleId;
       hc.battleStatus = 'active';
       if (hc.failedBattleId === battleId) hc.failedBattleId = null;
+      hc.updatedAt = Date.now();
       saveState();
       renderHopeTab();
       const m = computeHopeMetrics();
@@ -22578,6 +22580,8 @@ textarea:focus {
           hc.failedBattleId = null;
           hc.completedBattles = {};
           hc.unlockedBadges = {};
+          hc.resetAt = Math.max(Date.now(), (Number(hc.resetAt) || 0) + 1);
+          hc.updatedAt = hc.resetAt;
           hc.subView = 'main';
           saveState();
           renderHopeTab();
@@ -28378,7 +28382,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   // ---------- المفاتيح التي تتم مزامنتها (الباقي خاص بكل جهاز: واجهة، مؤقتات، تنبيهات...) ----------
   const SHARED_KEYS = [
-    'startDate', 'habits', 'logs', 'istidrakLogs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
+    'syncResetEpoch', 'startDate', 'habits', 'logs', 'istidrakLogs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
     'fastingPenalties', 'specialGrandReward', 'treeAndShield', 'weeklyHabitHp',
     'weeklyHabitHpResetSunday', 'lastHpAuditDate', 'hpWeekHistory', 'emergencyDays',
     'disciplineStage', 'disciplineStageAck', 'monthlyJackpot', 'studyTasks', 'habitsV2',
@@ -28546,19 +28550,34 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const g = function (o, k) { return o ? o[k] : undefined; };
     const M = {};
 
-    // تاريخ البداية (الأقدم عند الاختلاف)
-    if (L.startDate && R.startDate) M.startDate = L.startDate <= R.startDate ? L.startDate : R.startDate;
-    else M.startDate = L.startDate || R.startDate || null;
+    // [v46] حاجز حقبة التصفير والبداية الجديدة (Reset Epoch Barrier):
+    // إذا نفّذ أحد الجهازين «بداية جديدة» أو «بداية استثنائية» أحدث من الجهاز الآخر، تُعتمد نسخته بالكامل دون خلطها ببيانات ما قبل البداية الجديدة!
+    const lEpoch = Number(L.syncResetEpoch) || 0;
+    const rEpoch = Number(R.syncResetEpoch) || 0;
+    if (rEpoch > lEpoch) return clone(R);
+    if (lEpoch > rEpoch) return clone(L);
+    if (lEpoch === 0 && rEpoch === 0) {
+      const lFsCnt = Number(L.freshStartCount) || 0;
+      const rFsCnt = Number(R.freshStartCount) || 0;
+      if (rFsCnt > lFsCnt) return clone(R);
+      if (lFsCnt > rFsCnt) return clone(L);
+      if (!!R.exceptionalStartDone && !L.exceptionalStartDone) return clone(R);
+      if (!!L.exceptionalStartDone && !R.exceptionalStartDone) return clone(L);
+    }
+    M.syncResetEpoch = Math.max(lEpoch, rEpoch);
 
-    // المتتبع الدائري: العادات هيكلية، والمربعات تشيكات
+    // تاريخ البداية (دمج ثلاثي يحترم التغيير الأحدث بدلاً من فرض التاريخ الأقدم)
+    M.startDate = pick3(L.startDate, R.startDate, g(B, 'startDate'), hb, null, ctx) || null;
+
+    // المتتبع الدائري: العادات هيكلية، والمربعات دمج ثلاثي يحترم الحذف والتعديل الأحدث
     M.habits = mergeList(L.habits, R.habits, g(B, 'habits'), hb, ctx);
     M.logs = {};
     const days = unionSet(Object.keys(L.logs || {}), Object.keys(R.logs || {}));
     days.forEach(function (d) {
-      const cells = mergeMap(g(L.logs, d), g(R.logs, d), B && B.logs ? B.logs[d] : undefined, hb, preferStatus, ctx);
+      const cells = mergeMap(g(L.logs, d), g(R.logs, d), B && B.logs ? B.logs[d] : undefined, hb, null, ctx);
       if (Object.keys(cells).length) M.logs[d] = cells;
     });
-    M.checkinDays = mergeMap(L.checkinDays, R.checkinDays, g(B, 'checkinDays'), hb, preferTrue, ctx);
+    M.checkinDays = mergeMap(L.checkinDays, R.checkinDays, g(B, 'checkinDays'), hb, null, ctx);
 
     // أهداف الأسابيع
     M.weeklyData = mergeKeyed(L.weeklyData, R.weeklyData, g(B, 'weeklyData'), hb, ctx, {
@@ -28761,25 +28780,25 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }
     });
 
-    // عداد الأمل (hopeCounter)
+    // عداد الأمل (hopeCounter) — [v46] يحترم التصفير والزلة وتغيير المعركة الأحدث دون إعادة إحياء رصيد قديم
     (function () {
       const lh = L.hopeCounter, rh = R.hopeCounter, bh = g(B, 'hopeCounter');
       if (!lh && !rh) return;
       if (!lh || !rh) { M.hopeCounter = clone(lh || rh); return; }
-      const lConf = !!(lh && lh.setupConfirmed), rConf = !!(rh && rh.setupConfirmed);
-      if (lConf && !rConf && !(hb && bh && bh.setupConfirmed)) { M.hopeCounter = clone(lh); return; }
-      if (rConf && !lConf && !(hb && bh && bh.setupConfirmed)) { M.hopeCounter = clone(rh); return; }
-      const o = clone(ctx.newer === 'R' ? rh : lh);
-      if (!o.setupConfirmed) { M.hopeCounter = o; return; }
-      o.bankedCleanDays = pick3(lh.bankedCleanDays, rh.bankedCleanDays, bh ? bh.bankedCleanDays : undefined, hb && !!bh, preferMax, ctx);
-      o.bestCleanStreak = Math.max(Number(lh.bestCleanStreak) || 0, Number(rh.bestCleanStreak) || 0);
-      o.slipDates = mergeMap(lh.slipDates, rh.slipDates, bh ? bh.slipDates : undefined, hb && !!bh, null, ctx);
-      o.totalSlips = Math.max(Number(lh.totalSlips) || 0, Number(rh.totalSlips) || 0, Object.keys(o.slipDates || {}).length);
+      const lReset = Number(lh.resetAt) || 0, rReset = Number(rh.resetAt) || 0;
+      if (rReset > lReset) { M.hopeCounter = clone(rh); return; }
+      if (lReset > rReset) { M.hopeCounter = clone(lh); return; }
+      if (hb && bh !== undefined) {
+        const lChanged = !eq(lh, bh), rChanged = !eq(rh, bh);
+        if (lChanged && !rChanged) { M.hopeCounter = clone(lh); return; }
+        if (rChanged && !lChanged) { M.hopeCounter = clone(rh); return; }
+      }
       const lsTs = Number(lh.lastSlipTimestamp) || 0, rsTs = Number(rh.lastSlipTimestamp) || 0;
-      o.lastSlipTimestamp = Math.max(lsTs, rsTs) || null;
-      o.completedBattles = mergeMap(lh.completedBattles, rh.completedBattles, bh ? bh.completedBattles : undefined, hb && !!bh, null, ctx);
-      o.unlockedBadges = mergeMap(lh.unlockedBadges, rh.unlockedBadges, bh ? bh.unlockedBadges : undefined, hb && !!bh, null, ctx);
-      M.hopeCounter = o;
+      if (rsTs > lsTs) { M.hopeCounter = clone(rh); return; }
+      if (lsTs > rsTs) { M.hopeCounter = clone(lh); return; }
+      const lUpd = Number(lh.updatedAt) || 0, rUpd = Number(rh.updatedAt) || 0;
+      if (rUpd !== lUpd) { M.hopeCounter = clone(rUpd > lUpd ? rh : lh); return; }
+      M.hopeCounter = clone(ctx.newer === 'R' ? rh : lh);
     })();
 
     // خزينة المكافآت
@@ -29059,7 +29078,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
     // دمج باقي المفاتيح المشتركة الحديثة حتى لا يضيع أي حقل أثناء المزامنة بالاتجاهين
     M.fulfilledWishes = mergeList(L.fulfilledWishes, R.fulfilledWishes, g(B, 'fulfilledWishes'), hb, ctx);
-    M.disciplineDays = mergeMap(L.disciplineDays, R.disciplineDays, g(B, 'disciplineDays'), hb, preferTrue, ctx);
+    M.disciplineDays = mergeMap(L.disciplineDays, R.disciplineDays, g(B, 'disciplineDays'), hb, null, ctx);
     M.istidrakLogs = (function () {
       const out = {};
       const lIst = isObj(L.istidrakLogs) ? L.istidrakLogs : {};
@@ -29074,26 +29093,15 @@ ${plan.leftoverSurplusMin >= 15 ? `
     M.disciplineChallenges = (function () {
       const lDc = isObj(L.disciplineChallenges) ? L.disciplineChallenges : {};
       const rDc = isObj(R.disciplineChallenges) ? R.disciplineChallenges : {};
-      const mergedCompleted = Object.assign({}, isObj(rDc.completedIds) ? rDc.completedIds : {}, isObj(lDc.completedIds) ? lDc.completedIds : {});
-      let minIdxFromDone = 0;
-      if (typeof DISCIPLINE_CHALLENGES !== 'undefined' && Array.isArray(DISCIPLINE_CHALLENGES)) {
-        DISCIPLINE_CHALLENGES.forEach(function (ch, idx) {
-          if (mergedCompleted[ch.id]) {
-            minIdxFromDone = Math.max(minIdxFromDone, Math.min(idx + 1, DISCIPLINE_CHALLENGES.length - 1));
-          }
-        });
+      const bDc = g(B, 'disciplineChallenges');
+      if (hb && bDc !== undefined) {
+        const lChanged = !eq(lDc, bDc), rChanged = !eq(rDc, bDc);
+        if (lChanged && !rChanged) return clone(lDc);
+        if (rChanged && !lChanged) return clone(rDc);
       }
-      const highestUnlocked = Math.max(Number(lDc.highestUnlockedIndex) || 0, Number(rDc.highestUnlockedIndex) || 0, minIdxFromDone);
-      const newerActive = ctx.newer === 'R' ? (Number(rDc.activeIndex) || 0) : (Number(lDc.activeIndex) || 0);
-      const activeIdx = Math.max(highestUnlocked, newerActive);
-      return {
-        completedIds: mergedCompleted,
-        highestUnlockedIndex: highestUnlocked,
-        activeIndex: activeIdx,
-        failedCount: Math.max(Number(lDc.failedCount) || 0, Number(rDc.failedCount) || 0),
-        lastFailedDate: maxStr(lDc.lastFailedDate, rDc.lastFailedDate) || null,
-        lastObservedStreak: ctx.newer === 'R' ? (Number(rDc.lastObservedStreak) || 0) : (Number(lDc.lastObservedStreak) || 0)
-      };
+      const lUpd = Number(lDc.updatedAt) || 0, rUpd = Number(rDc.updatedAt) || 0;
+      if (rUpd !== lUpd) return clone(rUpd > lUpd ? rDc : lDc);
+      return clone(ctx.newer === 'R' ? rDc : lDc);
     })();
     M.tbObligations = mergeList(L.tbObligations, R.tbObligations, g(B, 'tbObligations'), hb, ctx);
     M.exceptionalStartDone = !!(L.exceptionalStartDone || R.exceptionalStartDone);
@@ -30331,6 +30339,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       state.freshStartHistory = [];
       state.freshStartCount = 0;
       state.exceptionalStartDone = true;
+      state.syncResetEpoch = Math.max(Date.now(), (Number(state.syncResetEpoch) || 0) + 1);
       state.rulesSubView = 'main';
 
       try {
@@ -30478,6 +30487,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
         });
       }
       state.freshStartCount = (Number(state.freshStartCount) || 0) + 1;
+      state.syncResetEpoch = Math.max(Date.now(), (Number(state.syncResetEpoch) || 0) + 1);
 
       state.studyTasks = (state.studyTasks || []).filter(t => !t || t.weekSunday !== curSun);
 
@@ -30622,6 +30632,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
         dc.lastObservedStreak = s;
         changed = true;
       }
+      if (changed) dc.updatedAt = Date.now();
 
       if (changed) saveState();
 
@@ -31539,9 +31550,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
           finalPayload = Object.assign({}, currentPayload);
           localChanged = false;
           cloudNeedsPush = true;
+        } else if (baseSig && localSig === baseSig && remoteSig !== baseSig) {
+          // الحالة 2ب (Fast-Forward Pull): هذا الجهاز لم يعدّل شيئاً محلياً منذ آخر مزامنة بينما السحابة فيها تحديث أحدث -> استلام مباشر بدون دمج حتى تتطبّق كل عمليات الحذف والبداية الجديدة والتصفير بدقة 100%
+          mergedSharedSnap = R;
+          finalStateObj = E.applySnapshot(localStateObj, R);
+          finalPayload[STORAGE_K] = JSON.stringify(finalStateObj);
+          localChanged = true;
+          cloudNeedsPush = false;
         } else {
-          // الحالة 3: الجهاز الآخر رفع نسخة أحدث في السحابة -> دمج ذكي ثلاثي لإكمال الناقص بدون استبدال أعمى
-          const tL = Number(cfg.localDirtyAt) || Number(cfg.lastTs) || Date.now();
+          // الحالة 3: كلا الجهازين عدّلا محلياً أو لا يوجد أصل مشترك -> دمج ذكي ثلاثي مع احترام حقبة البداية الجديدة والحذف والتصفير
+          const tL = Number(cfg.localDirtyAt) || Number(cfg.lastTs) || 0;
           const tR = Number(remote.updatedAt) || 0;
           const todayYmd = (typeof getSystemTodayYMD === 'function') ? getSystemTodayYMD() : new Date().toISOString().slice(0, 10);
 
