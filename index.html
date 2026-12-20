@@ -8539,7 +8539,13 @@ textarea:focus {
       </p>
 
       <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px;">
-        <div style="font-weight:900; font-size:0.86rem; margin-bottom:8px;">➕ إضافة / تعديل حصة أسبوعية ثابتة</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div style="font-weight:900; font-size:0.86rem;">➕ إضافة / تعديل حصة أسبوعية ثابتة</div>
+          <select id="wqScopeSelect" style="font-size:0.76rem; font-weight:800; padding:4px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+            <option value="week">📅 لهذا الأسبوع فقط</option>
+            <option value="all" selected>🔁 لكل الأسابيع (الافتراضي)</option>
+          </select>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <input type="text" id="wqEmojiInp" placeholder="🃏" style="width:60px; text-align:center;" />
           <input type="text" id="wqTitleInp" placeholder="اسم الحصة (مثال: مراجعة Anki Flashcards)..." style="flex:1; min-width:180px;" />
@@ -18711,7 +18717,7 @@ textarea:focus {
         stepId: s.stepId || null,
         stepDepth: typeof s.stepDepth === 'number' ? s.stepDepth : null,
         quotaId: s.quotaId || null,
-        quotaWeekSunday: (s && s.quotaWeekSunday) ? s.quotaWeekSunday : null,
+        quotaWeekSunday: (s && s.quotaWeekSunday) ? s.quotaWeekSunday : ((s && (s.kind === 'quota' || s.quotaId || String(s.taskId || '').startsWith('quota:'))) ? getWeekSundayYMD(getSystemTodayYMD()) : null),
         taskTitle: s.taskTitle,
         category: s.category,
         durationMinutes: rounded,
@@ -18788,6 +18794,9 @@ textarea:focus {
       renderStartTab(true);
       renderGoldTab(true);
       renderStudyAnalytics();
+      if (typeof renderWeeklyPlanningWidgets === 'function' && typeof getActiveTasksTargetSunday === 'function') {
+        try { renderWeeklyPlanningWidgets(getActiveTasksTargetSunday()); } catch (e) {}
+      }
     }
 
     // ---------- نافذة تحدّي الأنا ----------
@@ -19699,6 +19708,9 @@ textarea:focus {
       renderGoldTab(true);
       renderStartTab(true);
       renderStudyAnalytics();
+      if (typeof renderWeeklyPlanningWidgets === 'function' && typeof getActiveTasksTargetSunday === 'function') {
+        try { renderWeeklyPlanningWidgets(getActiveTasksTargetSunday()); } catch (e) {}
+      }
     }
 
     function restoreGoldSession() {
@@ -25080,16 +25092,43 @@ textarea:focus {
       return state.weeklyFixedQuotas;
     }
 
-    function getWeeklyQuotaRawMinutes(q) {
-      if (q && q.mode === 'weekly' && Number(q.weeklyTargetMinutes) > 0) {
-        return Math.max(0, Math.round(Number(q.weeklyTargetMinutes)));
-      }
-      return Math.max(0, Math.round((Number(q && q.dailyAvgMinutes) || 0) * 7));
+    function resolveWeeklyQuotaForWeek(q, weekSundayYMD) {
+      if (!q) return null;
+      const targetSun = weekSundayYMD || getWeekSundayYMD(getSystemTodayYMD());
+      if (q.onlyForWeekSunday && q.onlyForWeekSunday !== targetSun) return null;
+      const ov = (q.weekOverrides && typeof q.weekOverrides === 'object') ? q.weekOverrides[targetSun] : null;
+      if (ov && ov.hidden) return null;
+      if (!ov) return Object.assign({}, q, { _isWeekCustom: !!q.onlyForWeekSunday });
+      return Object.assign({}, q, ov, { id: q.id, _isWeekCustom: true });
     }
 
-    function getWeeklyQuotaNetTargetMinutes(q) {
-      const raw = getWeeklyQuotaRawMinutes(q);
-      return (q && q.buffer15 !== false) ? Math.round(raw * 0.85) : raw;
+    function getActiveWeeklyQuotasForWeek(weekSundayYMD) {
+      const list = ensureWeeklyFixedQuotas();
+      const targetSun = weekSundayYMD || getWeekSundayYMD(getSystemTodayYMD());
+      return list.map(q => resolveWeeklyQuotaForWeek(q, targetSun)).filter(Boolean);
+    }
+
+    function getWeeklyQuotaRawMinutes(q, weekSundayYMD) {
+      const eff = weekSundayYMD ? resolveWeeklyQuotaForWeek(q, weekSundayYMD) : q;
+      if (!eff) return 0;
+      if (eff.mode === 'weekly' && Number(eff.weeklyTargetMinutes) > 0) {
+        return Math.max(0, Math.round(Number(eff.weeklyTargetMinutes)));
+      }
+      return Math.max(0, Math.round((Number(eff.dailyAvgMinutes) || 0) * 7));
+    }
+
+    function getWeeklyQuotaNetTargetMinutes(q, weekSundayYMD) {
+      const eff = weekSundayYMD ? resolveWeeklyQuotaForWeek(q, weekSundayYMD) : q;
+      if (!eff) return 0;
+      const raw = getWeeklyQuotaRawMinutes(eff);
+      return (eff.buffer15 !== false) ? Math.round(raw * 0.85) : raw;
+    }
+
+    function switchQuotasWeekMode(mode) {
+      state.tasksWeekMode = (mode === 'next') ? 'next' : 'current';
+      saveState();
+      if (typeof renderStudyTasksView === 'function') renderStudyTasksView();
+      if (typeof renderWeeklyPlanningWidgets === 'function') renderWeeklyPlanningWidgets(getActiveTasksTargetSunday());
     }
 
     function doesStudyLogMatchQuota(l, q) {
@@ -25148,7 +25187,8 @@ textarea:focus {
       const qStars = Math.min(4, Math.max(1, Number(q.stars) || 3));
       // حماية الخوارزمية 2: حد أدنى منطقي للهدف اليومي والأسبوعي يمنع فتح الرميات بأهداف وهمية
       const dailyTarget = Math.max(5, Number(q.dailyAvgMinutes) || 0);
-      const weeklyNetTarget = Math.max(15, getWeeklyQuotaNetTargetMinutes(q));
+      const effQForJp = resolveWeeklyQuotaForWeek(q, weekSun) || q;
+      const weeklyNetTarget = Math.max(15, getWeeklyQuotaNetTargetMinutes(effQForJp));
       const dailyDone = getWeeklyQuotaDailyLoggedMinutes(q, dayYMD);
       const weeklyDone = getWeeklyQuotaLoggedMinutes(q, weekSun);
       const mj = state.monthlyJackpot || {};
@@ -25243,8 +25283,23 @@ textarea:focus {
       showAppToast('لا توجد دفعة مسجلة لهذه الحصة في هذا الأسبوع للتراجع عنها.');
     }
 
+    function updateWqScopeSelectLabels() {
+      const sel = document.getElementById('wqScopeSelect');
+      if (!sel) return;
+      const curSun = getWeekSundayYMD(getSystemTodayYMD());
+      const targetSun = (typeof getActiveTasksTargetSunday === 'function') ? getActiveTasksTargetSunday() : curSun;
+      const isNext = targetSun > curSun;
+      const optWeek = sel.querySelector('option[value="week"]');
+      if (optWeek) {
+        optWeek.textContent = isNext
+          ? `🚀 للأسبوع القادم فقط (${targetSun})`
+          : `📅 للأسبوع الحالي فقط (${targetSun})`;
+      }
+    }
+
     function openWeeklyQuotasModal() {
       ensureWeeklyFixedQuotas();
+      updateWqScopeSelectLabels();
       resetWeeklyQuotaForm();
       renderWeeklyQuotasModalList();
       const m = document.getElementById('weeklyQuotasModalOverlay');
@@ -25314,20 +25369,28 @@ textarea:focus {
     function editWeeklyQuotaInModal(qId) {
       const q = (state.weeklyFixedQuotas || []).find(x => x.id === qId);
       if (!q) return;
+      updateWqScopeSelectLabels();
+      const targetSun = (typeof getActiveTasksTargetSunday === 'function') ? getActiveTasksTargetSunday() : getWeekSundayYMD(getSystemTodayYMD());
+      const eff = resolveWeeklyQuotaForWeek(q, targetSun) || q;
       _editingWeeklyQuotaId = q.id;
-      document.getElementById('wqEmojiInp').value = q.emoji || '⏳';
-      document.getElementById('wqTitleInp').value = q.title || '';
-      const isWeekly = q.mode === 'weekly' && Number(q.weeklyTargetMinutes) > 0;
+      document.getElementById('wqEmojiInp').value = eff.emoji || '⏳';
+      document.getElementById('wqTitleInp').value = eff.title || '';
+      const isWeekly = eff.mode === 'weekly' && Number(eff.weeklyTargetMinutes) > 0;
       const mSel = document.getElementById('wqModeSelect');
       if (mSel) mSel.value = isWeekly ? 'weekly' : 'daily';
-      const valMin = isWeekly ? Math.round(Number(q.weeklyTargetMinutes)) : Math.round(Number(q.dailyAvgMinutes) || 30);
+      const valMin = isWeekly ? Math.round(Number(eff.weeklyTargetMinutes)) : Math.round(Number(eff.dailyAvgMinutes) || 30);
       const hInp = document.getElementById('wqDurHrsInp');
       const mInp = document.getElementById('wqDurMinsInp');
       if (hInp) hInp.value = Math.floor(valMin / 60);
       if (mInp) mInp.value = valMin % 60;
       const sEl = document.getElementById('wqStarsSelect');
-      if (sEl) sEl.value = String(Math.min(4, Math.max(1, Number(q.stars) || 3)));
-      document.getElementById('wqBuffer15Chk').checked = q.buffer15 !== false;
+      if (sEl) sEl.value = String(Math.min(4, Math.max(1, Number(eff.stars) || 3)));
+      document.getElementById('wqBuffer15Chk').checked = eff.buffer15 !== false;
+      const scopeSel = document.getElementById('wqScopeSelect');
+      if (scopeSel) {
+        const hasWeekSpecific = !!(q.onlyForWeekSunday === targetSun || (q.weekOverrides && q.weekOverrides[targetSun]));
+        scopeSel.value = hasWeekSpecific ? 'week' : 'all';
+      }
       document.getElementById('wqCancelEditBtn').style.display = 'inline-flex';
       handleWqModeChange();
     }
@@ -25343,21 +25406,35 @@ textarea:focus {
       const starsEl = document.getElementById('wqStarsSelect');
       const stars = Math.min(4, Math.max(1, parseInt(starsEl ? starsEl.value : '3', 10) || 3));
       const buffer15 = !!document.getElementById('wqBuffer15Chk').checked;
+      const scope = (document.getElementById('wqScopeSelect') || {}).value === 'week' ? 'week' : 'all';
+      const curSun = getWeekSundayYMD(getSystemTodayYMD());
+      const targetSun = (typeof getActiveTasksTargetSunday === 'function') ? getActiveTasksTargetSunday() : curSun;
       if (!title) return showAppToast('الرجاء كتابة اسم الحصة الأسبوعية الثابتة.');
 
       if (_editingWeeklyQuotaId) {
         const q = state.weeklyFixedQuotas.find(x => x.id === _editingWeeklyQuotaId);
         if (q) {
-          q.emoji = emoji;
-          q.title = title;
-          q.mode = mode;
-          q.weeklyTargetMinutes = weeklyTargetMinutes;
-          q.dailyAvgMinutes = dailyAvgMinutes;
-          q.stars = stars;
-          q.buffer15 = buffer15;
+          if (scope === 'week' && !q.onlyForWeekSunday) {
+            if (!q.weekOverrides || typeof q.weekOverrides !== 'object') q.weekOverrides = {};
+            q.weekOverrides[targetSun] = { emoji, title, mode, weeklyTargetMinutes, dailyAvgMinutes, stars, buffer15, hidden: false };
+          } else {
+            q.emoji = emoji;
+            q.title = title;
+            q.mode = mode;
+            q.weeklyTargetMinutes = weeklyTargetMinutes;
+            q.dailyAvgMinutes = dailyAvgMinutes;
+            q.stars = stars;
+            q.buffer15 = buffer15;
+            if (scope === 'all') {
+              delete q.onlyForWeekSunday;
+              if (q.weekOverrides && q.weekOverrides[targetSun]) delete q.weekOverrides[targetSun];
+            } else if (scope === 'week') {
+              q.onlyForWeekSunday = targetSun;
+            }
+          }
         }
       } else {
-        state.weeklyFixedQuotas.push({
+        const newQ = {
           id: 'wq_' + Date.now(),
           emoji,
           title,
@@ -25366,13 +25443,36 @@ textarea:focus {
           dailyAvgMinutes,
           stars,
           buffer15
-        });
+        };
+        if (scope === 'week') newQ.onlyForWeekSunday = targetSun;
+        state.weeklyFixedQuotas.push(newQ);
       }
       saveState();
       resetWeeklyQuotaForm();
       renderWeeklyQuotasModalList();
       renderAll();
-      showAppToast('✅ تم حفظ الحصة الأسبوعية الثابتة وتحديث حسابات المستشار والجاكبوت.');
+      const scopeNote = scope === 'week'
+        ? (targetSun > curSun ? ' (للأسبوع القادم فقط 🚀)' : ' (للأسبوع الحالي فقط 📅)')
+        : ' (لكل الأسابيع 🔁)';
+      showAppToast(`✅ تم حفظ الحصة الأسبوعية الثابتة${scopeNote} وتحديث الحسابات.`);
+    }
+
+    function toggleWeeklyQuotaHiddenForWeek(qId, weekSun) {
+      ensureWeeklyFixedQuotas();
+      const q = (state.weeklyFixedQuotas || []).find(x => x.id === qId);
+      if (!q || !weekSun) return;
+      if (!q.weekOverrides || typeof q.weekOverrides !== 'object') q.weekOverrides = {};
+      const wasHidden = !!(q.weekOverrides[weekSun] && q.weekOverrides[weekSun].hidden);
+      if (wasHidden) {
+        delete q.weekOverrides[weekSun].hidden;
+        if (Object.keys(q.weekOverrides[weekSun]).length === 0) delete q.weekOverrides[weekSun];
+      } else {
+        q.weekOverrides[weekSun] = Object.assign({}, q.weekOverrides[weekSun] || {}, { hidden: true });
+      }
+      saveState();
+      renderWeeklyQuotasModalList();
+      renderAll();
+      showAppToast(wasHidden ? `👁️ تم إظهار «${q.title}» في هذا الأسبوع.` : `🙈 تم إخفاء «${q.title}» من هذا الأسبوع فقط.`);
     }
 
     function deleteWeeklyQuotaInModal(qId) {
@@ -25381,36 +25481,50 @@ textarea:focus {
       saveState();
       renderWeeklyQuotasModalList();
       renderAll();
-      showAppToast('🗑️ تم حذف الحصة الأسبوعية.');
+      showAppToast('🗑️ تم حذف الحصة الأسبوعية نهائياً.');
     }
 
     function renderWeeklyQuotasModalList() {
       const box = document.getElementById('weeklyQuotasModalList');
       if (!box) return;
       const list = ensureWeeklyFixedQuotas();
-      if (list.length === 0) {
-        box.innerHTML = '<div class="hint" style="text-align:center; padding:12px;">لا توجد حصص ثابتة مضافة.</div>';
+      const curSun = getWeekSundayYMD(getSystemTodayYMD());
+      const targetSun = (typeof getActiveTasksTargetSunday === 'function') ? getActiveTasksTargetSunday() : curSun;
+      const isNext = targetSun > curSun;
+      const visible = list.filter(q => !q.onlyForWeekSunday || q.onlyForWeekSunday === targetSun);
+      if (visible.length === 0) {
+        box.innerHTML = '<div class="hint" style="text-align:center; padding:12px;">لا توجد حصص ثابتة مضافة لهذا الأسبوع.</div>';
         return;
       }
-      box.innerHTML = list.map(q => {
-        const rawM = getWeeklyQuotaRawMinutes(q);
-        const netM = getWeeklyQuotaNetTargetMinutes(q);
-        const qStars = Math.min(4, Math.max(1, Number(q.stars) || 3));
+      box.innerHTML = visible.map(q => {
+        const isHiddenThisWeek = !!(q.weekOverrides && q.weekOverrides[targetSun] && q.weekOverrides[targetSun].hidden);
+        const eff = resolveWeeklyQuotaForWeek(q, targetSun) || q;
+        const rawM = getWeeklyQuotaRawMinutes(eff);
+        const netM = getWeeklyQuotaNetTargetMinutes(eff);
+        const qStars = Math.min(4, Math.max(1, Number(eff.stars) || 3));
         const starsStr = '⭐'.repeat(qStars);
+        const customBadge = q.onlyForWeekSunday === targetSun
+          ? `<span class="chip" style="font-size:0.66rem; background:rgba(99,102,241,0.14); color:var(--accent-ink);">${isNext ? '🚀 للأسبوع القادم فقط' : '📅 لهذا الأسبوع فقط'}</span>`
+          : (q.weekOverrides && q.weekOverrides[targetSun] && !isHiddenThisWeek
+            ? `<span class="chip" style="font-size:0.66rem; background:rgba(245,158,11,0.14); color:var(--amber-ink);">✨ مخصّصة لهذا الأسبوع</span>`
+            : '');
         return `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; opacity:${isHiddenThisWeek ? '0.52' : '1'};">
             <div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span style="font-weight:900; font-size:0.93rem;">${q.emoji || '⏳'} ${hbEsc(q.title)}</span>
+                <span style="font-weight:900; font-size:0.93rem;">${eff.emoji || '⏳'} ${hbEsc(eff.title)}</span>
                 <span class="star-badge star-${qStars}" style="font-size:0.7rem; padding:1px 7px;">${starsStr}</span>
+                ${customBadge}
+                ${isHiddenThisWeek ? '<span class="chip" style="font-size:0.66rem;">🙈 مخفية هذا الأسبوع</span>' : ''}
               </div>
               <div class="hint" style="font-size:0.75rem;">
-                يومياً: ${q.dailyAvgMinutes} د (${fmtMinutesAr(rawM)} خام/أسبوع) ⬅ <strong>الصافي ${q.buffer15 !== false ? 'بعد 15% أمان' : ''}: ${fmtMinutesAr(netM)} أسبوعياً</strong>
+                يومياً: ${eff.dailyAvgMinutes} د (${fmtMinutesAr(rawM)} خام/أسبوع) ⬅ <strong>الصافي ${eff.buffer15 !== false ? 'بعد 15% أمان' : ''}: ${fmtMinutesAr(netM)} أسبوعياً</strong>
               </div>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.74rem;" onclick="editWeeklyQuotaInModal('${hbEsc(q.id)}')">✎ تعديل</button>
-              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.74rem; color:var(--danger);" onclick="deleteWeeklyQuotaInModal('${hbEsc(q.id)}')">🗑️</button>
+              ${!q.onlyForWeekSunday ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; font-size:0.74rem;" onclick="toggleWeeklyQuotaHiddenForWeek('${hbEsc(q.id)}', '${targetSun}')" title="${isHiddenThisWeek ? 'إظهار في هذا الأسبوع' : 'إخفاء من هذا الأسبوع فقط'}">${isHiddenThisWeek ? '👁️' : '🙈'}</button>` : ''}
+              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.74rem; color:var(--danger);" onclick="deleteWeeklyQuotaInModal('${hbEsc(q.id)}')" title="حذف نهائي من كل الأسابيع">🗑️</button>
             </div>
           </div>
         `;
@@ -26452,7 +26566,7 @@ textarea:focus {
       let loggedWeekQuotasMin = 0;
       let remainingQuotasMin = 0;
       quotas.forEach(q => {
-        const fullQTarget = getWeeklyQuotaNetTargetMinutes(q);
+        const fullQTarget = getWeeklyQuotaNetTargetMinutes(q, weekSundayYMD);
         fullWeekQuotasMin += fullQTarget;
         const alreadyLogged = getWeeklyQuotaLoggedMinutes(q, weekSundayYMD);
         loggedWeekQuotasMin += Math.min(fullQTarget, alreadyLogged);
@@ -27039,25 +27153,37 @@ textarea:focus {
         }
       }
 
-      // 3. الصفحة الفرعية الثانية: الحصص الأسبوعية الثابتة مع الإدخال اليدوي ومحطات الجاكبوت
+      // 3. الصفحة الفرعية الثانية: الحصص الأسبوعية الثابتة مع تبديل الأسبوع الحالي/القادم والتخصيص المنفصل لكل أسبوع
       if (quotasBox) {
-        const quotas = ensureWeeklyFixedQuotas();
         const sysTodayForQ = getSystemTodayYMD();
         const curWeekSunForQ = getWeekSundayYMD(sysTodayForQ);
+        const nxtWeekSunForQ = addDays(curWeekSunForQ, 7);
         const displayWeekSunForQ = targetSun || curWeekSunForQ;
         const isViewingNextWeekForQ = displayWeekSunForQ > curWeekSunForQ;
+        const quotas = getActiveWeeklyQuotasForWeek(displayWeekSunForQ);
+        const curRangeLbl = `${curWeekSunForQ.slice(5)} ← ${addDays(curWeekSunForQ, 6).slice(5)}`;
+        const nxtRangeLbl = `${nxtWeekSunForQ.slice(5)} ← ${addDays(nxtWeekSunForQ, 6).slice(5)}`;
         quotasBox.innerHTML = `
           <div class="quota-card-box" style="padding:16px 18px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
               <div>
-                <h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--green-ink);">⏳ الحصص الأسبوعية الثابتة ${isViewingNextWeekForQ ? '<span class="chip" style="font-size:0.72rem; background:rgba(99,102,241,0.16); color:var(--accent-ink); border-color:var(--accent); margin-inline-start:6px;">🚀 رصيد الأسبوع القادم</span>' : ''}</h3>
-                <p class="hint" style="margin:3px 0 0; font-size:0.78rem;">${isViewingNextWeekForQ ? 'الإضافة اليدوية هنا تُحسب استباقياً لرصيد الأسبوع القادم وتُسجَّل في إحصائيات اليوم الفعلي (أما عدّاد الذهب وفقط ابدأ فيُحسبان للأسبوع الحالي).' : 'رصيد تراكمي خلال الأسبوع مع هامش أمان 15% وبنفس وزن المهام الأسبوعية في الجاكبوت (محطة يومية 🎰 + تتويج أسبوعي 100% 🏆).'}</p>
+                <h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--green-ink);">⏳ الحصص الأسبوعية الثابتة</h3>
+                <p class="hint" style="margin:3px 0 0; font-size:0.78rem;">${isViewingNextWeekForQ ? 'تخطيط ورصيد الأسبوع القادم (يمكنك تخصيص حصص منفصلة له من «تعديل / إضافة حصة»؛ أما عدّاد الذهب وفقط ابدأ فيُحسبان دائماً للأسبوع الحالي).' : 'رصيدك التراكمي للأسبوع الحالي (من الأحد إلى السبت): عدّاد الذهب، فقط ابدأ، وحصص الـ Time Blocking تُضاف هنا تلقائياً.'}</p>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openWeeklyQuotasModal()">✏️ تعديل / إضافة حصة</button>
             </div>
 
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding:6px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px;">
+              <button type="button" class="btn btn-sm ${!isViewingNextWeekForQ ? 'btn-primary' : 'btn-outline'}" style="flex:1; min-width:140px; font-weight:900;" onclick="switchQuotasWeekMode('current')">
+                📅 الأسبوع الحالي <span style="opacity:0.85; font-size:0.72rem; font-weight:700;">(${curRangeLbl})</span>
+              </button>
+              <button type="button" class="btn btn-sm ${isViewingNextWeekForQ ? 'btn-primary' : 'btn-outline'}" style="flex:1; min-width:140px; font-weight:900;" onclick="switchQuotasWeekMode('next')">
+                🚀 الأسبوع القادم <span style="opacity:0.85; font-size:0.72rem; font-weight:700;">(${nxtRangeLbl})</span>
+              </button>
+            </div>
+
             ${quotas.length === 0 ? `
-              <div class="hint" style="text-align:center; padding:18px;">لا توجد حصص ثابتة حالياً. اضغط «✏️ تعديل / إضافة حصة» لإضافة حصة جديدة.</div>
+              <div class="hint" style="text-align:center; padding:18px;">لا توجد حصص ثابتة مفعّلة لهذا الأسبوع. اضغط «✏️ تعديل / إضافة حصة» لإضافة أو تفعيل حصة.</div>
             ` : quotas.map(q => {
               const rawM = getWeeklyQuotaRawMinutes(q);
               const netM = getWeeklyQuotaNetTargetMinutes(q);
@@ -27077,16 +27203,21 @@ textarea:focus {
                       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span style="font-weight:900; font-size:1rem;">${q.emoji || '⏳'} ${hbEsc(q.title)}</span>
                         <span class="star-badge star-${qStars}" style="font-size:0.72rem; padding:2px 8px;" title="وزن الجاكبوت: ${qStars} نجوم (بنفس وزن المهام الأسبوعية)">${starsStr}</span>
-                        <span class="chip ${dailyMet ? 'done' : ''}" style="font-size:0.73rem; font-weight:800;" title="محطة الجاكبوت اليومية عند بلوغ المتوسط اليومي (${dailyTargetM} د)">
-                          ${dailyMet ? '✅ محطة اليوم مكتملة 🎰' : `📅 اليوم: ${todayDoneM}/${dailyTargetM}د 🎰`}
-                        </span>
+                        ${q._isWeekCustom ? '<span class="chip" style="font-size:0.68rem; background:rgba(245,158,11,0.14); color:var(--amber-ink); font-weight:800;">✨ مخصّصة لهذا الأسبوع</span>' : ''}
+                        ${!isViewingNextWeekForQ ? `
+                          <span class="chip ${dailyMet ? 'done' : ''}" style="font-size:0.73rem; font-weight:800;" title="محطة الجاكبوت اليومية عند بلوغ المتوسط اليومي (${dailyTargetM} د)">
+                            ${dailyMet ? '✅ محطة اليوم مكتملة 🎰' : `📅 اليوم: ${todayDoneM}/${dailyTargetM}د 🎰`}
+                          </span>
+                        ` : `
+                          <span class="chip" style="font-size:0.72rem; background:rgba(99,102,241,0.12); color:var(--accent-ink); font-weight:800;">🚀 رصيد الأسبوع القادم</span>
+                        `}
                         <span class="chip ${weeklyMet ? 'done' : ''}" style="font-size:0.75rem; font-weight:900;" title="محطة التتويج الأسبوعي للجاكبوت عند إتمام 100% من الهدف الصافي">
                           ${weeklyMet ? '🏆' : '📊'} ${fmtMinutesAr(doneM)} / ${fmtMinutesAr(netM)} (${pct}%)
                         </span>
                         <button type="button" class="substep-mini-btn" onclick="openWeeklyQuotasModal(); editWeeklyQuotaInModal('${hbEsc(q.id)}');" title="تعديل إعدادات هذه الحصة">✏️</button>
                       </div>
                       <div class="hint" style="font-size:0.74rem; margin-top:3px;">
-                        الخام الأسبوعي: ${fmtMinutesAr(rawM)} ⬅ الصافي بعد 15% أمان: <strong>${fmtMinutesAr(netM)}</strong> • المتبقي هذا الأسبوع: <strong style="color:var(--accent-ink);">${fmtMinutesAr(remM)}</strong>
+                        الخام الأسبوعي: ${fmtMinutesAr(rawM)} ⬅ الصافي ${q.buffer15 !== false ? 'بعد 15% أمان' : '(بدون هامش)'}: <strong>${fmtMinutesAr(netM)}</strong> • المتبقي: <strong style="color:var(--accent-ink);">${fmtMinutesAr(remM)}</strong>
                       </div>
                     </div>
 
