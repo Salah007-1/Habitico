@@ -7966,18 +7966,8 @@ textarea:focus {
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <label class="substep-row-btn" style="cursor:pointer; padding:5px 10px;">
-                <input type="checkbox" id="unifiedRulePenFasting" style="width:16px; height:16px;" />
-                <span style="font-size:0.8rem; font-weight:800;">🌙 صيام</span>
-              </label>
-              <label class="substep-row-btn" style="cursor:pointer; padding:5px 10px;">
-                <input type="checkbox" id="unifiedRulePenResetStreak" style="width:16px; height:16px;" />
-                <span style="font-size:0.8rem; font-weight:800;">🔥 تصفير عداد الانضباط</span>
-              </label>
-              <label class="substep-row-btn" style="cursor:pointer; padding:5px 10px;">
-                <input type="checkbox" id="unifiedRulePenHp25" checked style="width:16px; height:16px;" />
-                <span style="font-size:0.8rem; font-weight:800;">🛡️ خصم 25 نقطة HP</span>
-              </label>
+              <input type="checkbox" id="unifiedRulePenFasting" checked hidden />
+              <span class="chip" style="font-size:0.8rem; font-weight:900; padding:6px 12px; background:var(--amber-light); color:var(--amber-ink); border:1px solid rgba(245,158,11,0.45);">🌙 العقوبة الثابتة: صيام (أقرب أحد / ثلاثاء / أربعاء)</span>
             </div>
             <div style="display:flex; gap:6px;">
               <button type="button" id="unifiedRuleCancelEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetUnifiedRuleForm()">إلغاء</button>
@@ -15068,10 +15058,8 @@ textarea:focus {
     let _editingUnifiedRuleId = null;
 
     function normalizeRulePenalties(arr) {
-      const valid = new Set(['fasting', 'reset_streak', 'deduct_hp_25']);
-      const list = Array.isArray(arr) ? arr.filter(x => valid.has(x)) : [];
-      const uniq = [...new Set(list)];
-      return uniq.length > 0 ? uniq : ['deduct_hp_25'];
+      // [v48] عقوبة واحدة ثابتة لجميع القوانين: الصيام فقط
+      return ['fasting'];
     }
 
     function ensureUnifiedRulesMigrated() {
@@ -15124,9 +15112,9 @@ textarea:focus {
       const submitBtn = document.getElementById('unifiedRuleSubmitBtn');
       const cancelBtn = document.getElementById('unifiedRuleCancelEditBtn');
       if (inp) inp.value = '';
-      if (chkF) chkF.checked = false;
+      if (chkF) chkF.checked = true;
       if (chkS) chkS.checked = false;
-      if (chkH) chkH.checked = true;
+      if (chkH) chkH.checked = false;
       const thInp = document.getElementById('unifiedRuleThresholdInp');
       if (thInp) thInp.value = '1';
       if (titleEl) titleEl.textContent = '➕ إضافة قانون جديد وتحديد عقوباته';
@@ -15147,14 +15135,7 @@ textarea:focus {
       const isCategory = !!(chkCat && chkCat.checked);
       const thInp = document.getElementById('unifiedRuleThresholdInp');
       const violationThreshold = Math.max(1, Math.min(20, parseInt(thInp ? thInp.value : '1', 10) || 1));
-      const penalties = [];
-      if (chkF && chkF.checked) penalties.push('fasting');
-      if (chkS && chkS.checked) penalties.push('reset_streak');
-      if (chkH && chkH.checked) penalties.push('deduct_hp_25');
-
-      if (penalties.length === 0) {
-        return showAppToast('⚠️ اختر عقوبة واحدة على الأقل لهذا القانون.');
-      }
+      const penalties = ['fasting'];
 
       if (_editingUnifiedRuleId) {
         const r = state.rulesData.unifiedRules.find(x => x.id === _editingUnifiedRuleId);
@@ -15206,9 +15187,9 @@ textarea:focus {
       const cancelBtn = document.getElementById('unifiedRuleCancelEditBtn');
       const pens = normalizeRulePenalties(r.penalties);
       if (inp) { inp.value = r.text; try { inp.focus(); } catch (e) {} }
-      if (chkF) chkF.checked = pens.includes('fasting');
-      if (chkS) chkS.checked = pens.includes('reset_streak');
-      if (chkH) chkH.checked = pens.includes('deduct_hp_25');
+      if (chkF) chkF.checked = true;
+      if (chkS) chkS.checked = false;
+      if (chkH) chkH.checked = false;
       const chkCat = document.getElementById('unifiedRuleIsCatChk');
       if (chkCat) chkCat.checked = !!(r.isCategory || (Array.isArray(r.subRules) && r.subRules.length > 0));
       const thInp = document.getElementById('unifiedRuleThresholdInp');
@@ -15237,13 +15218,7 @@ textarea:focus {
     }
 
     function formatRulePenaltyBadgesHtml(penalties) {
-      const pens = normalizeRulePenalties(penalties);
-      const map = {
-        fasting: '<span class="chip" style="font-size:0.71rem; background:var(--amber-light); color:var(--amber-ink); font-weight:800;">🌙 صيام</span>',
-        reset_streak: '<span class="chip" style="font-size:0.71rem; background:var(--red-light); color:var(--red-ink); font-weight:800;">🔥 تصفير عداد الانضباط</span>',
-        deduct_hp_25: '<span class="chip" style="font-size:0.71rem; background:rgba(59,130,246,0.12); color:#2563eb; font-weight:800;">🛡️ خصم 25 HP</span>'
-      };
-      return pens.map(p => map[p] || '').join(' ');
+      return '<span class="chip" style="font-size:0.71rem; background:var(--amber-light); color:var(--amber-ink); font-weight:800;">🌙 صيام</span>';
     }
 
     const _expandedRuleCategories = {};
@@ -15435,20 +15410,9 @@ textarea:focus {
         'العقوبات التي ستُطبّق فوراً عند التأكيد:'
       ];
 
-      if (pens.includes('fasting')) {
-        lines.push('• 🌙 فرض عقوبة الصيام فوراً.');
-      }
-      if (pens.includes('reset_streak')) {
-        lines.push('• 🔥 تصفير عداد الانضباط (الاستريك العام واستريك كل عادة إلى 0).');
-      }
-      if (pens.includes('deduct_hp_25')) {
-        const rawAfter = Math.round((curHp - 25) * 10) / 10;
-        if (rawAfter <= 0) {
-          lines.push(`• 🛡️ خصم 25 HP (من ${curHp} HP إلى 0 HP) ← ⚠️ سيترتب على ذلك فرض «عقوبة الصيام» فوراً ثم إعادة تعبئة طاقة الصمود إلى 100%!`);
-        } else {
-          lines.push(`• 🛡️ خصم 25 HP من طاقة الصمود (من ${curHp} HP إلى ${rawAfter} HP).`);
-        }
-      }
+      const nextFastYmd = (typeof getNextAllowedFastingDate === 'function') ? getNextAllowedFastingDate(getSystemTodayYMD()) : '';
+      const nextFastLbl = nextFastYmd ? ` (${getArabicDayNameForYMD(nextFastYmd)} ${nextFastYmd})` : '';
+      lines.push(`• 🌙 فرض عقوبة الصيام في أقرب يوم مسموح${nextFastLbl}.`);
       lines.push('', 'هل تؤكد تسجيل هذا الخرق؟');
 
       openAppConfirmDialog(
@@ -16005,15 +15969,63 @@ textarea:focus {
     }
 
     // ==================== رابعاً: نظام "عقوبة الصيام" بفرص الأداء الثلاث (الإثنين ⬅ الخميس ⬅ الإثنين القادم كفرصة أخيرة) ====================
+    const FASTING_ALLOWED_DAYS = [0, 2, 3]; // الأحد، الثلاثاء، الأربعاء (يُستثنى الإثنين والخميس والجمعة والسبت)
+    const ARABIC_WEEKDAY_NAMES_FAST = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    let _fastingModalDismissedForKey = null;
+
+    function getArabicDayNameForYMD(ymdStr) {
+      if (!ymdStr) return '';
+      const d = parseYMD(ymdStr);
+      return ARABIC_WEEKDAY_NAMES_FAST[d.getDay()] || '';
+    }
+
+    function getNextAllowedFastingDate(fromYMD) {
+      let cur = addDays(fromYMD || getSystemTodayYMD(), 1);
+      for (let i = 0; i < 14; i++) {
+        const dow = parseYMD(cur).getDay();
+        if (FASTING_ALLOWED_DAYS.includes(dow)) return cur;
+        cur = addDays(cur, 1);
+      }
+      return cur;
+    }
+
+    function migratePendingFastingPenalty(p, sysToday) {
+      if (!p || p.status !== 'pending') return false;
+      let changed = false;
+      if (!p.targetFastingDate || !/^\d{4}-\d{2}-\d{2}$/.test(p.targetFastingDate)) {
+        const baseFrom = (p.createdAt && /^\d{4}-\d{2}-\d{2}$/.test(p.createdAt) && p.createdAt < sysToday) ? p.createdAt : sysToday;
+        const todayDow = parseYMD(sysToday).getDay();
+        p.targetFastingDate = (p.createdAt && p.createdAt < sysToday && FASTING_ALLOWED_DAYS.includes(todayDow))
+          ? sysToday
+          : getNextAllowedFastingDate(baseFrom);
+        changed = true;
+      } else {
+        const tDow = parseYMD(p.targetFastingDate).getDay();
+        if (!FASTING_ALLOWED_DAYS.includes(tDow)) {
+          p.targetFastingDate = getNextAllowedFastingDate(p.targetFastingDate);
+          changed = true;
+        }
+      }
+      if (!p.attemptNumber || (p.attemptNumber !== 1 && p.attemptNumber !== 2)) {
+        p.attemptNumber = (p.stage === 'final_monday') ? 2 : 1;
+        changed = true;
+      }
+      if (!Array.isArray(p.reasonsList)) {
+        p.reasonsList = p.reason ? String(p.reason).split(' + ').map(s => s.trim()).filter(Boolean) : [];
+      }
+      return changed;
+    }
+
     function ensureFastingPenaltyRecord(sourceWeekSunday, reasonText, violatedRuleNameOpt) {
+      if (!Array.isArray(state.fastingPenalties)) state.fastingPenalties = [];
       const sysToday = getSystemTodayYMD();
       const currentSun = getWeekSundayYMD(sysToday);
-      const dow = parseYMD(sysToday).getDay(); // 0:Sun, 1:Mon, 2:Tue, 3:Wed, 4:Thu, 5:Fri, 6:Sat
 
       let existing = state.fastingPenalties.find(p => p && p.status === 'pending');
       if (existing) {
+        migratePendingFastingPenalty(existing, sysToday);
         if (!Array.isArray(existing.reasonsList)) {
-          existing.reasonsList = existing.reason ? existing.reason.split(' + ').map(s => s.trim()).filter(Boolean) : [];
+          existing.reasonsList = existing.reason ? String(existing.reason).split(' + ').map(s => s.trim()).filter(Boolean) : [];
         }
         if (reasonText && !existing.reasonsList.includes(reasonText)) {
           existing.reasonsList.push(reasonText);
@@ -16025,45 +16037,27 @@ textarea:focus {
             existing.violatedRuleNames.push(violatedRuleNameOpt);
           }
         }
+        existing.updatedAt = Date.now();
+        saveState();
         return existing;
       }
 
-      // تحديد الأسبوع الذي ستُنفذ فيه العقوبة والمرحلة الابتدائية حسب يوم حدوث المخالفة:
-      // 1) إذا حدث الكسر من نهاية الأسبوع السابق أو يوم الأحد -> يبدأ من الفرصة 1 (إثنين هذا الأسبوع)
-      // 2) إذا حدث الكسر يوم الإثنين أو الثلاثاء أو الأربعاء -> يبدأ من الفرصة 2 (خميس هذا الأسبوع، ثم الإثنين القادم كفرصة أخيرة)
-      // 3) إذا حدث الكسر يوم الخميس أو الجمعة أو السبت -> يبدأ من الفرصة 1 في الأسبوع القادم (الإثنين القادم، ثم خميسه، ثم الإثنين الذي يليه)
-      let targetExecutionWeekSunday = currentSun;
-      let initialStage = 'monday'; // 'monday' | 'thursday' | 'final_monday'
-
-      if (sourceWeekSunday < currentSun) {
-        targetExecutionWeekSunday = currentSun;
-        initialStage = (dow <= 1) ? 'monday' : (dow <= 3 ? 'thursday' : 'final_monday');
-      } else {
-        if (dow === 0) {
-          targetExecutionWeekSunday = currentSun;
-          initialStage = 'monday';
-        } else if (dow >= 1 && dow <= 3) {
-          targetExecutionWeekSunday = currentSun;
-          initialStage = 'thursday';
-        } else {
-          targetExecutionWeekSunday = addDays(currentSun, 7);
-          initialStage = 'monday';
-        }
-      }
-
+      const targetDate = getNextAllowedFastingDate(sysToday);
       const newPenalty = {
         id: 'fp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        sourceWeekSunday,
-        forWeekSunday: targetExecutionWeekSunday,
-        reason: reasonText,
+        sourceWeekSunday: sourceWeekSunday || currentSun,
+        forWeekSunday: getWeekSundayYMD(targetDate),
+        targetFastingDate: targetDate,
+        attemptNumber: 1,
+        maxAttempts: 2,
+        reason: reasonText || 'مخالفة قانون',
+        reasonsList: reasonText ? [reasonText] : ['مخالفة قانون'],
         violatedRuleNames: violatedRuleNameOpt ? [violatedRuleNameOpt] : [],
-        status: 'pending', // 'pending' | 'completed' | 'failed'
-        stage: initialStage, // 'monday' (الفرصة 1) | 'thursday' (الفرصة 2) | 'final_monday' (الفرصة 3 والأخيرة)
-        plan: initialStage === 'thursday' ? 'thursday' : null,
-        wednesdayAck: false,
-        finalSundayAck: false,
+        status: 'pending', // 'pending' | 'completed' | 'failed' | 'forgiven_fresh_start'
+        stage: 'attempt_1',
         createdAt: sysToday,
-        resolvedAt: null
+        resolvedAt: null,
+        updatedAt: Date.now()
       };
       state.fastingPenalties.unshift(newPenalty);
       saveState();
@@ -16178,283 +16172,193 @@ textarea:focus {
       });
     }
 
-    function chooseSundayFastingPlan(penaltyId, planChoice) {
-      const p = state.fastingPenalties.find(x => x.id === penaltyId);
-      if (!p) return;
-      p.plan = planChoice; // 'monday' | 'thursday'
-      p.stage = planChoice === 'thursday' ? 'thursday' : 'monday';
-      saveState();
-      renderAll();
-    }
-
-    function answerMondayFasting(penaltyId, didFast) {
-      const p = state.fastingPenalties.find(x => x.id === penaltyId);
-      if (!p) return;
-      if (didFast) {
-        p.status = 'completed';
-        p.resolvedAt = getSystemTodayYMD();
-      } else {
-        p.plan = 'thursday';
-        p.stage = 'thursday';
-        p.mondayDeferred = true;
-      }
-      saveState();
-      renderAll();
-    }
-
-    function acknowledgeWednesdayReminder(penaltyId) {
-      const p = state.fastingPenalties.find(x => x.id === penaltyId);
-      if (!p) return;
-      p.wednesdayAck = true;
-      saveState();
-      renderAll();
-    }
-
-    function answerThursdayFasting(penaltyId, didFast) {
-      const p = state.fastingPenalties.find(x => x.id === penaltyId);
+    function answerFastingPenalty(penaltyId, didFast) {
+      const p = (state.fastingPenalties || []).find(x => x && x.id === penaltyId);
       if (!p) return;
       const sysToday = getSystemTodayYMD();
+      migratePendingFastingPenalty(p, sysToday);
+      _fastingModalDismissedForKey = null;
+      closeFastingQuestionModal();
+
       if (didFast) {
         p.status = 'completed';
         p.resolvedAt = sysToday;
+        p.updatedAt = Date.now();
         saveState();
         renderAll();
-      } else {
-        // الفرصة الثالثة والأخيرة: ينتقل إلى يوم الإثنين القادم بعد هذا الخميس كآخر فرصة في مهلة العقوبة
-        p.stage = 'final_monday';
-        p.plan = 'final_monday';
-        p.thursdayDeferred = true;
-        saveState();
-        renderAll();
-        showAppToast('⚠️ تم تأجيل أداء العقوبة إلى الفرصة الثالثة والأخيرة: يوم الإثنين القادم!');
+        showAppToast('تقبّل الله صيامك يا صلاح! تم تسجيل أداء عقوبة الصيام بنجاح ✅');
+        return;
       }
-    }
 
-    function acknowledgeFinalSundayReminder(penaltyId) {
-      const p = state.fastingPenalties.find(x => x.id === penaltyId);
-      if (!p) return;
-      p.finalSundayAck = true;
+      if ((p.attemptNumber || 1) < 2) {
+        const nextAllowed = getNextAllowedFastingDate(sysToday);
+        p.attemptNumber = 2;
+        p.stage = 'attempt_2';
+        p.targetFastingDate = nextAllowed;
+        p.forWeekSunday = getWeekSundayYMD(nextAllowed);
+        p.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        const dName = getArabicDayNameForYMD(nextAllowed);
+        showAppToast(`⚠️ تم تأجيل العقوبة للفرصة الثانية والأخيرة: يوم ${dName} (${nextAllowed}).`, 4500);
+        return;
+      }
+
+      // الفرصة الثانية والأخيرة فاتت -> تسجيل تخاذل + تصفير عداد الانضباط
+      p.status = 'failed';
+      p.resolvedAt = sysToday;
+      p.updatedAt = Date.now();
+      state.lastStreakResetDate = sysToday;
+      state.checkinAfterReset = false;
+      state.habitCheckinAfterReset = {};
       saveState();
       renderAll();
+      showAppToast('❌ تم تسجيل تخاذل في الإحصائيات وتصفير عداد الانضباط إلى (0).', 5000);
     }
 
-    function answerFinalMondayFasting(penaltyId, didFast) {
-      const p = state.fastingPenalties.find(x => x.id === penaltyId);
+    // Legacy wrapper compatibility
+    function chooseSundayFastingPlan(penaltyId, planChoice) { answerFastingPenalty(penaltyId, planChoice === 'monday'); }
+    function answerMondayFasting(penaltyId, didFast) { answerFastingPenalty(penaltyId, didFast); }
+    function answerThursdayFasting(penaltyId, didFast) { answerFastingPenalty(penaltyId, didFast); }
+    function answerFinalMondayFasting(penaltyId, didFast) { answerFastingPenalty(penaltyId, didFast); }
+
+    function ensureFastingQuestionModalEl() {
+      let el = document.getElementById('fastingQuestionModal');
+      if (el) return el;
+      el = document.createElement('div');
+      el.id = 'fastingQuestionModal';
+      el.style.cssText = 'display:none; position:fixed; inset:0; z-index:9990; background:rgba(15,23,42,0.68); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;';
+      el.innerHTML = `<div id="fastingQuestionModalCard" style="width:100%; max-width:460px; background:var(--surface); border:2px solid var(--red); border-radius:20px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,0.45); direction:rtl; text-align:right;"></div>`;
+      document.body.appendChild(el);
+      return el;
+    }
+
+    function closeFastingQuestionModal() {
+      const el = document.getElementById('fastingQuestionModal');
+      if (el) el.style.display = 'none';
+    }
+
+    function dismissFastingModalTemporarily(key) {
+      _fastingModalDismissedForKey = key;
+      closeFastingQuestionModal();
+    }
+
+    function openFastingQuestionModal(p, sysToday) {
       if (!p) return;
-      const sysToday = getSystemTodayYMD();
-      if (didFast) {
-        p.status = 'completed';
-        p.resolvedAt = sysToday;
-        saveState();
-        renderAll();
-      } else {
-        p.status = 'failed';
-        p.resolvedAt = sysToday;
-        p.takhathulNote = '(ماشي احقق الحياة الانا كتبت اني ما عايز احققها)';
-        // عقوبة التخاذل الفورية بعد ضياع الفرصة الثالثة والأخيرة: تصفير الاستريك العام واستريك جميع العادات فوراً مع بقاء المربعات الخضراء
-        state.lastStreakResetDate = sysToday;
-        state.checkinAfterReset = false;
-        state.habitCheckinAfterReset = {};
-        saveState();
-        renderAll();
-        showAppToast('❌ تم تسجيل تخاذل وتصفير الاستريك العام واستريك جميع العادات إلى (0).', 4500);
-      }
+      const modal = ensureFastingQuestionModalEl();
+      const card = document.getElementById('fastingQuestionModalCard');
+      if (!card) return;
+      const isFinal = (p.attemptNumber || 1) >= 2;
+      const tDate = p.targetFastingDate || sysToday;
+      const dName = getArabicDayNameForYMD(tDate);
+      const nextIfDefer = getNextAllowedFastingDate(sysToday);
+      const nextIfDeferName = getArabicDayNameForYMD(nextIfDefer);
+      const key = `${p.id}|${tDate}|${p.attemptNumber}|${sysToday}`;
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:1.15rem; font-weight:900; color:var(--red-ink);">
+            ${isFinal ? '🚨 الفرصة الثانية والأخيرة — يوم الصيام!' : '🌙 سؤال يوم الصيام (الفرصة الأولى)'}
+          </h3>
+          <button type="button" onclick="dismissFastingModalTemporarily('${hbEsc(key)}')" style="border:none; background:none; color:var(--muted); font-size:1.2rem; cursor:pointer; padding:0 4px;" title="إغلاق مؤقت (سيبقى التذكير في الأعلى)">✕</button>
+        </div>
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px; font-size:0.88rem; line-height:1.7;">
+          <div>📅 يوم الاستحقاق: <strong>${dName} (${tDate})</strong></div>
+          <div>⚖️ السبب: <strong>${hbEsc(p.reason || 'مخالفة قانون')}</strong></div>
+        </div>
+        <p style="margin:0 0 10px; font-size:0.98rem; font-weight:800; color:var(--text);">
+          هل أصبحت صائماً اليوم بفضل الله؟
+        </p>
+        <p style="margin:0 0 14px; font-size:0.82rem; color:${isFinal ? 'var(--red-ink)' : 'var(--muted)'}; font-weight:${isFinal ? '800' : '600'}; line-height:1.6;">
+          ${isFinal
+            ? '⚠️ تنبيه حاسم: هذه فرصتك الثانية والأخيرة. اختيار «لا» سيسجّل حالة تخاذل في الإحصائيات ويصفّر عداد الانضباط فوراً.'
+            : `إذا لم تصم اليوم ستنتقل العقوبة تلقائياً للفرصة الثانية والأخيرة: يوم ${nextIfDeferName} (${nextIfDefer}).`}
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn btn-success" style="width:100%; justify-content:center; font-weight:900; padding:11px 14px;" onclick="answerFastingPenalty('${hbEsc(p.id)}', true)">
+            ✅ نعم، أصبحت صائماً بفضل الله
+          </button>
+          <button type="button" class="btn btn-danger" style="width:100%; justify-content:center; font-weight:900; padding:11px 14px;" onclick="answerFastingPenalty('${hbEsc(p.id)}', false)">
+            ${isFinal ? '❌ لا، متخاذل ولست صائماً (تصفير الانضباط)' : `❌ لا، لم أصم اليوم (تأجيل ليوم ${nextIfDeferName})`}
+          </button>
+        </div>
+      `;
+      modal.style.display = 'flex';
     }
 
     function renderFastingPenaltyBanner() {
       checkAndGenerateFastingPenalties();
       const container = document.getElementById('fastingPenaltyBannerContainer');
+      if (!container) return;
       const sysToday = getSystemTodayYMD();
-      const dow = parseYMD(sysToday).getDay(); // 0:Sun, 1:Mon, 2:Tue, 3:Wed, 4:Thu, 5:Fri, 6:Sat
 
-      // البحث عن عقوبة معلقة (pending) واجبة الأداء
-      const pendingList = state.fastingPenalties.filter(p => p.status === 'pending');
+      // ترقية أي عقوبة قديمة معلقة إلى النظام الجديد المبني على التاريخ
+      let migrated = false;
+      (state.fastingPenalties || []).forEach(p => {
+        if (migratePendingFastingPenalty(p, sysToday)) migrated = true;
+      });
+      if (migrated) saveState();
+
+      const pendingList = (state.fastingPenalties || []).filter(p => p && p.status === 'pending');
       if (pendingList.length === 0) {
         container.innerHTML = '';
+        closeFastingQuestionModal();
         return;
       }
 
       const p = pendingList[0];
-      const stage = p.stage || 'monday';
-      let html = '';
+      const tDate = p.targetFastingDate || sysToday;
+      const dName = getArabicDayNameForYMD(tDate);
+      const daysUntil = diffDays(sysToday, tDate);
+      const isFinal = (p.attemptNumber || 1) >= 2;
+      const attemptLabel = isFinal ? 'الفرصة الثانية والأخيرة' : 'الفرصة الأولى';
+      const nextIfDefer = getNextAllowedFastingDate(sysToday);
+      const nextIfDeferName = getArabicDayNameForYMD(nextIfDefer);
 
-      // إذا كانت العقوبة في المرحلة الثالثة والأخيرة (final_monday - الإثنين الذي يلي الخميس)
-      if (stage === 'final_monday') {
-        if (dow === 4 || dow === 5 || dow === 6) {
-          html = `
-            <div class="setup-banner danger-banner">
-              <div>
-                <h3>🚨 الفرصة الثالثة والأخيرة لأداء عقوبة الصيام: يوم الإثنين القادم!</h3>
-                <p style="font-size:0.93rem; font-weight:700;">
-                  يا صلاح، لم تصم يوم الخميس الماضي لأداء عقوبتك بسبب [${p.reason}]. تبقّت لك فرصة أخيرة واحدة فقط وهي <strong>صيام يوم الإثنين القادم</strong> قبل أن تُسجل عليك حالة تخاذل!
-                </p>
-              </div>
-            </div>
-          `;
-        } else if (dow === 0) {
-          if (!p.finalSundayAck) {
-            html = `
-              <div class="setup-banner danger-banner">
-                <div>
-                  <h3>🚨 تذكير الفرصة الأخيرة غداً الإثنين!</h3>
-                  <p style="font-size:0.95rem; font-weight:700;">
-                    "يا صلاح، غداً (الإثنين) هو <strong>آخر يوم في مهلة عقوبة الصيام</strong> المترتبة عليك بسبب [${p.reason}]. إن لم تصم غداً فسيتم تسجيلها كحالة تخاذل وتصفير الاستريك!"
-                  </p>
-                </div>
-                <div>
-                  <button class="btn btn-primary" onclick="acknowledgeFinalSundayReminder('${p.id}')">إن شاء الله سأصوم غداً الإثنين (الفرصة الأخيرة) ✅</button>
-                </div>
-              </div>
-            `;
-          } else {
-            html = `
-              <div class="notice" style="border-color:var(--red); color:var(--red-ink); font-weight:700;">
-                🚨 <strong>تأكيد الاستعداد للفرصة الأخيرة غداً الإثنين:</strong> لأداء العقوبة (${p.reason}).
-              </div>
-            `;
-          }
-        } else {
-          // يوم الإثنين الأخير (أو مهلة الثلاثاء/الأربعاء لحسم السؤال)
-          html = `
-            <div class="setup-banner danger-banner" style="border-width:2px;">
-              <div>
-                <h3>🚨 سؤال الحسم النهائي (آخر يوم في مهلة العقوبة) ${dow >= 2 ? '(مهلة حسم الإثنين الأخير)' : ''}</h3>
-                <p style="font-size:0.98rem; font-weight:800; color:var(--text); margin-bottom:6px;">
-                  "هل أنت صائم الليلة لأداء العقوبة؟" (السبب: ${p.reason})
-                </p>
-                <p style="font-size:0.9rem; font-weight:700; color:var(--red-ink); line-height:1.7;">
-                  ⚠️ تنبيه حاسم: اليوم هو <strong>آخر يوم في مهلة العقوبة</strong>، وإذا لم تصم اليوم فستُسجل عليك حالة <strong>(تخاذل)</strong> بمعنى عدم الانضباط وستظهر لك باللون الأحمر:<br/>
-                  <span style="color:var(--red); font-weight:900; font-size:0.98rem;">(ماشي احقق الحياة الانا كتبت اني ما عايز احققها)</span>
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-success" onclick="answerFinalMondayFasting('${p.id}', true)">نعم، صمت بفضل الله ✅</button>
-                <button class="btn btn-danger" onclick="answerFinalMondayFasting('${p.id}', false)">لا، لم أصم (تسجيل تخاذل وتصفير الاستريك) ❌</button>
-              </div>
-            </div>
-          `;
-        }
-        container.innerHTML = html;
-        return;
-      }
-
-      // المراحل العادية (الفرصة 1: الإثنين -> الفرصة 2: الخميس)
-      if (dow === 0) {
-        // يوم الأحد
-        if (!p.plan) {
-          html = `
-            <div class="setup-banner warn">
-              <div>
-                <h3>🌙 تنبيه عقوبة الصيام الواجبة هذا الأسبوع</h3>
-                <p style="font-size:0.95rem; font-weight:600; color:var(--text);">
-                  "يا صلاح، تترتب عليك عقوبة هذا الأسبوع بسبب [${p.reason}]. العقوبة هي صيام يوم الإثنين أو الخميس؛ فهل ستصوم غداً (الإثنين)؟"
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-success" onclick="chooseSundayFastingPlan('${p.id}', 'monday')">نعم، سأصوم غداً الإثنين</button>
-                <button class="btn btn-outline" onclick="chooseSundayFastingPlan('${p.id}', 'thursday')">لا، سأؤجلها ليوم الخميس</button>
-              </div>
-            </div>
-          `;
-        } else {
-          html = `
-            <div class="notice" style="border-color:var(--amber);">
-              🌙 <strong>عقوبة الصيام المجدولة هذا الأسبوع (${p.reason}):</strong>
-              اخترت: <strong>${p.plan === 'monday' ? 'صيام غداً الإثنين إن شاء الله' : 'تأجيل الصيام ليوم الخميس'}</strong>.
-            </div>
-          `;
-        }
-      } else if (dow === 1 || dow === 2) {
-        // يوم الإثنين (ومعه مهلة يوم الثلاثاء لو لم يفتح التطبيق يوم الإثنين)
-        if (stage === 'monday' && p.plan !== 'thursday' && !p.mondayDeferred) {
-          html = `
-            <div class="setup-banner warn">
-              <div>
-                <h3>🌙 سؤال أداء عقوبة صيام الإثنين (الفرصة الأولى) ${dow === 2 ? '(مهلة يوم الثلاثاء)' : ''}</h3>
-                <p style="font-size:0.95rem; font-weight:600; color:var(--text);">
-                  "هل أنت صائم يوم الإثنين لأداء العقوبة؟" (السبب: ${p.reason})
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-success" onclick="answerMondayFasting('${p.id}', true)">نعم، صمت بفضل الله ✅</button>
-                <button class="btn btn-danger" onclick="answerMondayFasting('${p.id}', false)">لا، لم أصم الإثنين (تأجيل للخميس)</button>
-              </div>
-            </div>
-          `;
-        } else {
-          html = `
-            <div class="notice" style="border-color:var(--amber);">
-              🌙 <strong>عقوبة صيام مجدولة ليوم الخميس القادم (الفرصة الثانية):</strong> بسبب (${p.reason}). استعد لصيام يوم الخميس.
-            </div>
-          `;
-        }
-      } else if (dow === 3) {
-        // يوم الأربعاء (تذكير بصيام الخميس غداً)
-        if (!p.wednesdayAck) {
-          html = `
-            <div class="setup-banner danger-banner">
-              <div>
-                <h3>⚠️ تذكير صيام يوم الخميس غداً</h3>
-                <p style="font-size:0.95rem; font-weight:600;">
-                  "تذكير هام يا صلاح: لديك عقوبة صيام واجبة بسبب [${p.reason}]. غداً يوم الخميس ولابد أن تصوم غداً لأداء عقوبتك، هل أنت مستعد للصيام غداً؟"
-                </p>
-              </div>
-              <div>
-                <button class="btn btn-primary" onclick="acknowledgeWednesdayReminder('${p.id}')">نعم، مستعد للصيام غداً الخميس إن شاء الله ✅</button>
-              </div>
-            </div>
-          `;
-        } else {
-          html = `
-            <div class="notice" style="border-color:var(--green);">
-              ✅ <strong>تم تأكيد الاستعداد لصيام غداً الخميس</strong> لأداء العقوبة (${p.reason}).
-            </div>
-          `;
-        }
-      } else if (dow === 4 || dow === 5) {
-        // يوم الخميس (ومعه مهلة يوم الجمعة لو لم يفتح التطبيق يوم الخميس)
-        if (diffDays(getWeekSundayYMD(sysToday), p.forWeekSunday) > 0) {
-          // العقوبة مخصصة للأسبوع القادم (لأن المخالفة حدثت يوم الخميس/الجمعة)
-          html = `
-            <div class="setup-banner warn">
-              <div>
-                <h3>🌙 عقوبة صيام واجبة (${p.reason})</h3>
-                <p>تبدأ مواعيد أداء هذه العقوبة من يوم الإثنين القادم إن شاء الله.</p>
-              </div>
-            </div>
-          `;
-        } else {
-          html = `
-            <div class="setup-banner danger-banner">
-              <div>
-                <h3>🌙 سؤال أداء عقوبة صيام الخميس ${dow === 5 ? '(مهلة يوم الجمعة)' : ''}</h3>
-                <p style="font-size:0.95rem; font-weight:600;">
-                  "هل أنت صائم يوم الخميس لأداء عقوبتك؟" (السبب: ${p.reason})
-                </p>
-                <p class="hint" style="color:var(--red-ink); margin-top:4px;">
-                  إذا لم تصم الخميس، فستنتقل العقوبة إلى <strong>الفرصة الثالثة والأخيرة (يوم الإثنين القادم)</strong>.
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-success" onclick="answerThursdayFasting('${p.id}', true)">نعم، صمت بفضل الله ✅</button>
-                <button class="btn btn-danger" onclick="answerThursdayFasting('${p.id}', false)">لا، لم أصم الخميس (نقل للفرصة الأخيرة الإثنين القادم)</button>
-              </div>
-            </div>
-          `;
-        }
-      } else if (dow === 6) {
-        // يوم السبت
-        html = `
-          <div class="setup-banner warn">
+      if (daysUntil > 0) {
+        // تذكير أحمر بارز فوق كل التابات من لحظة المخالفة وحتى يوم الصيام (يشمل تخطي الأيام المستثناة)
+        const whenLbl = daysUntil === 1
+          ? `غداً ${dName}`
+          : `يوم ${dName} القادم (بعد ${daysUntil} أيام)`;
+        container.innerHTML = `
+          <div class="setup-banner danger-banner" style="border-width:2px;">
             <div>
-              <h3>🌙 عقوبة صيام واجبة (${p.reason})</h3>
-              <p>ستبدأ متابعة تنفيذ عقوبة الصيام من يوم غدٍ الأحد إن شاء الله.</p>
+              <h3>🚨 تذكير عقوبة صيام واجبة: ${whenLbl} (${tDate}) — ${attemptLabel}</h3>
+              <p style="font-size:0.93rem; font-weight:700; line-height:1.7;">
+                يا صلاح، لديك عقوبة صيام واجبة بسبب: <strong>[${hbEsc(p.reason)}]</strong>.<br/>
+                يوم الصيام المحدد هو <strong>${dName} (${tDate})</strong> (الأيام المستثناة: الجمعة، السبت، الإثنين، الخميس). سيسألك التطبيق تلقائياً صباح يوم الصيام.
+              </p>
             </div>
           </div>
         `;
+        closeFastingQuestionModal();
+      } else {
+        // يوم الصيام نفسه أو بعده -> بانر أحمر + نافذة منبثقة تلقائية بخيارين (أخضر / أحمر)
+        const isLate = daysUntil < 0;
+        container.innerHTML = `
+          <div class="setup-banner danger-banner" style="border-width:2px;">
+            <div>
+              <h3>${isFinal ? '🚨' : '🌙'} سؤال يوم الصيام (${attemptLabel})${isLate ? ` — استحقاق ${dName} ${tDate}` : ''}</h3>
+              <p style="font-size:0.96rem; font-weight:800; color:var(--text); margin-bottom:4px;">
+                "هل أصبحت صائماً اليوم بفضل الله؟" — السبب: <strong>${hbEsc(p.reason)}</strong>
+              </p>
+              <p style="font-size:0.84rem; font-weight:700; color:var(--red-ink);">
+                ${isFinal
+                  ? '⚠️ آخر فرصة: اختيار «لا» يسجل تخاذل في الإحصائيات ويصفّر عداد الانضباط إلى (0).'
+                  : `اختيار «لا» يؤجل العقوبة للفرصة الثانية والأخيرة يوم ${nextIfDeferName} (${nextIfDefer}).`}
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-success" onclick="answerFastingPenalty('${hbEsc(p.id)}', true)">✅ نعم، أصبحت صائماً</button>
+              <button type="button" class="btn btn-danger" onclick="answerFastingPenalty('${hbEsc(p.id)}', false)">${isFinal ? '❌ لا، متخاذل (تصفير الانضباط)' : `❌ لا، تأجيل لـ ${nextIfDeferName}`}</button>
+            </div>
+          </div>
+        `;
+        const key = `${p.id}|${tDate}|${p.attemptNumber}|${sysToday}`;
+        if (_fastingModalDismissedForKey !== key) {
+          openFastingQuestionModal(p, sysToday);
+        }
       }
-
-      container.innerHTML = html;
     }
 
     // ==================== التاب الخامس: Representative Graph + الإحصائيات الشاملة ====================
@@ -28513,7 +28417,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
   // ---------- المفاتيح التي تتم مزامنتها (الباقي خاص بكل جهاز: واجهة، مؤقتات، تنبيهات...) ----------
   const SHARED_KEYS = [
-    'syncResetEpoch', 'startDate', 'habits', 'logs', 'istidrakLogs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
+    'syncResetEpoch', 'startDate', 'habits', 'logs', 'istidrakLogs', 'checkinDays', 'disciplineDays', 'disciplineChallenges', 'freshStartCount', 'exceptionalStartDone', 'specialFreshStartDone', 'freshStartHistory', 'hopeDaysAtPeriodStart', 'weeklyData', 'observations', 'rulesData',
     'fastingPenalties', 'specialGrandReward', 'treeAndShield', 'weeklyHabitHp',
     'weeklyHabitHpResetSunday', 'lastHpAuditDate', 'hpWeekHistory', 'emergencyDays',
     'disciplineStage', 'disciplineStageAck', 'monthlyJackpot', 'studyTasks', 'habitsV2',
@@ -29236,6 +29140,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     })();
     M.tbObligations = mergeList(L.tbObligations, R.tbObligations, g(B, 'tbObligations'), hb, ctx);
     M.exceptionalStartDone = !!(L.exceptionalStartDone || R.exceptionalStartDone);
+    M.specialFreshStartDone = !!(L.specialFreshStartDone || R.specialFreshStartDone);
     M.freshStartCount = Math.max(Number(L.freshStartCount) || 0, Number(R.freshStartCount) || 0);
     M.freshStartHistory = mergeList(L.freshStartHistory, R.freshStartHistory, g(B, 'freshStartHistory'), hb, ctx, { neverDelete: true });
     M.savedTaskCategories = mergeSet3(L.savedTaskCategories, R.savedTaskCategories, g(B, 'savedTaskCategories'), hb);
@@ -30336,9 +30241,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:10px; border-top:1px dashed var(--border);">
             <span class="hint" style="font-size:0.76rem;">عدد مرات تفعيل البداية الجديدة سابقاً: <strong>${usedCount}</strong></span>
-            <button type="button" class="btn btn-primary" style="font-weight:900; padding:10px 20px; background:linear-gradient(135deg, #f59e0b, #d97706); border:none; color:#fff;" onclick="confirmAndTriggerFreshStart()">
-              🌅 تفعيل بداية جديدة الآن
-            </button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              ${!state.specialFreshStartDone ? `
+                <button type="button" class="btn btn-success" style="font-weight:900; padding:10px 18px;" onclick="confirmAndTriggerSpecialFreshStart()" title="لمرة واحدة فقط: تحتفظ بالمهام الأسبوعية وبدون عقوبة صيام ثم تختفي نهائياً">
+                  ✨ بداية جديدة مميزة (مرة واحدة)
+                </button>
+              ` : ''}
+              <button type="button" class="btn btn-primary" style="font-weight:900; padding:10px 20px; background:linear-gradient(135deg, #f59e0b, #d97706); border:none; color:#fff;" onclick="confirmAndTriggerFreshStart()">
+                🌅 تفعيل بداية جديدة الآن
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -30544,7 +30456,8 @@ ${plan.leftoverSurplusMin >= 15 ? `
       return best;
     }
 
-    function executeFreshStartReset() {
+    function executeFreshStartReset(opts = {}) {
+      const isSpecialOneTime = !!(opts && opts.isSpecialOneTime);
       const sysToday = getSystemTodayYMD();
       const curSun = getWeekSundayYMD(sysToday);
       const curHopeDays = getCurrentHopeCleanDaysForSnapshot();
@@ -30619,8 +30532,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }
       state.freshStartCount = (Number(state.freshStartCount) || 0) + 1;
       state.syncResetEpoch = Math.max(Date.now(), (Number(state.syncResetEpoch) || 0) + 1);
+      if (isSpecialOneTime) state.specialFreshStartDone = true;
 
-      state.studyTasks = (state.studyTasks || []).filter(t => !t || t.weekSunday !== curSun);
+      if (!isSpecialOneTime) {
+        state.studyTasks = (state.studyTasks || []).filter(t => !t || t.weekSunday !== curSun);
+      }
 
       try {
         if (typeof evaluateBadgesAndXp === 'function') evaluateBadgesAndXp(false);
@@ -30632,7 +30548,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
         if (ach) ach.highestLevelAck = 1;
       } catch (e) {}
 
-      if (typeof ensureFastingPenaltyRecord === 'function') {
+      if (!isSpecialOneTime && typeof ensureFastingPenaltyRecord === 'function') {
         ensureFastingPenaltyRecord(curSun, `تفعيل زر «بداية جديدة» (المرة رقم ${state.freshStartCount})`);
       }
 
@@ -30643,9 +30559,24 @@ ${plan.leftoverSurplusMin >= 15 ? `
       const tab1Btn = document.querySelector('.tab-btn[onclick*="tab1"]');
       if (typeof switchTab === 'function') switchTab('tab1', tab1Btn);
       if (typeof showAppToast === 'function') {
-        showAppToast(`🌅 تم تفعيل «بداية جديدة» (#${state.freshStartCount}) وأرشفة فترتك السابقة مع فرض عقوبة صيام (الإثنين/الخميس)!`);
+        if (isSpecialOneTime) {
+          showAppToast('✨ تم تفعيل «البداية الجديدة المميزة»! احتُفظ بمهامك الأسبوعية وبدون عقوبة صيام، وسيختفي هذا الزر نهائياً.');
+        } else {
+          const nf = (typeof getNextAllowedFastingDate === 'function') ? getNextAllowedFastingDate(sysToday) : '';
+          showAppToast(`🌅 تم تفعيل «بداية جديدة» (#${state.freshStartCount}) مع فرض عقوبة صيام في أقرب يوم مسموح${nf ? ' (' + getArabicDayNameForYMD(nf) + ' ' + nf + ')' : ''}!`);
+        }
       }
-      return { freshStartCount: state.freshStartCount, hasPenalty: true };
+      return { freshStartCount: state.freshStartCount, hasPenalty: !isSpecialOneTime, isSpecialOneTime };
+    }
+
+    function confirmAndTriggerSpecialFreshStart() {
+      if (state.specialFreshStartDone) return;
+      openAppConfirmDialog(
+        '✨ تأكيد «البداية الجديدة المميزة» (لمرة واحدة)',
+        'هذه البداية المميزة تُستخدم لمرة واحدة فقط ثم يختفي زرها نهائياً:\n• تُصفّر المتتبع الدائري، عداد الانضباط وتحدياته، الـ XP، وتعفي العقوبات المعلقة.\n• ✅ تحتفظ بجميع المهام الأسبوعية المكتوبة حالياً بالكامل.\n• ✅ بدون فرض عقوبة صيام جديدة.\nهل تريد تفعيلها الآن؟',
+        function() { executeFreshStartReset({ isSpecialOneTime: true }); },
+        false
+      );
     }
 
     function confirmAndTriggerFreshStart() {
