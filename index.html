@@ -7436,8 +7436,7 @@ textarea:focus {
     <button class="tab-btn" onclick="switchTab('tab1', this)">4. المتتبع الدائري</button>
     <button class="tab-btn" onclick="switchTab('tabHope', this)">5. عداد الأمل 🌱</button>
     <button class="tab-btn" onclick="switchTab('tabRules', this)">6. القوانين</button>
-    <button class="tab-btn" onclick="switchTab('tab3', this)">7. الملاحظات والحلول</button>
-    <button class="tab-btn" onclick="switchTab('tab4', this)">8. الإحصائيات</button>
+    <button class="tab-btn" onclick="switchTab('tab4', this)">7. الإحصائيات</button>
   </nav>
 
   <div class="container">
@@ -7708,9 +7707,7 @@ textarea:focus {
           <button type="button" id="btnTasksSub_categories" class="tasks-inner-subbtn" onclick="switchTasksInnerSubPage('categories')">
             <span>🗂️ التصنيفات وأنواع المهام</span>
           </button>
-          <button type="button" id="btnTasksSub_advisor" class="tasks-inner-subbtn" onclick="switchTasksInnerSubPage('advisor')">
-            <span>🧭 المستشار الذكي</span>
-          </button>
+
         </div>
 
         <!-- الصفحة الفرعية 1: مهام الأسبوع الدراسي -->
@@ -7808,10 +7805,7 @@ textarea:focus {
           <div id="categoriesStudioPageBox"></div>
         </div>
 
-        <!-- الصفحة الفرعية 4: مستشار التخطيط الأسبوعي الذكي -->
-        <div id="tasksSubPage_advisor" style="display:none;">
-          <div id="advisorStudioPageBox"></div>
-        </div>
+
       </div>
 
       <!-- B. قسم العادات الدورية والخطوات الفرعية وخزان طاقة الصمود (100 HP) -->
@@ -7893,33 +7887,6 @@ textarea:focus {
       </div>
     </section>
 
-
-    <!-- ==================== التاب الثالث: الملاحظات والخطوات العملية ==================== -->
-    <section id="tab3" class="tab-content">
-      <div class="card">
-        <h3 style="margin-bottom:6px;">🔍 OBSERVATIONS & PRACTICAL STEPS</h3>
-        <p class="hint" style="margin-bottom:18px;">
-          دوّن أي ملاحظة ترصدها في سلوكك اليومي واربطها مباشرة بخطوة عملية قابلة للتطبيق.
-        </p>
-
-        <div class="obs-form-grid">
-          <div>
-            <label style="font-size:0.84rem; font-weight:600;">الملاحظة (Observation):</label>
-            <textarea id="obsInput" rows="2" placeholder="مثال: بعد الساعة 10 بالليل بنوم وبكسل أكمل المهام..."></textarea>
-          </div>
-          <div>
-            <label style="font-size:0.84rem; font-weight:600; color:var(--green-ink);">الخطوة العملية لحلها (Practical Step):</label>
-            <textarea id="stepInput" rows="2" placeholder="مثال: لا أخطط لمهمة بعد الساعة 10 أو أجعلها مهمة خفيفة Light mission..."></textarea>
-          </div>
-          <div style="padding-top:26px;">
-            <button class="btn btn-success" style="width:100%;" onclick="addObservationPair()">+ ربط وحفظ</button>
-          </div>
-        </div>
-
-        <div id="observationsListContainer"></div>
-      </div>
-    </section>
-
     <!-- ==================== التاب الرابع الجديد: القوانين (tabRules) ==================== -->
     <section id="tabRules" class="tab-content">
       <div class="stats-subnav-bar" id="rulesSubnavBar">
@@ -7929,9 +7896,7 @@ textarea:focus {
         <button type="button" id="btnRulesSub_fresh_start" class="stats-subnav-btn" onclick="switchRulesSubView('fresh_start')">
           🌅 بداية جديدة
         </button>
-        <button type="button" id="btnRulesSub_exceptional_start" class="stats-subnav-btn" style="display:inline-flex; background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,165,233,0.14)); border-color:rgba(16,185,129,0.45); color:var(--green-ink);" onclick="switchRulesSubView('exceptional_start')">
-          🌟 بداية استثنائية
-        </button>
+
       </div>
 
       <div id="rulesFreshStartView" style="display:none;"></div>
@@ -8164,9 +8129,7 @@ textarea:focus {
         <button type="button" id="btnStatsSub_general" class="stats-subnav-btn active" onclick="switchStatsSubView('general')">
           📊 الإحصائيات العامة وسجل الساعات
         </button>
-        <button type="button" id="btnStatsSub_compass" class="stats-subnav-btn" onclick="switchStatsSubView('compass')">
-          🧭 بوصلة التخطيط الذكي وخريطة المنهج
-        </button>
+
         <button type="button" id="btnStatsSub_challenges" class="stats-subnav-btn" onclick="switchStatsSubView('challenges')">
           ⚔️ التحديات
         </button>
@@ -8178,8 +8141,7 @@ textarea:focus {
         </button>
       </div>
 
-      <!-- الشاشة الفرعية: بوصلة التخطيط الذكي وخريطة المنهج -->
-      <div id="statsPlanningCompassView" style="display:none;"></div>
+
 
       <!-- الشاشة الفرعية: تحديات الانضباط -->
       <div id="statsChallengesView" style="display:none;"></div>
@@ -9703,7 +9665,7 @@ textarea:focus {
         if (ageInDays >= 2 && !isEmergencyDay(dayStr)) {
           if (!state.logs[dayStr]) state.logs[dayStr] = {};
           state.habits.forEach(h => {
-            if (diffDays(h.createdAt, dayStr) >= 0) {
+            if (!h.createdAt || diffDays(h.createdAt, dayStr) >= 0) {
               if (!state.logs[dayStr][h.id]) {
                 state.logs[dayStr][h.id] = 'red';
               }
@@ -10105,7 +10067,7 @@ textarea:focus {
       for (let i = 0; i <= totalDays; i++) {
         const dayStr = addDays(state.startDate, i);
         state.habits.forEach(h => {
-          if (diffDays(h.createdAt, dayStr) >= 0) {
+          if (!h.createdAt || diffDays(h.createdAt, dayStr) >= 0) {
             if (isEmergencyDay(dayStr)) return;
             totalPossible++;
             const st = (state.logs[dayStr] || {})[h.id];
@@ -10300,7 +10262,7 @@ textarea:focus {
         }
         state.habits.forEach(h => {
           // استثناء المربعات الرمادية التي تسبق تاريخ إنشاء العادة
-          if (diffDays(h.createdAt, dayStr) >= 0) {
+          if (!h.createdAt || diffDays(h.createdAt, dayStr) >= 0) {
             totalAvailableSquares++;
             const st = (state.logs[dayStr] || {})[h.id];
             if (st === 'green') {
@@ -15033,7 +14995,9 @@ textarea:focus {
     }
 
     function renderTab3() {
+      return; // Removed in v49
       const list = document.getElementById('observationsListContainer');
+      if (!list) return;
       if (state.observations.length === 0) {
         list.innerHTML = `<p class="empty-note">لا توجد ملاحظات مسجلة بعد.</p>`;
         return;
@@ -16772,34 +16736,23 @@ textarea:focus {
       const sysToday = getSystemTodayYMD();
       const generalView = document.getElementById('statsGeneralView');
       const detailView = document.getElementById('statsHabitDetailView');
-      const compassView = document.getElementById('statsPlanningCompassView');
+      const compassView = null;
       const challengesView = document.getElementById('statsChallengesView');
       const badgesView = document.getElementById('statsBadgesAndRanksView');
       const notifView = document.getElementById('statsNotificationsView');
       const btnGen = document.getElementById('btnStatsSub_general');
-      const btnComp = document.getElementById('btnStatsSub_compass');
       const btnChal = document.getElementById('btnStatsSub_challenges');
       const btnBadges = document.getElementById('btnStatsSub_badges');
       const btnNotif = document.getElementById('btnStatsSub_notifications');
-      const subMode = (state.statsSubView === 'compass' || state.statsSubView === 'badges' || state.statsSubView === 'challenges' || state.statsSubView === 'notifications') ? state.statsSubView : 'general';
+      const subMode = (state.statsSubView === 'badges' || state.statsSubView === 'challenges' || state.statsSubView === 'notifications') ? state.statsSubView : 'general';
       if (btnGen) btnGen.classList.toggle('active', subMode === 'general');
-      if (btnComp) btnComp.classList.toggle('active', subMode === 'compass');
       if (btnChal) btnChal.classList.toggle('active', subMode === 'challenges');
       if (btnBadges) btnBadges.classList.toggle('active', subMode === 'badges');
       if (btnNotif) btnNotif.classList.toggle('active', subMode === 'notifications');
-      try { renderPlanningCompassAnalytics(); } catch (e) { console.error(e); }
       try { if (typeof renderDisciplineChallengesView === 'function') renderDisciplineChallengesView(); } catch (e) { console.error(e); }
       try { if (typeof renderBadgesAndRanksView === 'function') renderBadgesAndRanksView(); } catch (e) { console.error(e); }
       try { if (typeof renderStatsNotificationsView === 'function') renderStatsNotificationsView(); } catch (e) { console.error(e); }
-      if (subMode === 'compass') {
-        if (compassView) compassView.style.display = 'block';
-        if (challengesView) challengesView.style.display = 'none';
-        if (badgesView) badgesView.style.display = 'none';
-        if (notifView) notifView.style.display = 'none';
-        if (generalView) generalView.style.display = 'none';
-        if (detailView) detailView.style.display = 'none';
-        return;
-      } else if (subMode === 'challenges') {
+      if (subMode === 'challenges') {
         if (challengesView) challengesView.style.display = 'block';
         if (compassView) compassView.style.display = 'none';
         if (badgesView) badgesView.style.display = 'none';
@@ -22892,6 +22845,7 @@ textarea:focus {
     }
 
     function switchTab(tabId, btnEl) {
+      if (tabId === 'tab3' || !document.getElementById(tabId)) tabId = 'tabTimeBlocking';
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
       const sec = document.getElementById(tabId);
@@ -23003,7 +22957,7 @@ textarea:focus {
     // [NEW MODULE] 1. الصفحات الفرعية للمهام + التصنيفات المحفوظة + أنواع المهام (Task Types) + وحدة القياس + اسم الخطوة المخصص (Step/Chunk)
     // ============================================================
     function switchTasksInnerSubPage(pageKey) {
-      const valid = ['week', 'quotas', 'categories', 'advisor'];
+      const valid = ['week', 'quotas', 'categories'];
       state.tasksInnerSubPage = valid.includes(pageKey) ? pageKey : 'week';
       saveState();
       applyTasksInnerSubPageUI();
@@ -23014,16 +22968,14 @@ textarea:focus {
         renderWeeklyPlanningWidgets(targetSun);
       } else if (state.tasksInnerSubPage === 'categories') {
         renderCategoriesStudioPage();
-      } else if (state.tasksInnerSubPage === 'advisor') {
-        renderAdvisorStudioPage();
       }
     }
 
     function applyTasksInnerSubPageUI() {
-      const cur = ['week', 'quotas', 'categories', 'advisor'].includes(state.tasksInnerSubPage)
+      const cur = ['week', 'quotas', 'categories'].includes(state.tasksInnerSubPage)
         ? state.tasksInnerSubPage
         : 'week';
-      ['week', 'quotas', 'categories', 'advisor'].forEach(k => {
+      ['week', 'quotas', 'categories'].forEach(k => {
         const pg = document.getElementById('tasksSubPage_' + k);
         const btn = document.getElementById('btnTasksSub_' + k);
         if (pg) pg.style.display = (k === cur) ? 'block' : 'none';
@@ -25439,7 +25391,7 @@ textarea:focus {
     // [NEW MODULE] 4. بوصلة التخطيط الذكي (Planning Analytics) وحساب متوسطات (التصنيف + نوع المهمة) بنافذة متحركة ذكية
     // ============================================================
     function switchStatsSubView(subKey) {
-      state.statsSubView = (subKey === 'compass' || subKey === 'badges' || subKey === 'challenges') ? subKey : 'general';
+      state.statsSubView = (subKey === 'badges' || subKey === 'challenges' || subKey === 'notifications') ? subKey : 'general';
       saveState();
       renderTab4();
     }
@@ -25848,6 +25800,7 @@ textarea:focus {
     }
 
     function renderPlanningCompassAnalytics() {
+      return; // Removed in v49
       const container = document.getElementById('statsPlanningCompassView');
       if (!container) return;
       const cfg = ensurePlanningAnalyticsConfig();
@@ -26841,7 +26794,7 @@ textarea:focus {
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 ${totalOffEntries > 1 ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="clearAdvisorOffDaysForWeek('${targetSun}')">↺ إلغاء الكل</button>` : ''}
-                <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="switchTasksInnerSubPage('advisor')">🧭 تعديل في المستشار</button>
+
               </div>
             </div>
           `;
@@ -28343,6 +28296,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }
 
     function renderAdvisorStudioPage() {
+      return; // Removed in v49
       const box = document.getElementById('advisorStudioPageBox');
       if (!box) return;
       box.innerHTML = buildAdvisorStudioHtmlContent();
@@ -30198,42 +30152,37 @@ ${plan.leftoverSurplusMin >= 15 ? `
       const curWeekTasksCount = (state.studyTasks || []).filter(t => t && t.weekSunday === curSun).length;
       const nextSun = addDays(curSun, 7);
       const nextWeekTasksCount = (state.studyTasks || []).filter(t => t && t.weekSunday === nextSun).length;
+      const totalTasksCount = (state.studyTasks || []).length;
 
       box.innerHTML = `
-        <div class="card" style="border:1.5px solid rgba(245,158,11,0.5); background:linear-gradient(145deg, rgba(245,158,11,0.08), rgba(139,92,246,0.08));">
+        <div class="card" style="border:1.5px solid rgba(245,158,11,0.5); background:linear-gradient(145deg, rgba(245,158,11,0.08), rgba(139,92,246,0.08)); margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div>
-              <h3 style="margin:0; font-size:1.18rem; color:var(--amber-ink);">🌅 بداية جديدة (Fresh Start)</h3>
+              <h3 style="margin:0; font-size:1.18rem; color:var(--amber-ink);">🌅 بداية جديدة (مع عقوبة صيام)</h3>
               <p class="hint" style="margin:4px 0 0; line-height:1.65;">
-                إذا تعقّد الوضع وتراكمت الإخفاقات وأردت فتح صفحة بيضاء نظيفة بدون فقدان تاريخك أو إعداداتك، يمكنك تفعيل «بداية جديدة».
+                إذا تعقّد الوضع خلال الأسبوع وأردت فتح صفحة جديدة مع الحفاظ على سجل إحصائياتك وتاريخك السابق.
               </p>
             </div>
             <span class="chip" style="font-size:0.78rem; font-weight:900; background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.35);">
-              🌙 البداية الجديدة القادمة (#${usedCount + 1}) توجب عقوبة صيام + تذكيرات الإثنين والخميس
+              🌙 البداية الجديدة (#${usedCount + 1}) توجب عقوبة صيام
             </span>
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-bottom:14px;">
             <div style="background:var(--surface); border:1px solid rgba(239,68,68,0.35); border-radius:14px; padding:12px;">
-              <div style="font-weight:900; font-size:0.86rem; color:var(--danger); margin-bottom:6px;">🔄 ما سيُعاد ضبطه الآن:</div>
+              <div style="font-weight:900; font-size:0.86rem; color:var(--danger); margin-bottom:6px;">🔄 ما سيُعاد ضبطه:</div>
               <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
-                <li>تصفير عداد الانضباط وتصفير جميع تحديات الانضباط للبدء من التحدي الأول (1 يوم) والمرحلة 1.</li>
-                <li>تصفير المتتبع الدائري لتحديد تاريخ بداية جديد ونسبة التزام أسبوعية جديدة.</li>
-                <li>تصفير نقاط الخبرة (XP) والرجوع للمستوى الأول (Lv 1) وإرجاع الـ HP إلى 100.</li>
-                <li>إلغاء العقوبات النشطة حالياً (${activePenaltiesCount}) مع إبقائها في السجل التاريخي.</li>
-                <li>حذف مهام الأسبوع الحالي فقط (${curWeekTasksCount} مهمة).</li>
-                <li><strong>تُؤرشف إحصائيات فترتك الحالية في سجل الفترات، وتُفرض عقوبة صيام جديدة مرتبطة بتذكيرات الإثنين والخميس وإشعارات التطبيق!</strong></li>
+                <li>تصفير عداد الانضباط وتحديات الانضباط للبدء من التحدي الأول (1 يوم).</li>
+                <li>تصفير المتتبع الدائري لتحديد تاريخ بداية جديد.</li>
+                <li>تصفير نقاط الخبرة (XP) وإرجاع الـ HP إلى 100.</li>
+                <li>حذف مهام الأسبوع الحالي فقط (${curWeekTasksCount} مهمة) وفرض عقوبة صيام جديدة.</li>
               </ul>
             </div>
 
             <div style="background:var(--surface); border:1px solid rgba(16,185,129,0.4); border-radius:14px; padding:12px;">
-              <div style="font-weight:900; font-size:0.86rem; color:var(--green-ink); margin-bottom:6px;">🛡️ ما سيبقى محفوظاً 100% بلا أي تغيير:</div>
+              <div style="font-weight:900; font-size:0.86rem; color:var(--green-ink); margin-bottom:6px;">🛡️ ما يبقى محفوظاً:</div>
               <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
-                <li>التصنيفات المحفوظة وشجرة المنهج الطبي.</li>
-                <li>الإحصائيات السابقة وسجل ساعات المذاكرة والوسيط الإحصائي للمستشار الذكي.</li>
-                <li>تاريخ العقوبات والمخالفات السابقة بالكامل.</li>
-                <li>إعدادات Time Blocking (أوقات البلوكات والمهام والالتزامات المحفوظة فيها).</li>
-                <li>مهام الأسبوع التالي (${nextWeekTasksCount} مهمة).</li>
+                <li>التصنيفات وشجرة المنهج، الإحصائيات السابقة، Time Blocking، مهام الأسبوع القادم (${nextWeekTasksCount} مهمة)، وقائمة الأمنيات.</li>
                 <li><strong>عداد الأمل (كل أيامه ومعاركه وأوسمته) لا يُمسّ أبداً.</strong></li>
               </ul>
             </div>
@@ -30241,19 +30190,200 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:10px; border-top:1px dashed var(--border);">
             <span class="hint" style="font-size:0.76rem;">عدد مرات تفعيل البداية الجديدة سابقاً: <strong>${usedCount}</strong></span>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              ${!state.specialFreshStartDone ? `
-                <button type="button" class="btn btn-success" style="font-weight:900; padding:10px 18px;" onclick="confirmAndTriggerSpecialFreshStart()" title="لمرة واحدة فقط: تحتفظ بالمهام الأسبوعية وبدون عقوبة صيام ثم تختفي نهائياً">
-                  ✨ بداية جديدة مميزة (مرة واحدة)
-                </button>
-              ` : ''}
-              <button type="button" class="btn btn-primary" style="font-weight:900; padding:10px 20px; background:linear-gradient(135deg, #f59e0b, #d97706); border:none; color:#fff;" onclick="confirmAndTriggerFreshStart()">
-                🌅 تفعيل بداية جديدة الآن
-              </button>
+            <button type="button" class="btn btn-primary" style="font-weight:900; padding:10px 20px; background:linear-gradient(135deg, #f59e0b, #d97706); border:none; color:#fff;" onclick="confirmAndTriggerFreshStart()">
+              🌅 تفعيل بداية جديدة الآن
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="completeFreshStartCard" style="border:1.5px solid rgba(16,185,129,0.55); background:linear-gradient(145deg, rgba(16,185,129,0.09), rgba(14,165,233,0.07));">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0; font-size:1.18rem; color:var(--green-ink);">✨ Fresh Start (صفحة بيضاء نظيفة بلا عقوبة)</h3>
+              <p class="hint" style="margin:4px 0 0; line-height:1.65;">
+                تصفير نظيف لكل السجلات والمهام والعقوبات القديمة للانطلاق من الصفر مع الحفاظ الكامل على إعداداتك وبنية يومك وعداد الأمل.
+              </p>
             </div>
+            <span class="chip done" style="font-size:0.78rem; font-weight:900;">
+              🌿 بدون عقوبة صيام
+            </span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div style="background:var(--surface); border:1px solid rgba(239,68,68,0.35); border-radius:14px; padding:12px;">
+              <div style="font-weight:900; font-size:0.86rem; color:var(--danger); margin-bottom:6px;">🧹 ما سيُحذف ويُصفّر بالكامل:</div>
+              <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
+                <li>جميع عقوبات الصيام (${activePenaltiesCount} نشطة وكل السجل) وسجل مخالفات القوانين.</li>
+                <li>تاريخ البداية والمتتبع الدائري، عداد الانضباط وتحدياته، الأوسمة، نقاط الخبرة (XP)، والـ HP (يرجع 100%).</li>
+                <li>جميع الإحصائيات القديمة وسجل ساعات المذاكرة، رصيد الذهب، والرصيد الشهري للمكافآت.</li>
+                <li>جميع المهام الأسبوعية (${totalTasksCount} مهمة في الأسبوع الحالي والقادم) والمهام المكتوبة داخل بلوكات Time Blocking.</li>
+              </ul>
+            </div>
+
+            <div style="background:var(--surface); border:1px solid rgba(16,185,129,0.45); border-radius:14px; padding:12px;">
+              <div style="font-weight:900; font-size:0.86rem; color:var(--green-ink); margin-bottom:6px;">🛡️ ما سيبقى محفوظاً 100% بلا أي مساس:</div>
+              <ul style="margin:0; padding-inline-start:18px; font-size:0.8rem; line-height:1.8; color:var(--text);">
+                <li><strong>عداد الأمل بالكامل</strong> (أيامه ومعاركه وتحدياته وأوسمته).</li>
+                <li>بلوكات <strong>Time Blocking</strong> وأوقاتها، الحصص الأسبوعية الثابتة، والتزاماتك.</li>
+                <li>العادات الدورية (اليومية والأسبوعية)، عادات المتتبع الدائري، وقائمة القوانين نفسها (بمخالفات صفر).</li>
+                <li>التصنيفات المحفوظة وشجرة المنهج الطبي، و<strong>قائمة الأمنيات المحققة</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; align-items:center; padding-top:10px; border-top:1px dashed var(--border);">
+            <button type="button" id="btnEnglishFreshStart" class="btn btn-success" style="font-weight:900; padding:11px 24px; font-size:0.95rem; letter-spacing:0.3px;" onclick="confirmAndTriggerCompleteFreshStart()">
+              Fresh Start
+            </button>
           </div>
         </div>
       `;
+    }
+
+    function executeCompleteFreshStart() {
+      const sysToday = getSystemTodayYMD();
+      const curSun = getWeekSundayYMD(sysToday);
+
+      // 1. Reset Fasting Penalties & Rules violation logs (keep unifiedRules themselves)
+      state.fastingPenalties = [];
+      if (state.rulesData) {
+        state.rulesData.violationLogs = [];
+        if (Array.isArray(state.rulesData.unifiedRules)) {
+          state.rulesData.unifiedRules.forEach(r => {
+            if (!r) return;
+            r.currentStrikeCount = 0;
+            if (Array.isArray(r.strikeLog)) r.strikeLog = [];
+          });
+        }
+      }
+
+      // 2. Reset Start Date & Circular Tracker logs (keep state.habits list)
+      state.startDate = null;
+      state.startDateLocked = false;
+      state.logs = {};
+      state.istidrakLogs = {};
+      state.checkinDays = {};
+      state.weeklyData = {};
+      state.emergencyDays = {};
+      state.lastHpAuditDate = null;
+      if (typeof ensureHpState === 'function') ensureHpState();
+      state.weeklyHabitHp = 100;
+      state.weeklyHabitHpResetSunday = curSun;
+      state.hpWeekHistory = {};
+
+      // 3. Reset daily completion flags on habitsV2 while preserving all habit definitions/tiers/subSteps
+      (state.habitsV2 || []).forEach(h => {
+        if (!h) return;
+        h.done = false;
+        h.lastDoneDate = null;
+        h.failedTodayDate = null;
+        h.lockedFailedDate = null;
+        h.resolvedPartialDate = null;
+        h.history = {};
+        h.hpDeductedByHopeDates = {};
+        h.bonusHpDates = {};
+        if (Array.isArray(h.subSteps)) {
+          h.subSteps.forEach(s => {
+            if (!s) return;
+            s.done = false;
+            s.failedDate = null;
+            s.deductedHpToday = 0;
+          });
+        }
+      });
+
+      // 4. Reset Discipline & Discipline Challenges
+      state.disciplineDays = {};
+      state.disciplineChallenges = {
+        completedIds: {},
+        highestUnlockedIndex: 0,
+        activeIndex: 0,
+        failedCount: 0,
+        lastFailedDate: null,
+        lastObservedStreak: 0
+      };
+      state.disciplineStage = 1;
+      state.disciplineStageAck = { 1: true, 2: false, 3: false, 4: false };
+      state.lastStreakResetDate = null;
+      state.lastStreakResetTimestamp = 0;
+      state.checkinAfterReset = false;
+      state.habitCheckinAfterReset = false;
+
+      // 5. Reset ALL Statistics, Study Time Logs, Fresh Start History
+      state.studyTimeLogs = [];
+      state.freshStartHistory = [];
+      state.freshStartCount = 0;
+      state.planningCalibrationStartDate = sysToday;
+
+      // 6. Reset Gold Wallet, Unclaimed Rewards, Monthly Jackpot
+      state.goldWallet = { coins: 0, rewardedTotalMinutes: 0, carryMinutes: 0, purchases: [] };
+      state.unclaimedRewards = [];
+      state.monthlyJackpot = {
+        month: sysToday.slice(0, 7),
+        totalAllowanceHours: 30,
+        hoursUsed: 0,
+        rewardsWon: []
+      };
+
+      // 7. Delete ALL Weekly Tasks (Current & Next Week)
+      state.studyTasks = [];
+
+      // 8. Clear ONLY tasks written inside Time Blocking (KEEP blocks & fixedQuotaRules 100%)
+      if (typeof ensureTimeBlockingState === 'function') ensureTimeBlockingState();
+      if (state.timeBlocking) {
+        state.timeBlocking.daysTasks = {};
+        state.timeBlocking.fixedQuotaOverrides = {};
+        state.timeBlocking.deletedTaskIds = {};
+        state.timeBlocking.popupAckLog = { dailyShownDate: null, preShownMap: {}, dueShownMap: {} };
+      }
+
+      // 9. Reset ALL Badges / Achievements & XP back to 0 / Lv 1
+      state.achievementsState = {
+        unlocked: {},
+        highestLevelAck: 1,
+        bestStreakRecorded: 0,
+        filterCat: 'all',
+        filterStatus: 'all'
+      };
+      state.xpResetOffset = 0;
+      try {
+        const curMetrics = (typeof computeUserLiveStatsForBadges === 'function') ? computeUserLiveStatsForBadges() : null;
+        if (curMetrics && typeof curMetrics.rawTotalXp === 'number') {
+          state.xpResetOffset = curMetrics.rawTotalXp;
+        }
+        state.achievementsState.unlocked = {};
+        state.achievementsState.highestLevelAck = 1;
+      } catch (e) {}
+
+      // PRESERVED 100% UNTOUCHED:
+      // - state.hopeCounter (all days, challenges/battles, badges)
+      // - state.timeBlocking.blocks & fixedQuotaRules & state.tbObligations
+      // - state.habitsV2 (definitions), state.habits (circular list)
+      // - state.weeklyFixedQuotas
+      // - state.savedTaskCategories, state.categoryTaskTypesConfig, state.medicalCurriculum
+      // - state.rulesData.unifiedRules
+      // - state.fulfilledWishes
+      // - state.rewardsTiers
+
+      state.syncResetEpoch = Math.max(Date.now(), (Number(state.syncResetEpoch) || 0) + 1);
+      saveState();
+      renderAll();
+      try { if (typeof renderFastingPenaltyGlobalUI === 'function') renderFastingPenaltyGlobalUI(); } catch (e) {}
+      try { if (typeof scheduleNotifSync === 'function') scheduleNotifSync(200); } catch (e) {}
+
+      if (typeof showAppToast === 'function') {
+        showAppToast('✨ تم تنفيذ Fresh Start بنجاح! عداد الأمل وبلوكاتك وتصنيفاتك وقائمة أمنياتك محفوظة 100%.');
+      }
+      return { freshStartDone: true };
+    }
+
+    function confirmAndTriggerCompleteFreshStart() {
+      openAppConfirmDialog(
+        '✨ تأكيد Fresh Start',
+        'سيتم تصفير عقوبات الصيام، تاريخ البداية والمتتبع الدائري، عداد الانضباط وتحدياته، الأوسمة، الـ XP، الذهب، الإحصائيات القديمة، كل المهام الأسبوعية، ومهام Time Blocking.\n\nوسيبقى محفوظاً 100%: عداد الأمل وتحدياته، أوقات بلوكات Time Blocking، العادات اليومية، الحصص الثابتة، التصنيفات والمنهج، القوانين، وقائمة الأمنيات.\n\nهل تريد تنفيذ Fresh Start الآن؟',
+        function() { executeCompleteFreshStart(); },
+        true
+      );
     }
 
     function renderExceptionalStartTabView() {
@@ -31082,16 +31212,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
 <div id="fbSyncModal" onclick="if(event.target===this) closeFbSyncModal()">
   <div class="fb-sync-box">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-      <h3 style="margin:0;">☁️ المزامنة اليدوية والنسخ الاحتياطية</h3>
+      <h3 style="margin:0;">☁️ المزامنة اليدوية والنسخ السحابية</h3>
       <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;" onclick="closeFbSyncModal()">✕</button>
     </div>
-    <p id="fbSyncStatusText" style="font-size:0.8rem; color:var(--muted,#6a7392); margin:0 0 10px;">
-      المزامنة تلقائية وذكية بالاتجاهين فور توفر الإنترنت: يدمج التطبيق تقدّم الجهازين (العادات، المهام، المتتبع الدائري، وبلوكات الوقت بالأحدث وسجل الحذف) تلقائياً بدون فقدان أي إنجاز، وفي حالة انقطاع النت تُحفظ التغييرات وتُرفع تلقائياً فور عودة الشبكة.
+    <p id="fbSyncStatusText" style="font-size:0.8rem; color:var(--muted,#6a7392); margin:0 0 10px; line-height:1.6;">
+      المزامنة يدوية 100% (استبدال كامل بدون دمج وبدون أي مزامنة تلقائية): عند الرفع تُحفظ النسخة السحابية السابقة تلقائياً ضمن آخر 6 نسخ احتياطية في السحابة، وعند التنزيل تُستبدل بيانات هذا الجهاز بأحدث نسخة في السحابة مع حفظ نسخة محلية احتياطية قبل الاستبدال.
     </p>
 
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-      <button type="button" class="btn btn-primary" style="flex:1; min-width:140px; font-weight:800;" onclick="forcePushToFb()">⬆️ رفع نسختي للسحابة</button>
-      <button type="button" class="btn btn-outline" style="flex:1; min-width:140px; font-weight:800;" onclick="manualPullFromFb()">⬇️ جلب النسخة من السحابة</button>
+      <button type="button" id="btnManualPushCloud" class="btn btn-primary" style="flex:1; min-width:140px; font-weight:800;" onclick="forcePushToFb()">⬆️ رفع للسحابة</button>
+      <button type="button" id="btnManualPullCloud" class="btn btn-outline" style="flex:1; min-width:140px; font-weight:800;" onclick="manualPullFromFb()">⬇️ تنزيل من السحابة</button>
     </div>
 
     <details style="margin-bottom:12px; background:var(--surface-2,#eff1f9); border-radius:12px; padding:8px 10px; border:1px solid var(--border,#e4e7f2);">
@@ -31107,17 +31237,28 @@ ${plan.leftoverSurplusMin >= 15 ? `
       </div>
     </details>
 
-    <!-- سجل النسخ الاحتياطية السابقة (آخر 6 تحديثات) -->
-    <div style="border-top:1px dashed var(--border, rgba(148,163,184,0.35)); padding-top:10px;">
+    <!-- النسخ الاحتياطية السحابية (آخر 6 رفعات في Firebase) -->
+    <div style="border-top:1px dashed var(--border, rgba(148,163,184,0.35)); padding-top:10px; margin-bottom:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <div>
-          <strong style="font-size:0.84rem;">🕰️ النسخ الاحتياطية السابقة (آخر 6 تحديثات)</strong>
-          <div style="font-size:0.72rem; color:var(--muted,#6a7392);">تُحفظ تلقائياً قبل أي جلب أو بعد كل رفع لتستعيد شغلك لو حصل أي خطأ.</div>
+          <strong style="font-size:0.84rem;">☁️ النسخ الاحتياطية السحابية (آخر 6 نسخ)</strong>
+          <div style="font-size:0.72rem; color:var(--muted,#6a7392);">تُحفظ تلقائياً في السحابة قبل كل عملية رفع جديدة لاستعادتها بضغطة زر.</div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem; padding:4px 8px;" onclick="createManualFbBackupNow()">📸 حفظ نسخة الآن</button>
+        <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem; padding:4px 8px;" onclick="refreshCloudBackupsListUI()">🔄 تحديث القائمة</button>
+      </div>
+      <div id="fbCloudBackupHistoryList" class="fb-backup-list"></div>
+    </div>
+
+    <!-- سجل النسخ الاحتياطية المحلية (آخر 6 نسخ على هذا الجهاز) -->
+    <details style="border-top:1px dashed var(--border, rgba(148,163,184,0.35)); padding-top:10px;">
+      <summary style="font-size:0.82rem; font-weight:800; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+        <span>🕰️ النسخ الاحتياطية المحلية على هذا الجهاز (آخر 6 نسخ)</span>
+      </summary>
+      <div style="display:flex; justify-content:flex-end; margin:6px 0;">
+        <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem; padding:4px 8px;" onclick="createManualFbBackupNow()">📸 حفظ نسخة محلية الآن</button>
       </div>
       <div id="fbBackupHistoryList" class="fb-backup-list"></div>
-    </div>
+    </details>
 
     <div id="hbOtaBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border, rgba(148,163,184,0.35)); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
       <div style="font-size:0.78rem; color:var(--muted,#6a7392);">
@@ -31135,19 +31276,14 @@ ${plan.leftoverSurplusMin >= 15 ? `
   const BACKUPS_KEY = '__habitico_fb_backups';
   const BASE_SNAP_KEY = '__habitico_fb_last_base';
   const STORAGE_K = 'habitico_production_v1';
-  const MAX_BACKUPS = 6; // يحفظ آخر 6 نسخ احتياطية على الأقل
-  const MIN_PASSIVE_PULL_COOLDOWN_MS = 6000;
+  const MAX_BACKUPS = 6;
   const origSetItem = localStorage.setItem.bind(localStorage);
   const origRemoveItem = localStorage.removeItem.bind(localStorage);
   const origClear = localStorage.clear.bind(localStorage);
 
   let isApplyingRemote = false;
   let lastSyncedSharedSig = '';
-  let autoSyncInFlight = false;
-  let autoSyncQueued = false;
-  let autoSyncDebounceTimer = null;
-  let lastAutoBackupTs = 0;
-  let lastSyncCompletedAt = 0;
+  let cachedCloudBackups = [];
 
   function isInternalKey(k) {
     return !k
@@ -31194,45 +31330,42 @@ ${plan.leftoverSurplusMin >= 15 ? `
       if (stateOrRaw && typeof stateOrRaw === 'object') {
         parsed = stateOrRaw;
       } else {
-        const raw = typeof stateOrRaw === 'string' ? stateOrRaw : localStorage.getItem(STORAGE_K);
-        if (raw) parsed = JSON.parse(raw);
+        const raw = (typeof stateOrRaw === 'string') ? stateOrRaw : localStorage.getItem(STORAGE_K);
+        if (!raw) return '';
+        parsed = JSON.parse(raw);
       }
       if (!parsed || typeof parsed !== 'object') return '';
       if (E && typeof E.sharedSnapshot === 'function' && typeof E.stable === 'function') {
         return E.stable(E.sharedSnapshot(parsed));
       }
-      const copy = Object.assign({}, parsed);
-      delete copy.highestTimestamp;
-      delete copy.sync;
-      return JSON.stringify(copy);
+      return JSON.stringify(parsed);
     } catch (e) {
       return '';
     }
   }
 
   function getCfg() {
+    let cfg = {};
     try {
       const raw = localStorage.getItem(CFG_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) cfg = JSON.parse(raw) || {};
     } catch (e) {}
-    return {
-      url: '',
-      secret: '',
-      deviceId: 'dev_' + Math.random().toString(36).slice(2, 10),
-      lastTs: 0,
-      lastRemoteUpdatedAt: 0,
-      dirty: false
-    };
+    if (!cfg.deviceId) {
+      cfg.deviceId = 'dev_' + Math.random().toString(36).slice(2, 10);
+      try { origSetItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+    return cfg;
   }
 
   function notifyNativeWidgetSyncConfig(cfg) {
     try {
-      if (window.HabiticoNativeWidget && typeof window.HabiticoNativeWidget.saveSyncConfig === 'function') {
-        window.HabiticoNativeWidget.saveSyncConfig(
-          (cfg && cfg.url) ? String(cfg.url) : '',
-          (cfg && cfg.secret) ? String(cfg.secret) : '',
-          (cfg && cfg.deviceId) ? String(cfg.deviceId) : ''
-        );
+      const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HabiticoWidget;
+      if (plugin && typeof plugin.setSyncConfig === 'function') {
+        plugin.setSyncConfig({
+          url: (cfg && cfg.url) ? String(cfg.url).trim() : '',
+          secret: (cfg && cfg.secret) ? String(cfg.secret).trim() : '',
+          deviceId: (cfg && cfg.deviceId) ? String(cfg.deviceId) : ''
+        }).catch(() => {});
       }
     } catch (e) {}
   }
@@ -31248,6 +31381,14 @@ ${plan.leftoverSurplusMin >= 15 ? `
     const cleanRoom = cfg.secret.trim().replace(/[.#$\[\]\/]/g, '_');
     const room = encodeURIComponent(cleanRoom);
     return `${base}/habitico_rooms/${room}.json`;
+  }
+
+  function getBackupsEndpoint(cfg) {
+    if (!cfg || !cfg.url || !cfg.secret) return null;
+    const base = cfg.url.trim().replace(/\/+$/, '');
+    const cleanRoom = cfg.secret.trim().replace(/[.#$\[\]\/]/g, '_');
+    const room = encodeURIComponent(cleanRoom);
+    return `${base}/habitico_rooms/${room}_backups.json`;
   }
 
   function getAllAppData() {
@@ -31338,13 +31479,13 @@ ${plan.leftoverSurplusMin >= 15 ? `
     if (!box) return;
     const list = getBackupsList();
     if (list.length === 0) {
-      box.innerHTML = '<div class="hint" style="text-align:center; padding:10px; font-size:0.75rem;">لا توجد نسخ محفوظة بعد — ستُحفظ تلقائياً عند أول رفع أو جلب، أو اضغط «📸 حفظ نسخة الآن».</div>';
+      box.innerHTML = '<div class="hint" style="text-align:center; padding:10px; font-size:0.75rem;">لا توجد نسخ محلية بعد — ستُحفظ تلقائياً قبل أي تنزيل أو رفع.</div>';
       return;
     }
     box.innerHTML = list.map((bk, idx) => `
       <div class="fb-backup-row">
         <div style="min-width:0; flex:1;">
-          <div style="font-weight:800; color:var(--text);">${idx === 0 ? '🟢 ' : '🕰️ '}${bk.reason || 'نسخة محفوظة'}</div>
+          <div style="font-weight:800; color:var(--text);">${idx === 0 ? '🟢 ' : '🕰️ '}${bk.reason || 'نسخة محلية'}</div>
           <div style="font-size:0.7rem; color:var(--muted,#6a7392); margin-top:2px;">${fmtBackupDate(bk.ts)} • ${bk.summary || ''}</div>
         </div>
         <button type="button" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:4px 8px; white-space:nowrap;" onclick="restoreFbBackupById('${bk.id}')">↩️ استعادة</button>
@@ -31352,19 +31493,61 @@ ${plan.leftoverSurplusMin >= 15 ? `
     `).join('');
   }
 
-  function loadSyncBase() {
-    try {
-      const raw = localStorage.getItem(BASE_SNAP_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return null;
+  function renderCloudBackupsList(list) {
+    const box = document.getElementById('fbCloudBackupHistoryList');
+    if (!box) return;
+    const arr = Array.isArray(list) ? list : [];
+    if (arr.length === 0) {
+      box.innerHTML = '<div class="hint" style="text-align:center; padding:10px; font-size:0.75rem;">لا توجد نسخ احتياطية سحابية بعد — ستُحفظ النسخة السابقة هنا تلقائياً عند كل عملية رفع جديدة (حتى 6 نسخ).</div>';
+      return;
+    }
+    box.innerHTML = arr.map((bk, idx) => `
+      <div class="fb-backup-row">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:800; color:var(--text);">${idx === 0 ? '☁️ ' : '🕰️ '}نسخة سحابية #${idx + 1}</div>
+          <div style="font-size:0.7rem; color:var(--muted,#6a7392); margin-top:2px;">${fmtBackupDate(bk.ts || bk.updatedAt)} • ${bk.summary || 'نسخة بيانات'}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:4px 8px; white-space:nowrap;" onclick="restoreCloudBackupById('${bk.id}')">↩️ استعادة</button>
+      </div>
+    `).join('');
   }
 
-  function saveSyncBase(snap) {
+  async function fetchCloudBackupsList() {
+    const cfg = getCfg();
+    const backupsEp = getBackupsEndpoint(cfg);
+    if (!backupsEp) {
+      cachedCloudBackups = [];
+      return [];
+    }
     try {
-      if (snap && typeof snap === 'object') origSetItem(BASE_SNAP_KEY, JSON.stringify(snap));
-    } catch (e) {}
+      const res = await fetch(backupsEp + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res || !res.ok) return cachedCloudBackups;
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        cachedCloudBackups = data.filter(Boolean).slice(0, MAX_BACKUPS);
+      } else if (data && typeof data === 'object') {
+        cachedCloudBackups = Object.values(data).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, MAX_BACKUPS);
+      } else {
+        cachedCloudBackups = [];
+      }
+      return cachedCloudBackups;
+    } catch (e) {
+      return cachedCloudBackups;
+    }
   }
+
+  window.refreshCloudBackupsListUI = async function() {
+    const box = document.getElementById('fbCloudBackupHistoryList');
+    const cfg = getCfg();
+    if (!getBackupsEndpoint(cfg)) {
+      if (box) box.innerHTML = '<div class="hint" style="text-align:center; padding:10px; font-size:0.75rem;">أدخل إعدادات Firebase أولاً لعرض النسخ السحابية.</div>';
+      return [];
+    }
+    if (box) box.innerHTML = '<div class="hint" style="text-align:center; padding:10px; font-size:0.75rem;">⏳ جاري جلب قائمة النسخ السحابية...</div>';
+    const list = await fetchCloudBackupsList();
+    renderCloudBackupsList(list);
+    return list;
+  };
 
   function updateSyncIndicatorsUI() {
     const cfg = getCfg();
@@ -31399,18 +31582,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }
   }
 
-  function scheduleAutoTwoWaySync(delayMs, reason) {
-    const cfg = getCfg();
-    if (!getEndpoint(cfg)) return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-    if (autoSyncDebounceTimer) clearTimeout(autoSyncDebounceTimer);
-    autoSyncDebounceTimer = setTimeout(() => {
-      autoSyncDebounceTimer = null;
-      syncWithCloudSmart(reason || 'auto_edit', { silent: true });
-    }, Math.max(400, delayMs || 2200));
-  }
-
-  // لا يتم تفعيل المزامنة إلا عند تغيّر فعلي في البيانات المشتركة فقط (وليس التنقل أو تغيير اليوم أو عرض التبويبات)
+  // 100% Manual Sync: only flag local changes visually, NEVER auto-push or auto-pull
   function markLocalChangesPending() {
     if (isApplyingRemote) return;
     const currentSharedSig = getSharedStateSignature();
@@ -31423,15 +31595,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
       cfg.dirty = true;
       cfg.localDirtyAt = Date.now();
       saveCfg(cfg);
-      updateSyncIndicatorsUI();
-      scheduleAutoTwoWaySync(2200, 'local_edit');
-    } else {
-      if (cfg.dirty) {
-        cfg.dirty = false;
-        saveCfg(cfg);
-      }
-      updateSyncIndicatorsUI();
+    } else if (cfg.dirty) {
+      cfg.dirty = false;
+      saveCfg(cfg);
     }
+    updateSyncIndicatorsUI();
   }
 
   localStorage.setItem = function(k, v) {
@@ -31445,279 +31613,108 @@ ${plan.leftoverSurplusMin >= 15 ? `
   localStorage.clear = function() {
     const cfg = getCfg();
     const backups = getBackupsList();
-    const base = loadSyncBase();
     origClear();
     saveCfg(cfg);
     saveBackupsList(backups);
-    if (base) saveSyncBase(base);
     markLocalChangesPending();
   };
 
-  function applyMergedAppStateLive(mergedPayload, mergedStateObj) {
-    isApplyingRemote = true;
-    try {
-      Object.keys(mergedPayload).forEach(k => {
-        if (!isInternalKey(k)) origSetItem(k, mergedPayload[k]);
-      });
-      if (mergedStateObj && typeof state === 'object' && state) {
-        Object.keys(mergedStateObj).forEach(k => {
-          state[k] = mergedStateObj[k];
-        });
-      }
-      try {
-        const editing = (typeof isUserActivelyEditingInput === 'function') && isUserActivelyEditingInput();
-        if (!editing && typeof renderAll === 'function') {
-          renderAll();
-        }
-        if (typeof renderFoxHubChangeJourney === 'function') renderFoxHubChangeJourney();
-        if (typeof renderFoxHubActiveChallenges === 'function') renderFoxHubActiveChallenges();
-        if (typeof renderFulfilledWishesTab === 'function') renderFulfilledWishesTab();
-        if (typeof window.__habiticoPushWidgetOnly === 'function') window.__habiticoPushWidgetOnly();
-      } catch (e) {
-        console.error('Live sync re-render error:', e);
-      }
-      // تحديث البصمة المشتركة قبل فك الحماية حتى لا تتسبب أي كتابة جانبية أثناء renderAll في حلقة مزامنة
-      const postSig = getSharedStateSignature();
-      if (postSig) lastSyncedSharedSig = postSig;
-    } finally {
-      isApplyingRemote = false;
-    }
-  }
-
-  async function syncWithCloudSmart(reason, opts) {
-    opts = opts || {};
-    const silent = opts.silent !== false;
+  async function pushToFirebaseManual() {
     const cfg = getCfg();
     const endpoint = getEndpoint(cfg);
+    const backupsEp = getBackupsEndpoint(cfg);
     if (!endpoint) {
-      if (!silent) {
-        openFbSyncModal();
-        toast('⚙️ أدخل رابط Firebase وكلمة سر الغرفة أولاً ثم اضغط حفظ.');
-      }
-      updateSyncIndicatorsUI();
+      openFbSyncModal();
+      toast('⚙️ أدخل رابط Firebase وكلمة سر الغرفة أولاً ثم اضغط حفظ.');
       return { status: 'no_config' };
     }
-
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      if (!silent) toast('📡 لا يوجد إنترنت الآن — تغييراتك محفوظة محلياً وستتزامن تلقائياً فور عودة الشبكة.');
+      toast('📡 لا يوجد إنترنت الآن — اتصل بالإنترنت ثم اضغط «رفع للسحابة».');
       updateSyncIndicatorsUI();
       return { status: 'offline' };
     }
 
-    // فترة تهدئة للجلب الصامت عند الرجوع للتطبيق إذا لم يكن هناك تعديل محلي معلق
-    const nowStart = Date.now();
-    const isPassiveCheck = (reason === 'visibility_resume' || reason === 'auto_trigger');
-    if (silent && isPassiveCheck && !cfg.dirty && lastSyncCompletedAt > 0 && (nowStart - lastSyncCompletedAt) < MIN_PASSIVE_PULL_COOLDOWN_MS) {
-      return { status: 'cooldown_skipped' };
-    }
-
-    if (autoSyncInFlight || isApplyingRemote) {
-      // نضع في الطابور فقط إذا كان هناك تعديل محلي حقيقي لم يُرفع بعد
-      const curSig = getSharedStateSignature();
-      if (curSig && curSig !== lastSyncedSharedSig) {
-        autoSyncQueued = true;
-      }
-      return { status: 'queued' };
-    }
-
-    autoSyncInFlight = true;
-    const badge = document.getElementById('fbUnsyncedTopBadge');
-    if (badge) badge.style.opacity = '0.7';
-    if (!silent) setFabBusy('⏳ جاري المزامنة...');
-
+    setFabBusy('⏳ جاري الرفع...');
     try {
-      const res = await fetch(endpoint + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res || !res.ok) {
-        if (!silent) toast(`⚠️ تعذر الاتصال بالسحابة (خطأ ${res ? res.status : 'err'}) — بياناتك محفوظة محلياً.`);
-        updateSyncIndicatorsUI();
-        return { status: 'http_error', code: res ? res.status : 'err' };
-      }
-
-      const remote = await res.json();
-      let remotePayload = null;
-      if (remote && typeof remote === 'object') {
-        if (typeof remote.payloadStr === 'string') {
-          try { remotePayload = JSON.parse(remote.payloadStr); } catch (e) { remotePayload = null; }
-        } else if (remote.payload && typeof remote.payload === 'object') {
-          remotePayload = remote.payload;
-        }
-      }
-
       const currentPayload = getAllAppData();
-      const E = window.HabiticoSyncEngine;
+      const now = Date.now();
+      const summary = summarizeSnapshot(currentPayload);
+      const newPayloadStr = JSON.stringify(currentPayload);
 
-      // السحابة فارغة تماماً -> رفع أولي
-      if (!remotePayload || typeof remotePayload !== 'object' || Object.keys(remotePayload).length === 0) {
-        const now = Date.now();
-        const putRes = await fetch(endpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ updatedAt: now, deviceId: cfg.deviceId, payloadStr: JSON.stringify(currentPayload) })
-        });
-        if (putRes && putRes.ok) {
-          try {
-            if (E && currentPayload[STORAGE_K]) saveSyncBase(E.sharedSnapshot(JSON.parse(currentPayload[STORAGE_K])));
-          } catch (e) {}
-          cfg.lastTs = now;
-          cfg.lastRemoteUpdatedAt = now;
-          cfg.dirty = false;
-          saveCfg(cfg);
-          lastSyncedSharedSig = getSharedStateSignature();
-          lastSyncCompletedAt = Date.now();
-          updateSyncIndicatorsUI();
-          if (!silent) toast('✅ تمت المزامنة بنجاح وحُفظت نسختك في السحابة!');
-          return { status: 'pushed_initial' };
+      // 1. Archive previous Cloud snapshot into cloud backups (cap at MAX_BACKUPS = 6)
+      try {
+        const prevRes = await fetch(endpoint + '?t=' + now, { cache: 'no-store' });
+        if (prevRes && prevRes.ok) {
+          const prevRemote = await prevRes.json();
+          if (prevRemote && typeof prevRemote === 'object') {
+            let prevPayloadStr = '';
+            if (typeof prevRemote.payloadStr === 'string' && prevRemote.payloadStr.length > 2) {
+              prevPayloadStr = prevRemote.payloadStr;
+            } else if (prevRemote.payload && typeof prevRemote.payload === 'object' && Object.keys(prevRemote.payload).length > 0) {
+              prevPayloadStr = JSON.stringify(prevRemote.payload);
+            }
+            if (prevPayloadStr) {
+              let existingBackups = await fetchCloudBackupsList();
+              let prevSummary = prevRemote.summary || '';
+              if (!prevSummary) {
+                try { prevSummary = summarizeSnapshot(JSON.parse(prevPayloadStr)); } catch (e) { prevSummary = 'نسخة سحابية سابقة'; }
+              }
+              const backupEntry = {
+                id: 'cbk_' + (prevRemote.updatedAt || now) + '_' + Math.floor(Math.random() * 1000),
+                ts: prevRemote.updatedAt || now,
+                archivedAt: now,
+                deviceId: prevRemote.deviceId || 'unknown',
+                summary: prevSummary,
+                payloadStr: prevPayloadStr
+              };
+              const nextBackups = [backupEntry, ...existingBackups].slice(0, MAX_BACKUPS);
+              await fetch(backupsEp, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(nextBackups)
+              });
+              cachedCloudBackups = nextBackups;
+            }
+          }
         }
+      } catch (bkErr) {
+        console.warn('Cloud backup rotation warning:', bkErr);
+      }
+
+      // 2. Record local safety backup too
+      recordBackupSnapshot('نسخة محلية عند الرفع للسحابة');
+
+      // 3. Direct Overwrite PUT to main Cloud endpoint (NO merging)
+      const putRes = await fetch(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          updatedAt: now,
+          deviceId: cfg.deviceId,
+          summary,
+          payloadStr: newPayloadStr
+        })
+      });
+      if (!putRes || !putRes.ok) {
+        toast(`⚠️ تعذر الرفع للسحابة (خطأ ${putRes ? putRes.status : 'err'}).`);
         updateSyncIndicatorsUI();
-        return { status: 'put_error' };
+        return { status: 'http_error' };
       }
 
-      let localStateObj = null;
-      let remoteStateObj = null;
-      try { if (currentPayload[STORAGE_K]) localStateObj = JSON.parse(currentPayload[STORAGE_K]); } catch (e) {}
-      try { if (remotePayload[STORAGE_K]) remoteStateObj = JSON.parse(remotePayload[STORAGE_K]); } catch (e) {}
-
-      let finalPayload = Object.assign({}, remotePayload, currentPayload);
-      let finalStateObj = localStateObj;
-      let localChanged = false;
-      let cloudNeedsPush = false;
-      let mergedSharedSnap = null;
-
-      if (E && localStateObj && remoteStateObj) {
-        const L = E.sharedSnapshot(localStateObj);
-        const R = E.sharedSnapshot(remoteStateObj);
-        const B = loadSyncBase();
-        const localSig = E.stable(L);
-        const remoteSig = E.stable(R);
-        const baseSig = B ? E.stable(B) : '';
-
-        // الحالة 1: البيانات المشتركة متطابقة تماماً مع السحابة -> لا دمج ولا رفع ولا تحديث للشاشة
-        if (localSig === remoteSig) {
-          saveSyncBase(L);
-          cfg.lastTs = Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || Date.now());
-          cfg.lastRemoteUpdatedAt = Number(remote.updatedAt) || cfg.lastRemoteUpdatedAt || 0;
-          cfg.dirty = false;
-          saveCfg(cfg);
-          lastSyncedSharedSig = localSig;
-          lastSyncCompletedAt = Date.now();
-          updateSyncIndicatorsUI();
-          if (!silent) toast('✅ بياناتك متزامنة ومطابقة تماماً للسحابة!');
-          return { status: 'identical' };
-        }
-
-        // الحالة 2: السحابة لم تتغير منذ آخر نسخة نزلناها (نفس الـ base) بينما هذا الجهاز عدّل محلياً -> رفع مباشر بدون دمج ولا تنبيه دمج
-        if (baseSig && remoteSig === baseSig && localSig !== baseSig) {
-          mergedSharedSnap = L;
-          finalStateObj = localStateObj;
-          finalPayload = Object.assign({}, currentPayload);
-          localChanged = false;
-          cloudNeedsPush = true;
-        } else if (baseSig && localSig === baseSig && remoteSig !== baseSig) {
-          // الحالة 2ب (Fast-Forward Pull): هذا الجهاز لم يعدّل شيئاً محلياً منذ آخر مزامنة بينما السحابة فيها تحديث أحدث -> استلام مباشر بدون دمج حتى تتطبّق كل عمليات الحذف والبداية الجديدة والتصفير بدقة 100%
-          mergedSharedSnap = R;
-          finalStateObj = E.applySnapshot(localStateObj, R);
-          finalPayload[STORAGE_K] = JSON.stringify(finalStateObj);
-          localChanged = true;
-          cloudNeedsPush = false;
-        } else {
-          // الحالة 3: كلا الجهازين عدّلا محلياً أو لا يوجد أصل مشترك -> دمج ذكي ثلاثي مع احترام حقبة البداية الجديدة والحذف والتصفير
-          const tL = Number(cfg.localDirtyAt) || Number(cfg.lastTs) || 0;
-          const tR = Number(remote.updatedAt) || 0;
-          const todayYmd = (typeof getSystemTodayYMD === 'function') ? getSystemTodayYMD() : new Date().toISOString().slice(0, 10);
-
-          const M = E.mergeSnapshots(L, R, B, tL, tR, { today: todayYmd });
-          mergedSharedSnap = M;
-          finalStateObj = E.applySnapshot(localStateObj, M);
-          finalPayload[STORAGE_K] = JSON.stringify(finalStateObj);
-
-          const mergedSig = E.stable(M);
-          localChanged = (mergedSig !== localSig);
-          cloudNeedsPush = (mergedSig !== remoteSig);
-        }
-      } else if (remoteStateObj && !localStateObj) {
-        finalStateObj = remoteStateObj;
-        finalPayload = Object.assign({}, remotePayload);
-        localChanged = true;
-        cloudNeedsPush = false;
-      } else {
-        const currentDigest = normalizeForDiff(currentPayload);
-        const remoteDigest = normalizeForDiff(remotePayload);
-        if (currentDigest === remoteDigest) {
-          cfg.dirty = false;
-          saveCfg(cfg);
-          lastSyncedSharedSig = getSharedStateSignature();
-          lastSyncCompletedAt = Date.now();
-          updateSyncIndicatorsUI();
-          if (!silent) toast('✅ بياناتك متزامنة ومطابقة تماماً للسحابة!');
-          return { status: 'identical' };
-        }
-        cloudNeedsPush = true;
-      }
-
-      if (localChanged) {
-        const nowBk = Date.now();
-        if (nowBk - lastAutoBackupTs > 5 * 60 * 1000) {
-          recordBackupSnapshot('حفظ تلقائي قبل الدمج بالاتجاهين');
-          lastAutoBackupTs = nowBk;
-        }
-        applyMergedAppStateLive(finalPayload, finalStateObj);
-      }
-
-      const syncNow = Date.now();
-      if (cloudNeedsPush) {
-        const putRes = await fetch(endpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            updatedAt: syncNow,
-            deviceId: cfg.deviceId,
-            payloadStr: JSON.stringify(finalPayload)
-          })
-        });
-        if (!putRes || !putRes.ok) {
-          if (!silent) toast(`⚠️ تعذر الرفع للسحابة (خطأ ${putRes ? putRes.status : 'err'}) — بياناتك محفوظة محلياً.`);
-          updateSyncIndicatorsUI();
-          return { status: 'put_error' };
-        }
-      }
-
-      if (mergedSharedSnap) saveSyncBase(mergedSharedSnap);
-      else if (E && finalStateObj) saveSyncBase(E.sharedSnapshot(finalStateObj));
-
-      cfg.lastTs = cloudNeedsPush ? syncNow : Math.max(Number(cfg.lastTs) || 0, Number(remote.updatedAt) || syncNow);
-      cfg.lastRemoteUpdatedAt = cloudNeedsPush ? syncNow : (Number(remote.updatedAt) || cfg.lastRemoteUpdatedAt || 0);
+      cfg.lastTs = now;
+      cfg.lastRemoteUpdatedAt = now;
       cfg.dirty = false;
       saveCfg(cfg);
-      lastSyncedSharedSig = mergedSharedSnap && E ? E.stable(mergedSharedSnap) : getSharedStateSignature();
-      lastSyncCompletedAt = Date.now();
+      lastSyncedSharedSig = getSharedStateSignature();
       updateSyncIndicatorsUI();
-      renderFbBackupHistoryList();
-
-      if (!silent) {
-        toast('✅ تمت المزامنة الذكية بالاتجاهين بنجاح!');
-      } else if (localChanged) {
-        toast('☁️🔄 تم دمج أحدث التحديثات من جهازك الآخر تلقائياً.');
-      }
-      return { status: 'synced', localChanged, cloudNeedsPush };
+      renderCloudBackupsList(cachedCloudBackups);
+      toast('✅ تم رفع نسختك للسحابة بنجاح (وحُفظت النسخة السابقة في آخر 6 نسخ سحابية)!');
+      return { status: 'pushed', cloudBackupsCount: cachedCloudBackups.length };
     } catch (err) {
-      if (!silent) toast('📡 أنت حالياً غير متصل بالإنترنت — ستتزامن التغييرات تلقائياً عند عودة الشبكة.');
+      toast('📡 تعذر الاتصال بالسحابة، تأكد من الإنترنت وحاول مرة أخرى.');
       updateSyncIndicatorsUI();
       return { status: 'network_error' };
-    } finally {
-      if (badge) badge.style.opacity = '';
-      autoSyncInFlight = false;
-      if (autoSyncQueued) {
-        autoSyncQueued = false;
-        const afterSig = getSharedStateSignature();
-        if (afterSig && afterSig !== lastSyncedSharedSig) {
-          setTimeout(() => { syncWithCloudSmart('queued_followup', { silent: true }); }, 900);
-        }
-      }
     }
-  }
-
-  async function pushToFirebaseManual() {
-    return syncWithCloudSmart('manual_push', { silent: false });
   }
 
   async function pullFromFirebaseManual() {
@@ -31727,17 +31724,16 @@ ${plan.leftoverSurplusMin >= 15 ? `
       toast('⚙️ أدخل رابط Firebase وكلمة سر الغرفة أولاً ثم اضغط حفظ.');
       return { status: 'no_config' };
     }
-
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       toast('📡 أنت حالياً غير متصل بالإنترنت، حاول مرة أخرى بعد ما تتصل بالإنترنت.');
       return { status: 'offline' };
     }
 
-    setFabBusy('⏳ جاري الجلب...');
+    setFabBusy('⏳ جاري التنزيل...');
     try {
       const res = await fetch(endpoint + '?t=' + Date.now(), { cache: 'no-store' });
       if (!res || !res.ok) {
-        toast(`⚠️ تعذر الجلب من السحابة (خطأ ${res ? res.status : 'err'}).`);
+        toast(`⚠️ تعذر التنزيل من السحابة (خطأ ${res ? res.status : 'err'}).`);
         updateSyncIndicatorsUI();
         return { status: 'http_error' };
       }
@@ -31762,20 +31758,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }
 
       const currentPayload = getAllAppData();
-      const remoteSig = getSharedStateSignature(remotePayload[STORAGE_K]);
-      const currentSig = getSharedStateSignature(currentPayload[STORAGE_K]);
-      if (remoteSig && currentSig && remoteSig === currentSig) {
-        cfg.lastTs = remote.updatedAt || Date.now();
-        cfg.lastRemoteUpdatedAt = remote.updatedAt || cfg.lastRemoteUpdatedAt || 0;
-        cfg.dirty = false;
-        saveCfg(cfg);
-        lastSyncedSharedSig = currentSig;
-        updateSyncIndicatorsUI();
-        toast('✅ بياناتك مطابقة تماماً لأحدث نسخة في السحابة!');
-        return { status: 'identical' };
-      }
-
-      recordBackupSnapshot('حفظ تلقائي قبل الجلب القسري من السحابة');
+      recordBackupSnapshot('حفظ محلي تلقائي قبل التنزيل من السحابة');
 
       isApplyingRemote = true;
       try {
@@ -31785,10 +31768,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
         Object.keys(remotePayload).forEach(k => {
           if (!isInternalKey(k)) origSetItem(k, remotePayload[k]);
         });
-        const E = window.HabiticoSyncEngine;
-        if (E && remotePayload[STORAGE_K]) {
-          try { saveSyncBase(E.sharedSnapshot(JSON.parse(remotePayload[STORAGE_K]))); } catch (e) {}
-        }
         cfg.lastTs = remote.updatedAt || Date.now();
         cfg.lastRemoteUpdatedAt = remote.updatedAt || cfg.lastRemoteUpdatedAt || 0;
         cfg.dirty = false;
@@ -31799,18 +31778,65 @@ ${plan.leftoverSurplusMin >= 15 ? `
       }
 
       updateSyncIndicatorsUI();
-      toast('✅ تم جلب النسخة من السحابة بنجاح (وحفظ نسختك السابقة في السجل)!');
-      setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
+      toast('✅ تم تنزيل النسخة من السحابة واستبدال بيانات الجهاز بنجاح!');
+      setTimeout(() => { try { location.reload(); } catch (e) {} }, 450);
       return { status: 'pulled' };
     } catch (err) {
-      toast('📡 أنت حالياً غير متصل بالإنترنت، حاول مرة أخرى بعد ما تتصل بالإنترنت.');
+      toast('📡 تعذر الاتصال بالسحابة، حاول مرة أخرى بعد ما تتصل بالإنترنت.');
       updateSyncIndicatorsUI();
       return { status: 'network_error' };
     }
   }
 
+  window.restoreCloudBackupById = function(backupId) {
+    const target = (cachedCloudBackups || []).find(b => b && b.id === backupId);
+    if (!target || !target.payloadStr) return toast('⚠️ تعذر العثور على هذه النسخة السحابية.');
+
+    const doRestore = () => {
+      try {
+        const parsed = JSON.parse(target.payloadStr);
+        if (!parsed || typeof parsed !== 'object') throw new Error('bad cloud backup');
+        recordBackupSnapshot('حفظ محلي قبل استعادة نسخة سحابية');
+        const currentPayload = getAllAppData();
+        isApplyingRemote = true;
+        try {
+          Object.keys(currentPayload).forEach(k => {
+            if (!(k in parsed)) origRemoveItem(k);
+          });
+          Object.keys(parsed).forEach(k => {
+            if (!isInternalKey(k)) origSetItem(k, parsed[k]);
+          });
+          const cfg = getCfg();
+          cfg.dirty = true;
+          cfg.localDirtyAt = Date.now();
+          saveCfg(cfg);
+        } finally {
+          isApplyingRemote = false;
+        }
+        closeFbSyncModal();
+        toast('↩️ تمت استعادة النسخة السحابية بنجاح! (اضغط «رفع للسحابة» لو أردت اعتمادها كالنسخة الرئيسية).');
+        setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
+        return { status: 'restored_cloud_backup' };
+      } catch (e) {
+        toast('⚠️ تعذر استعادة هذه النسخة السحابية.');
+        return { status: 'error' };
+      }
+    };
+
+    if (typeof openAppConfirmDialog === 'function') {
+      openAppConfirmDialog(
+        '☁️↩️ استعادة نسخة احتياطية سحابية',
+        `ستتم استعادة النسخة السحابية بتاريخ (${fmtBackupDate(target.ts)} — ${target.summary || ''}) على هذا الجهاز مع حفظ نسخة محلية من وضعك الحالي أولاً. هل تريد المتابعة؟`,
+        doRestore,
+        false
+      );
+    } else {
+      return doRestore();
+    }
+  };
+
   window.syncPendingChangesFromTopBadge = function() {
-    return syncWithCloudSmart('badge_click', { silent: false });
+    openFbSyncModal();
   };
 
   window.openFbSyncModal = function() {
@@ -31822,6 +31848,11 @@ ${plan.leftoverSurplusMin >= 15 ? `
     renderFbBackupHistoryList();
     const modal = document.getElementById('fbSyncModal');
     if (modal) modal.style.display = 'flex';
+    if (getBackupsEndpoint(cfg)) {
+      refreshCloudBackupsListUI();
+    } else {
+      renderCloudBackupsList([]);
+    }
   };
 
   window.closeFbSyncModal = function() {
@@ -31839,16 +31870,28 @@ ${plan.leftoverSurplusMin >= 15 ? `
     saveCfg(cfg);
     updateSyncIndicatorsUI();
     if (getEndpoint(cfg)) {
-      toast('✅ تم تفعيل المزامنة التلقائية بالاتجاهين! جاري الدمج الآن...');
-      setTimeout(() => { syncWithCloudSmart('config_saved', { silent: false }); }, 250);
+      toast('✅ تم حفظ إعدادات الربط! المزامنة يدوية بالكامل — استخدم «رفع للسحابة» أو «تنزيل من السحابة».');
+      refreshCloudBackupsListUI();
     } else {
-      toast('✅ تم إيقاف المزامنة السحابية وإخفاء تنبيهاتها.');
+      toast('✅ تم إيقاف الربط السحابي وإخفاء تنبيهاته.');
     }
   };
 
   window.forcePushToFb = function() {
-    closeFbSyncModal();
-    return syncWithCloudSmart('modal_sync_now', { silent: false });
+    const doPush = () => {
+      closeFbSyncModal();
+      return pushToFirebaseManual();
+    };
+    if (typeof openAppConfirmDialog === 'function') {
+      openAppConfirmDialog(
+        '⬆️ رفع للسحابة (استبدال السحابة)',
+        'سيتم حفظ النسخة السحابية الحالية في سجل آخر 6 نسخ سحابية أولاً، ثم استبدال السحابة بنسخة هذا الجهاز بالكامل. هل تريد المتابعة؟',
+        doPush,
+        false
+      );
+    } else {
+      return doPush();
+    }
   };
 
   window.manualPullFromFb = function() {
@@ -31858,20 +31901,20 @@ ${plan.leftoverSurplusMin >= 15 ? `
     };
     if (typeof openAppConfirmDialog === 'function') {
       openAppConfirmDialog(
-        '⬇️ جلب قسري من السحابة',
-        'سيتم حفظ نسخة احتياطية من بياناتك الحالية في السجل أولاً، ثم استبدالها بالنسخة المحفوظة في السحابة. هل تريد المتابعة؟',
+        '⬇️ تنزيل من السحابة (استبدال الجهاز)',
+        'سيتم حفظ نسخة احتياطية محلية من بياناتك الحالية أولاً، ثم استبدال بيانات هذا الجهاز بالكامل بالنسخة المحفوظة في السحابة. هل تريد المتابعة؟',
         doPull,
         false
       );
     } else {
-      doPull();
+      return doPull();
     }
   };
 
   window.createManualFbBackupNow = function() {
-    recordBackupSnapshot('نسخة احتياطية يدوية');
+    recordBackupSnapshot('نسخة محلية يدوية');
     renderFbBackupHistoryList();
-    toast('📸 تم حفظ نسخة احتياطية من شغلك الحالي في السجل!');
+    toast('📸 تم حفظ نسخة احتياطية محلية من شغلك الحالي!');
   };
 
   window.restoreFbBackupById = function(backupId) {
@@ -31883,7 +31926,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       try {
         const parsed = JSON.parse(target.payloadStr);
         if (!parsed || typeof parsed !== 'object') throw new Error('bad snapshot');
-        recordBackupSnapshot('حفظ تلقائي قبل الاستعادة');
+        recordBackupSnapshot('حفظ محلي قبل الاستعادة');
         const currentPayload = getAllAppData();
         isApplyingRemote = true;
         try {
@@ -31901,7 +31944,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
           isApplyingRemote = false;
         }
         closeFbSyncModal();
-        toast('↩️ تمت استعادة النسخة الاحتياطية بنجاح! جاري تحديث الشاشة...');
+        toast('↩️ تمت استعادة النسخة المحلية بنجاح! جاري تحديث الشاشة...');
         setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
       } catch (e) {
         toast('⚠️ تعذر استعادة هذه النسخة.');
@@ -31910,7 +31953,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
 
     if (typeof openAppConfirmDialog === 'function') {
       openAppConfirmDialog(
-        '↩️ استعادة نسخة سابقة',
+        '↩️ استعادة نسخة محلية سابقة',
         `ستتم استعادة النسخة المحفوظة بتاريخ (${fmtBackupDate(target.ts)} — ${target.summary}) مع حفظ نسخة من وضعك الحالي أولاً. هل تريد المتابعة؟`,
         doRestore,
         false
@@ -31920,19 +31963,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
     }
   };
 
-  async function autoPullFromCloudIfClean() {
-    return syncWithCloudSmart('auto_trigger', { silent: true });
-  }
-
-  window.addEventListener('online', () => {
-    setTimeout(() => { syncWithCloudSmart('online', { silent: true }); }, 900);
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      setTimeout(() => { syncWithCloudSmart('visibility_resume', { silent: true }); }, 600);
-    }
-  });
-  // تمت إزالة مستمع window.focus لأنه يطلق مزامنة متكررة مع كل نقرة أو رسالة في Android WebView
+  // ZERO automatic sync listeners (no online, no visibilitychange, no boot pull!)
 
   window.__habiticoGetFbSyncConfig = function() {
     const c = getCfg();
@@ -31940,16 +31971,17 @@ ${plan.leftoverSurplusMin >= 15 ? `
   };
 
   window.__hbSyncTest = {
-    getCfg, getBackupsList, recordBackupSnapshot,
+    getCfg, getEndpoint, getBackupsEndpoint,
+    getBackupsList, recordBackupSnapshot,
     pushToFirebaseManual, pullFromFirebaseManual,
-    autoPullFromCloudIfClean, syncWithCloudSmart,
-    loadSyncBase, saveSyncBase,
+    fetchCloudBackupsList,
+    getCachedCloudBackups: () => cachedCloudBackups,
+    restoreCloudBackupById: window.restoreCloudBackupById,
     getSharedStateSignature,
-    getLastSyncedSharedSig: () => lastSyncedSharedSig,
-    resetCooldownForTest: () => { lastSyncCompletedAt = 0; }
+    getLastSyncedSharedSig: () => lastSyncedSharedSig
   };
 
-  // Register Service Worker for instant live updates + persistent offline storage (works in both browser & Capacitor server.url)
+  // Register Service Worker for instant live updates + persistent offline storage
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'localhost') {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').then(reg => {
@@ -31961,7 +31993,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
   lastSyncedSharedSig = getSharedStateSignature();
   notifyNativeWidgetSyncConfig(getCfg());
   updateSyncIndicatorsUI();
-  setTimeout(() => { autoPullFromCloudIfClean(); }, 1200);
 })();
 </script>
 
@@ -33240,7 +33271,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
         { key: 'branch_tracker',  icon: '🎯', label: 'المتتبع الدائري', branch: 'branch_tracker' },
         { key: 'branch_hope',     icon: '🌱', label: 'عداد الأمل',     branch: 'branch_hope' },
         { key: 'branch_rules',    icon: '⚖️', label: 'القوانين',       branch: 'branch_rules' },
-        { key: 'tab3',            icon: '💡', label: 'الملاحظات',      tabId: 'tab3' },
         { key: 'branch_tab4',     icon: '📊', label: 'الإحصائيات',     branch: 'branch_tab4' }
       ]
     },
@@ -33306,8 +33336,7 @@ ${plan.leftoverSurplusMin >= 15 ? `
       items: [
         { key: 'tasks_week',       icon: '📋', label: 'مهام الأسبوع',     tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('tasks', document.querySelector('.tab2-subnav-btn[onclick*="tasks"]')); if (typeof switchTasksInnerSubPage === 'function') switchTasksInnerSubPage('week'); } },
         { key: 'tasks_quotas',     icon: '⏳', label: 'الحصص الثابتة',    tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('tasks', document.querySelector('.tab2-subnav-btn[onclick*="tasks"]')); if (typeof switchTasksInnerSubPage === 'function') switchTasksInnerSubPage('quotas'); } },
-        { key: 'tasks_categories', icon: '🗂️', label: 'التصنيفات والمنهج', tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('tasks', document.querySelector('.tab2-subnav-btn[onclick*="tasks"]')); if (typeof switchTasksInnerSubPage === 'function') switchTasksInnerSubPage('categories'); } },
-        { key: 'tasks_advisor',    icon: '🧭', label: 'المستشار الذكي',   tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('tasks', document.querySelector('.tab2-subnav-btn[onclick*="tasks"]')); if (typeof switchTasksInnerSubPage === 'function') switchTasksInnerSubPage('advisor'); } }
+        { key: 'tasks_categories', icon: '🗂️', label: 'التصنيفات والمنهج', tabId: 'tab2', subAction: () => { if (typeof switchTab2SubView === 'function') switchTab2SubView('tasks', document.querySelector('.tab2-subnav-btn[onclick*="tasks"]')); if (typeof switchTasksInnerSubPage === 'function') switchTasksInnerSubPage('categories'); } }
       ]
     },
     branch_rules: {
@@ -33323,7 +33352,6 @@ ${plan.leftoverSurplusMin >= 15 ? `
       icon: '📊',
       items: [
         { key: 'stats_general',    icon: '📊', label: 'الإحصائيات العامة', tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('general'); } },
-        { key: 'stats_compass',    icon: '🧭', label: 'بوصلة التخطيط',    tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('compass'); } },
         { key: 'stats_challenges', icon: '⚔️', label: 'تحديات الانضباط',  tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('challenges'); } },
         { key: 'stats_badges',        icon: '🏅', label: 'الأوسمة والألقاب',  tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('badges'); } },
         { key: 'stats_notifications', icon: '🔔', label: 'الإشعارات',        tabId: 'tab4', subAction: () => { if (typeof switchStatsSubView === 'function') switchStatsSubView('notifications'); } }
